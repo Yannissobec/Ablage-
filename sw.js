@@ -1,12 +1,24 @@
-const V='ablage-v1';
+// Ablage: die Seite kommt immer frisch aus dem Netz (damit Updates sofort da sind),
+// ohne Netz aus dem Zwischenspeicher. Deine Fotos liegen nicht hier, sondern in der App.
+const V='ablage-v2';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+  const ks=await caches.keys();const old=ks.filter(k=>k!==V);
+  await Promise.all(old.map(k=>caches.delete(k)));
+  await self.clients.claim();
+  if(old.length){const cs=await self.clients.matchAll({type:'window'});for(const c of cs){try{await c.navigate(c.url);}catch(err){}}}
+})());});
 self.addEventListener('fetch',e=>{
-  const r=e.request;
-  if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>{
-    const net=fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;}).catch(()=>hit);
-    return hit||net;
-  }));
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);if(u.origin!==location.origin)return;
+  const page=r.mode==='navigate'||u.pathname.endsWith('/')||u.pathname.endsWith('.html');
+  if(page){
+    e.respondWith(fetch(u.href,{cache:'no-cache',credentials:'same-origin'}).then(res=>{
+      if(!res||!res.ok||res.redirected)return res&&!res.redirected?res:fetch(r);
+      const cp=res.clone();caches.open(V).then(c=>c.put('./index.html',cp));return res;
+    }).catch(()=>caches.match('./index.html')));
+    return;
+  }
+  e.respondWith(caches.match(r,{ignoreSearch:true}).then(hit=>hit||fetch(r).then(res=>{if(res&&res.ok){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp));}return res;})));
 });
