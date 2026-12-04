@@ -206,6 +206,27 @@ svg{display:block;flex:none}
 .tgl.on::after{transform:translateX(20px)}
 .kslot{display:grid;place-items:center}
 .key.fid svg{width:36px;height:36px}
+.sph{display:grid;gap:4px;margin:2px 0 16px}
+.sph b{font:800 42px/1.05 var(--rd);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sph span{color:var(--mut);font:400 15px var(--tx)}
+.spm{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+.spm i{display:block;min-width:3px}
+.spl{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;font:400 14px var(--tx);color:var(--mut)}
+.spl>span{display:inline-flex;align-items:center;gap:6px}
+.spl i{width:10px;height:10px;border-radius:3px;display:block}
+.spl b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.spr{display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;background:none;color:#fff;text-align:left}
+.spr+.spr{border-top:1px solid rgba(255,255,255,.07)}
+.spn{flex:1;display:grid;gap:5px;min-width:0}
+.spt{display:flex;align-items:baseline;gap:10px}
+.spt b{flex:1;font:600 16px var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spt span{font:600 15px var(--tx);font-variant-numeric:tabular-nums}
+.spb{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.09);overflow:hidden}
+.spb i{display:block;height:100%;border-radius:3px;background:rgba(255,255,255,.86)}
+.spr small{color:var(--mut);font:400 13px var(--tx)}
+.spr .chev{width:16px;height:16px;color:var(--dim)}
+.spx{font-size:13px;margin:14px 0 0}
+.lrow .lv{color:var(--mut);font:400 16px var(--tx);font-variant-numeric:tabular-nums}
 /* grids */
 .mh{font:700 20px var(--rd);margin:24px 2px 10px;letter-spacing:-.01em}
 .simt .bl svg{width:14px;height:14px}
@@ -459,6 +480,15 @@ body.selm .toast{bottom:calc(var(--dockb) + 64px)}
   </div>
 </div>
 
+<div id="sp" class="sheet" hidden>
+  <div class="shbg" data-close="sp"></div>
+  <div class="shc" role="dialog" aria-modal="true" aria-labelledby="sp-t">
+    <div class="grab"></div>
+    <div class="shh"><h3 id="sp-t">Speicher</h3><button class="btn sm wh" type="button" data-close="sp">Fertig</button></div>
+    <div id="sp-body"></div>
+  </div>
+</div>
+
 <div id="bk" class="sheet" hidden>
   <div class="shbg"></div>
   <div class="shc" role="dialog" aria-modal="true" aria-labelledby="bk-t">
@@ -579,7 +609,7 @@ const extOf=n=>{const m=/\.([a-z0-9]{1,8})$/i.exec(n||'');return m?m[1].toLowerC
 const p2=n=>String(n).padStart(2,'0');
 const fdate=ms=>{const d=new Date(ms||0),m=MON[d.getMonth()];return d.getDate()+'. '+(m.length>4?m.slice(0,3)+'.':m)+' '+d.getFullYear();};
 const flong=ms=>{const d=new Date(ms||0);return WDS[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()]+' '+d.getFullYear()+', '+p2(d.getHours())+':'+p2(d.getMinutes());};
-const fsize=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?(b/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':(b/1073741824).toLocaleString('de-DE',{maximumFractionDigits:1})+' GB';
+const fsize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?(b/1048576).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':(b/1073741824).toLocaleString('de-DE',{maximumFractionDigits:1})+' GB';
 const fdur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+p2(s%60);};
 const plural=(n,a,b)=>n+' '+(n===1?a:b);
 const capF=s=>s?s[0].toUpperCase()+s.slice(1):s;
@@ -916,6 +946,7 @@ function storagePanel(){
     h('p',{text:'Letzte Sicherung: '+(S.lastBackup?fdate(S.lastBackup):'noch nie')+'. Wenn du die App löschst, sind auch die Dateien weg.'}),
     h('div',{class:'row'},h('button',{class:'btn wh',type:'button',disabled:!L.length,onclick:startBackup},ico('archive'),'Sicherung erstellen'),h('label',{class:'btn',for:'fi-zip',onclick:extOpen},'Sicherung laden')),
     h('div',{class:'lst'},
+      h('button',{class:'lrow',type:'button',id:'sprow',onclick:openSpace},h('span',{class:'li',style:'--c:#636366'},ico('box')),h('span',{text:'Speicher'}),h('small',{class:'lv',text:fsize([...S.files.values()].filter(f=>!S.pp.has(f.id)).reduce((a,f)=>a+f.size,0))}),ico('chev','chev')),
       h('button',{class:'lrow',type:'button',onclick:()=>openLock('old')},h('span',{class:'li',style:'--c:#5e5ce6'},ico('lock')),h('span',{text:'Code ändern'}),ico('chev','chev')),
       S.faceAvail?h('button',{class:'lrow',type:'button',id:'facerow',role:'switch','aria-checked':S.face?'true':'false',onclick:()=>S.face?faceOff():faceOn()},h('span',{class:'li',style:'--c:#30d158'},ico('face')),h('span',{text:'Mit Face ID entsperren'}),h('span',{class:'tgl'+(S.face?' on':'')})):null,
       h('button',{class:'lrow',type:'button',onclick:()=>{S.edit=true;window.scrollTo(0,0);renderFach();}},h('span',{class:'li',style:'--c:#ff9f0a'},ico('pencil')),h('span',{text:'Ordner bearbeiten'}),ico('chev','chev'))));
@@ -1653,6 +1684,31 @@ async function faceUnlock(auto){
 }
 function faceSoon(){if(S.face&&!$('#lock').hidden&&L.mode==='unlock'&&!document.hidden)setTimeout(()=>faceUnlock(true),280);}
 $('#lk-face').addEventListener('click',()=>faceUnlock(false));
+
+/* ---------- Speicher-Übersicht ---------- */
+const SPC=[['Fotos','#338ced'],['Videos','#e76624'],['Papierkorb','#00a888']];
+function openSpace(){drawSpace();showSheet('sp');refreshEst().then(()=>{if(!$('#sp').hidden)drawSpace();});}
+function drawSpace(){
+  const all=[...S.files.values()].filter(f=>!S.pp.has(f.id)),sz=[0,0,0];
+  for(const f of all)sz[f.trash?2:isVid(f)?1:0]+=f.size;
+  const tot=sz[0]+sz[1]+sz[2],free=S.est&&S.est.quota?Math.max(0,S.est.quota-S.est.usage):null;
+  const out=[h('div',{class:'sph'},h('b',{text:fsize(tot)}),h('span',{text:(tot?'belegt die Ablage auf diesem iPhone.':'Noch liegt nichts in der Ablage.')+(free!=null?' Frei sind noch etwa '+fsize(free)+'.':'')}))];
+  if(tot){
+    out.push(h('div',{class:'spm',role:'img','aria-label':SPC.map((c,i)=>c[0]+' '+fsize(sz[i])).join(', ')},...SPC.map((c,i)=>sz[i]?h('i',{style:'flex:'+sz[i]+' 0 0;background:'+c[1],title:c[0]+': '+fsize(sz[i])}):null)));
+    out.push(h('div',{class:'spl'},...SPC.map((c,i)=>h('span',null,h('i',{style:'background:'+c[1]}),c[0]+' ',h('b',{text:fsize(sz[i])})))));
+    const per=new Map(S.faecher.map(fa=>[fa.id,{fa,b:0,n:0}])),un={fa:PSEUDO.in,b:0,n:0};let multi=false;
+    for(const f of all){if(f.trash)continue;const v=valid(f);if(v.length>1)multi=true;if(!v.length){un.b+=f.size;un.n++;}for(const id of v){const r=per.get(id);r.b+=f.size;r.n++;}}
+    const rows=[...per.values(),un].filter(r=>r.n).sort((a,b)=>b.b-a.b);
+    const tn=all.filter(f=>f.trash).length;if(tn)rows.push({fa:{id:'trash',name:'Papierkorb',icon:'trash',color:'#8e8e93'},b:sz[2],n:tn});
+    out.push(h('p',{class:'sl3',style:'margin:24px 0 4px',text:'Nach Ordnern'}));
+    for(const r of rows)out.push(h('button',{class:'spr',type:'button','aria-label':r.fa.name+', '+fsize(r.b)+', '+plural(r.n,'Datei','Dateien'),onclick:()=>{hideSheet('sp');if(r.fa.id==='trash'){S.bin='trash';setView('bin');}else{S.open=r.fa.id;S.edit=false;S.selMode=false;S.selIds.clear();setView('fach');}}},
+      h('span',{class:'fce',style:fvars(r.fa)},femo(r.fa)),
+      h('span',{class:'spn'},h('span',{class:'spt'},h('b',{text:r.fa.name}),h('span',{text:fsize(r.b)})),h('span',{class:'spb'},h('i',{style:'width:'+Math.max(1.5,r.b/tot*100).toFixed(1)+'%'})),h('small',{text:plural(r.n,'Datei','Dateien')})),
+      ico('chev','chev')));
+    if(multi)out.push(h('p',{class:'muted spx',text:'Liegt eine Datei in mehreren Ordnern, zählt sie bei jedem mit. Platz belegt sie trotzdem nur einmal.'}));
+  }
+  $('#sp-body').replaceChildren(...out);
+}
 
 /* ---------- Rahmen ---------- */
 const anySheet=()=>[...document.querySelectorAll('.sheet')].some(s=>!s.hidden);
