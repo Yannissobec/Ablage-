@@ -1,6 +1,6 @@
 // Ablage: die Seite kommt immer frisch aus dem Netz (damit Updates sofort da sind),
 // ohne Netz aus dem Zwischenspeicher. Deine Fotos liegen nicht hier, sondern in der App.
-const V='ablage-v2';
+const V='ablage-v3';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
