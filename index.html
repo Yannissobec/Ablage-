@@ -400,6 +400,7 @@ body.selm .dock{display:none}
 .sl{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;touch-action:pan-y}
 .sl .blr{filter:blur(42px) saturate(1.7) brightness(.5)}
 .sl .fit{transform-origin:0 0;will-change:transform}
+.sl video{background:transparent}
 .bigplay{position:absolute;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;border-radius:50%;display:grid;place-items:center;z-index:2;pointer-events:none;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .bigplay svg{width:38px;height:38px;margin-left:5px}
 .ftop{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 8px) max(12px,var(--sar)) 14px max(12px,var(--sal));background:linear-gradient(rgba(0,0,0,.42),transparent);transition:opacity .25s}
@@ -619,6 +620,8 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
 .ftog[aria-expanded=true] svg{transform:rotate(-90deg)}
 .fshelf{grid-column:1/-1;padding:12px;border-radius:22px;background:color-mix(in srgb,var(--c) 14%,rgba(255,255,255,.04));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 34%,transparent)}
 .tplp h3{margin:0 0 6px;font:700 20px var(--rd)}
+.tplp+.tplp{margin-top:12px}
+.aist{font:650 14px var(--tx);color:#fff;margin:10px 0 0}
 .pbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0;flex:none}
 .pbar::-webkit-scrollbar{display:none}
 .pch{flex:none;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 13px 0 5px;border:0;border-radius:20px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#fff;font:650 14px var(--tx);white-space:nowrap}
@@ -975,7 +978,7 @@ function tx(stores,fn){return new Promise((res,rej)=>{let t;try{t=DBH.transactio
 const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const getOne=(store,key)=>reqP(DBH.transaction(store).objectStore(store).get(key));
 const getAll=store=>reqP(DBH.transaction(store).objectStore(store).getAll());
-function metaOf(f){return{id:f.id,name:f.name,kind:f.kind,mime:f.mime,size:f.size,folders:f.folders.slice(),added:f.added,date:f.date,dsrc:f.dsrc||'',dur:f.dur||0,shot:!!f.shot,path:f.path||'',sorted:f.sorted||null,fav:!!f.fav,kept:f.kept||0,trash:f.trash||0,ph:f.ph||'',sh:f.sh||0,pc:f.pc||'',simok:!!f.simok,bk:f.bk||0,dev:f.dev||'',sf:f.sf||'',st:f.st||0,vw:f.vw||0,vh:f.vh||0,...(f.people&&f.people.length?{people:f.people}:{})};}
+function metaOf(f){return{id:f.id,name:f.name,kind:f.kind,mime:f.mime,size:f.size,folders:f.folders.slice(),added:f.added,date:f.date,dsrc:f.dsrc||'',dur:f.dur||0,shot:!!f.shot,path:f.path||'',sorted:f.sorted||null,fav:!!f.fav,kept:f.kept||0,trash:f.trash||0,ph:f.ph||'',sh:f.sh||0,pc:f.pc||'',simok:!!f.simok,bk:f.bk||0,dev:f.dev||'',sf:f.sf||'',st:f.st||0,vw:f.vw||0,vh:f.vh||0,...(f.people&&f.people.length?{people:f.people}:{}),...(f.ai?{ai:f.ai}:{})};}
 function saveFile(f){return saveMany([f]);}
 function saveMany(list){S.ver++;if(!DBH||!list.length)return Promise.resolve();return tx(['files'],t=>{const s=t.objectStore('files');for(const f of list)s.put(metaOf(f));}).then(()=>tell('files')).catch(e=>toast('Speichern ging nicht: '+errMsg(e)));}
 function readSy(v){return v&&typeof v==='object'?{gone:new Set((Array.isArray(v.gone)?v.gone:[]).filter(x=>typeof x==='string')),fm:new Map(Object.entries(v.fm&&typeof v.fm==='object'?v.fm:{}).filter(e=>typeof e[1]==='string'))}:null;}
@@ -1128,7 +1131,7 @@ async function addFiles(list){
   }
   S.busy=null;
   if(fails.length&&!S.note)S.note='Nicht abgelegt: '+fails.slice(0,6).join(', ')+(fails.length>6?' …':'');
-  tell('files');askPersist();S.cur=null;S.selFor=null;S.series=null;setView('in');
+  tell('files');askPersist();S.cur=null;S.selFor=null;S.series=null;setView('in');aiKick();
   toast([ok?plural(ok,'neue Datei','neue Dateien'):'',other?plural(other,'andere Datei','andere Dateien')+' übersprungen':''].filter(Boolean).join(', ')||'Nichts Neues');
   refreshEst();
 }
@@ -1196,23 +1199,23 @@ function fitLayout(){
 
 /* ---------- Ansicht: Sortieren ---------- */
 function pickCur(inb){if(S.cur&&inb.some(f=>f.id===S.cur))return;let n=inb.find(f=>!S.skip.has(f.id));if(!n){S.skip.clear();n=inb[0];}S.cur=n?n.id:null;}
-function selected(){return [...new Set([...S.soft,...S.hard,...(S.pers||[]).flatMap(p=>[...p.ids])])].filter(id=>fachById(id));}
+function selected(){return [...new Set([...S.soft,...(S.ais||[]),...S.hard,...(S.pers||[]).flatMap(p=>[...p.ids,...(p.soft||[])])])].filter(id=>fachById(id));}
 function prepSel(f){
   if(S.selFor===f.id)return;
-  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.lvl=null;S.pers=[{ids:new Set(),prof:null}];S.pi=0;
-  if(S.series&&S.series.ids.includes(f.id)){const PP=S.series.people?ppSet():new Set();S.series.folders.forEach(id=>{if(fachById(id)&&!PP.has(id))S.soft.add(id);});if(S.series.people)S.pers=S.series.people.map(p=>({ids:new Set(p.ids.filter(x=>fachById(x))),prof:p.prof||null}));}
-  else{const sg=suggest(f);if(sg&&sg.sure)S.soft.add(sg.id);}
+  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.lvl=null;S.pers=[newPer()];S.pi=0;
+  if(S.series&&S.series.ids.includes(f.id)){const PP=S.series.people?ppSet():new Set();S.series.folders.forEach(id=>{if(fachById(id)&&!PP.has(id))S.soft.add(id);});if(S.series.people)S.pers=S.series.people.map(p=>({ids:new Set(p.ids.filter(x=>fachById(x))),soft:new Set(),prof:p.prof||null}));}
+  else{const sg=suggest(f);if(sg&&sg.sure)S.soft.add(sg.id);aiSoft(f);}
 }
 /* a folder with subfolders opens them; choosing one at the end of the tree goes back to the top, so more can be chosen */
 function tapHole(id,self){
   const now=Date.now();if(now-(S.navT||0)<320)return;
   if(!self&&(hasKids(id)||(fachById(id)||{}).g)){buzz();S.lvl=id;S.navT=now;S.lastTap={id:null,t:0};renderIn();return;}
-  const H=ppSet().has(id)?S.pers[S.pi].ids:S.hard;
+  const isPP=ppSet().has(id),P=S.pers[S.pi],H=isPP?P.ids:S.hard;
   const dbl=S.lastTap.id===id&&now-S.lastTap.t<350;S.lastTap={id,t:now};
-  if(dbl){if(!selected().includes(id))pickF(id,H);S.lastTap={id:null,t:0};sortCur();return;}
+  if(dbl){if(!selected().includes(id)){pickF(id,H);aiOver(id,isPP?P:null);}S.lastTap={id:null,t:0};sortCur();return;}
   buzz();
   if(H.has(id))H.delete(id);
-  else{if(!S.hard.size&&S.pers.every(p=>!p.ids.size))S.soft.clear();pickF(id,H);const fp=fachById(id);if(fp&&fp.pn)setCount(fp.pn);if(S.lvl){const cur=fachById(S.lvl);S.lvl=cur&&cur.p&&fachById(cur.p)?cur.p:null;S.navT=now;S.lastTap={id:null,t:0};renderIn();pulse([id]);return;}}
+  else{if(!S.hard.size&&S.pers.every(p=>!p.ids.size))S.soft.clear();pickF(id,H);aiOver(id,isPP?P:null);const fp=fachById(id);if(fp&&fp.pn)setCount(fp.pn);if(S.lvl){const cur=fachById(S.lvl);S.lvl=cur&&cur.p&&fachById(cur.p)?cur.p:null;S.navT=now;S.lastTap={id:null,t:0};renderIn();pulse([id]);return;}}
   renderIn();
 }
 function pickF(id,H){H=H||S.hard;const LN=lineage();for(const x of [...H]){if(x!==id&&(LN.get(x)||[]).includes(id))H.delete(x);}for(const a of (LN.get(id)||[]).slice(1))H.delete(a);H.add(id);}
@@ -1225,13 +1228,13 @@ function renderIn(){
   if(!S.ready){box.replaceChildren(h('div',{class:'empty gls'},h('p',{text:'Lädt …'})));return;}
   if(!inb.length){setAmb(null);box.replaceChildren(emptySort());return;}
   pickCur(inb);
-  const f=S.files.get(S.cur);prepSel(f);setAmb(f);
+  const f=S.files.get(S.cur);prepSel(f);setAmb(f);if(AI.on&&!AI.busy)aiKick();
   if(!S.faecher.length){box.replaceChildren(h('div',{class:'empty gls nfc'},h('h3',{text:'Leg deine Ordner an'}),h('p',{text:'Schreib einen Namen oder tippe einen Vorschlag an. Danach geht’s ans Sortieren.'}),nfPanel(renderIn)));return;}
-  const sel=selected(),lvl=S.lvl&&fachById(S.lvl)?S.lvl:(S.lvl=null),list=kidsOf(lvl).filter(fa=>!fa.auto).slice(0,MAXF),LN=lineage(),PP=ppSet(),PS=S.pers[S.pi].ids,HS=x=>(PP.has(x)?PS:S.hard).has(x);
+  const sel=selected(),lvl=S.lvl&&fachById(S.lvl)?S.lvl:(S.lvl=null),list=kidsOf(lvl).filter(fa=>!fa.auto).slice(0,MAXF),LN=lineage(),PP=ppSet(),PS=S.pers[S.pi].ids,PSS=S.pers[S.pi].soft,HS=x=>(PP.has(x)?PS:S.hard).has(x),SS=x=>S.soft.has(x)||S.ais.has(x)||(PP.has(x)&&PSS.has(x));
   const hole=(fa,self)=>{
     const sub=self?[]:S.faecher.filter(x=>x.id!==fa.id&&(LN.get(x.id)||[]).includes(fa.id)).map(x=>x.id),kids=sub.length>0||(!self&&!!fa.g);
-    const hardIn=sub.filter(HS),softIn=sub.filter(x=>S.soft.has(x));
-    const on=HS(fa.id)||hardIn.length>0,soft=!on&&(S.soft.has(fa.id)||softIn.length>0),names=(on?hardIn:softIn).map(x=>fachById(x).name).join(', ');
+    const hardIn=sub.filter(HS),softIn=sub.filter(SS);
+    const on=HS(fa.id)||hardIn.length>0,soft=!on&&(SS(fa.id)||softIn.length>0),names=(on?hardIn:softIn).map(x=>fachById(x).name).join(', ');
     return h('button',{class:'hole'+(on?' on':soft?' soft':'')+(names?' has':''),type:'button','data-f':fa.id,style:fvars(fa),'aria-pressed':on||soft?'true':'false','aria-label':(self?'Nur ':'')+fa.name+(names?': '+names:'')+(kids?', mit Unterordnern':'')+(soft?', Vorschlag':''),onclick:()=>tapHole(fa.id,self)},
       h('span',{class:'he',text:fa.emoji||'📁'}),names?h('span',{class:'hw'},h('span',{class:'hl',text:fa.name}),h('span',{class:'hs',text:names})):h('span',{class:'hl',text:(self?'Nur ':'')+fa.name}),
       on?h('span',{class:'tick'},ico('check')):soft?h('span',{class:'spark'},ico('sparkle')):kids?h('span',{class:'kid'},ico('chev')):null);
@@ -1290,7 +1293,7 @@ function sortCur(){
   const f=S.files.get(S.cur);if(!f||!isIn(f))return;
   const PP=ppSet();for(const id of S.soft)if(PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)))S.pers[0].ids.add(id);
   const sel=minSel(selected());if(!sel.length)return;
-  const people=normPeople(S.pers.map(p=>({ids:minSel([...p.ids].filter(id=>fachById(id))),prof:p.prof||undefined})));
+  const people=normPeople(S.pers.map(p=>({ids:minSel([...p.ids,...p.soft].filter(id=>fachById(id))),prof:p.prof||undefined})));
   buzz();flyFrom($('#ctr'),sel.map(holeOf));S.lvl=null;
   const u=[snap(f)];u.series=S.series;S.undo.push(u);if(S.undo.length>60)S.undo.shift();
   f.folders=sel.slice();if(people)f.people=people;else delete f.people;f.sorted=Date.now();sel.forEach(id=>learnF(f,id,1));autoAdd(f);saveFile(f);
@@ -1324,7 +1327,7 @@ function renderFach(){
   if(S.open)return renderFolder(box);
   const cnt=counts();
   const head=h('div',{class:'hd'},h('h1',{text:'Ordner'}),h('span',{class:'sp'}),h('button',{class:'cb gls',type:'button','aria-label':S.edit?'Fertig':'Ordner bearbeiten',onclick:()=>{S.edit=!S.edit;S.delF=null;renderFach();}},ico(S.edit?'check':'pencil')));
-  if(S.edit){putFach(box,[head,editList(cnt),tplPanel()]);return;}
+  if(S.edit){putFach(box,[head,editList(cnt),tplPanel(),aiPanel()].filter(Boolean));return;}
   const g=h('div',{class:'fgrid'});
   const firstCard=S.faecher.length?null:h('div',{class:'empty gls nfc',style:'margin:0 0 14px'},h('h3',{text:'Noch keine Ordner'}),h('p',{text:'Leg deine eigenen an. Es kommen keine von selbst dazu.'}),nfPanel(renderFach));
   const LN=lineage(),nw={};for(const f of S.files.values()){if(!live(f))continue;const ks=[];for(const id of f.folders){const l=LN.get(id);if(l)for(const a of l)if(!ks.includes(a))ks.push(a);}if(!ks.length)ks.push('in');if(f.fav)ks.push('fav');for(const k of ks){const o=nw[k];if(!o||byNew(f,o)<0)nw[k]=f;}}
@@ -1792,19 +1795,20 @@ function closeFeed(){
   render();
 }
 function closeFeedAnim(){const fe=$('#feed');if(RM.matches||!fe.animate){closeFeed();return;}const a=fe.animate([{transform:fe.style.transform||'none',opacity:fe.style.opacity||1},{transform:'translateX(100%)',opacity:0}],{duration:200,easing:'ease-in'});a.onfinish=closeFeed;}
-function fillAround(i){const sl=$('#fsc').children;for(let k=0;k<sl.length;k++){const dd=Math.abs(k-i);if(dd<=2){if(!sl[k].dataset.on)fillSlide(sl[k],k);}else if(dd>4&&sl[k].dataset.on)clearSlide(sl[k]);}}
+function fillAround(i){const sl=$('#fsc').children;for(let k=0;k<sl.length;k++){const dd=Math.abs(k-i);if(dd<=3){if(!sl[k].dataset.on)fillSlide(sl[k],k);}else if(dd>5&&sl[k].dataset.on)clearSlide(sl[k]);}}
 function fillSlide(el,k){
   const f=S.files.get(F.ids[k]);if(!f)return;el.dataset.on='1';el.dataset.id=f.id;
   const m=h('img',{class:'fit',alt:'',draggable:'false',decoding:'async'});
   el.append(timg(f,'blr'),m);
   thumbURL(f.id).then(u=>{if(u&&!m.getAttribute('src'))m.src=u;});
   if(isVid(f))el.append(h('span',{class:'bigplay',hidden:true},ico('play')));
-  else getOne('blobs',f.id).then(b=>{if(!b||el.dataset.id!==f.id||!el.dataset.on)return;const u=URL.createObjectURL(b);el._u=u;const im=new Image();im.decoding='async';im.onload=()=>{if(el._u===u)m.src=u;};im.src=u;}).catch(()=>{});
+  else getOne('blobs',f.id).then(b=>{if(!b||el.dataset.id!==f.id||!el.dataset.on)return;const u=URL.createObjectURL(b);el._u=u;const im=new Image();im.decoding='async';el._im=im;im.src=u;
+    const show=()=>{if(el._u===u&&el.dataset.on)m.src=u;};(im.decode?im.decode():new Promise((ok,no)=>{im.onload=ok;im.onerror=no;})).then(show,show);}).catch(()=>{});
 }
-function clearSlide(el){delete el.dataset.on;delete el.dataset.id;if(el._u){URL.revokeObjectURL(el._u);el._u=null;}if(F.vid&&F.vid.parentNode===el)stopVid();el.replaceChildren();el.style.transform='';}
+function clearSlide(el){delete el.dataset.on;delete el.dataset.id;el._im=null;if(el._u){URL.revokeObjectURL(el._u);el._u=null;}if(F.vid&&F.vid.parentNode===el)stopVid();el.replaceChildren();el.style.transform='';}
 function onScroll(){
   if(!F.on)return;const sc=$('#fsc'),H=sc.clientHeight||1;const i=Math.max(0,Math.min(F.ids.length-1,Math.round(sc.scrollTop/H)));
-  if(i!==F.i){F.i=i;fillAround(i);overlay();if(F.vid&&F.vid.dataset.k!==String(i))F.vid.pause();warmAround(i);}
+  if(i!==F.i){F.i=i;fillAround(i);overlay();if(F.vid&&F.vid.dataset.k!==String(i))F.vid.pause();warmAround(i);const f=curF();if(f&&isVid(f))playVid(f);else stopVid();}
   clearTimeout(F.st);F.st=setTimeout(settle,120);
 }
 function settle(){if(!F.on)return;const f=curF();if(!f)return;markSeen(f.id);if(isVid(f))playVid(f);else stopVid();}
@@ -1813,25 +1817,32 @@ const VP=new Map();
 function vidEl(f){
   let v=VP.get(f.id);if(v)return v;
   v=h('video',{class:'fit',playsinline:true,'webkit-playsinline':true,loop:true,preload:'auto'});v.muted=F.muted;v.dataset.id=f.id;
-  const pu=TU.get(f.id);if(pu)v.poster=pu;VP.set(f.id,v);
+  const pu=TU.get(f.id);if(pu)v.poster=pu;else thumbURL(f.id).then(x=>{if(x&&!v.poster)v.poster=x;});VP.set(f.id,v);
   v._ready=getOne('blobs',f.id).then(b=>{if(!b||VP.get(f.id)!==v)return;v._u=URL.createObjectURL(b);v.src=v._u;try{v.load();}catch(e){}}).catch(()=>{});
   return v;
 }
 function vidDrop(v){try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();if(v._u){URL.revokeObjectURL(v._u);v._u=null;}}
-function warmAround(i){const keep=new Set();for(const k of [i,i+1,i-1]){const f=S.files.get(F.ids[k]);if(f&&isVid(f)){vidEl(f);keep.add(f.id);}}for(const [id,v] of VP)if(!keep.has(id)&&v!==F.vid){vidDrop(v);VP.delete(id);}}
+function warmAround(i){const keep=new Set(),sl=$('#fsc').children;
+  for(const k of [i,i+1,i-1,i+2]){const f=S.files.get(F.ids[k]);if(!f||!isVid(f))continue;const v=vidEl(f);keep.add(f.id);
+    const el=sl[k];if(el&&el.dataset.on&&el.dataset.id===f.id&&v.parentNode!==el&&v!==F.vid){v.dataset.k=String(k);el.insertBefore(v,el.querySelector('.bigplay'));}
+    if(Math.abs(k-i)===1)prime(v);}
+  for(const [id,v] of VP)if(!keep.has(id)&&v!==F.vid){vidDrop(v);VP.delete(id);}}
+/* a short silent start makes the phone open the video, so it plays at once when you get there */
+function prime(v){if(v._pr||v===F.vid)return;v._pr=1;const go=()=>{if(v===F.vid||!VP.has(v.dataset.id))return;v.muted=true;const p=v.play();
+  if(p&&p.then)p.then(()=>{if(v!==F.vid){v.pause();try{v.currentTime=0;}catch(e){}}v.muted=F.muted;}).catch(()=>{v.muted=F.muted;});};if(v.getAttribute('src'))go();else v._ready.then(go);}
 function vidAll(){for(const v of VP.values())vidDrop(v);VP.clear();}
 async function playVid(f){
   const el=$('#fsc').children[F.i];if(!el)return;
   if(F.vid&&F.vid.dataset.id===f.id&&F.vid.parentNode===el){if(F.vid.paused&&!F.userPaused)tryPlay();return;}
   stopVid();F.userPaused=false;
   const v=vidEl(f);v.dataset.k=String(F.i);
-  const bp=el.querySelector('.bigplay');el.insertBefore(v,bp||null);F.vid=v;
+  if(v.parentNode!==el)el.insertBefore(v,el.querySelector('.bigplay'));F.vid=v;
   if(!v.getAttribute('src'))await v._ready;
   if(F.vid!==v||!F.on)return;
   tryPlay();progLoop();
 }
 function tryPlay(){const v=F.vid;if(!v)return;v.muted=F.muted;const p=v.play();bigPlay(false);if(p&&p.catch)p.catch(()=>{if(!v.muted){F.muted=true;v.muted=true;overlay();v.play().catch(()=>bigPlay(true));}else bigPlay(true);});}
-function stopVid(){const v=F.vid;cancelAnimationFrame(F.raf);if(v){v.pause();const id=v.dataset.id;if(!(F.on&&[F.i,F.i+1,F.i-1].some(k=>F.ids[k]===id))){vidDrop(v);VP.delete(id);}}F.vid=null;const b=$('#fprog b');if(b)b.style.width='0';}
+function stopVid(){const v=F.vid;cancelAnimationFrame(F.raf);if(v){v.pause();const id=v.dataset.id;if(!(F.on&&[F.i,F.i+1,F.i-1,F.i+2].some(k=>F.ids[k]===id))){vidDrop(v);VP.delete(id);}}F.vid=null;const b=$('#fprog b');if(b)b.style.width='0';}
 function bigPlay(show){const el=$('#fsc').children[F.i];const bp=el&&el.querySelector('.bigplay');if(bp)bp.hidden=!show;}
 function progLoop(){cancelAnimationFrame(F.raf);const b=$('#fprog b');const step=()=>{const v=F.vid;if(!v||!F.on)return;const d=v.duration||0;b.style.width=d?(v.currentTime/d*100).toFixed(2)+'%':'0';F.raf=requestAnimationFrame(step);};F.raf=requestAnimationFrame(step);}
 function overlay(){
@@ -2575,7 +2586,8 @@ async function vidDims(f){
 
 /* ---------- Personen im Bild und Darsteller ---------- */
 /* Merkmale unter einem Ordner mit pp (Aussehen, Alter) gehören zu genau einer Person im Bild */
-if(!Array.isArray(S.prof))S.prof=[];if(!S.pers){S.pers=[{ids:new Set(),prof:null}];S.pi=0;}
+function newPer(){return{ids:new Set(),soft:new Set(),prof:null};}
+if(!Array.isArray(S.prof))S.prof=[];if(!S.pers){S.pers=[newPer()];S.pi=0;}if(!S.ais)S.ais=new Set();
 function ppSet(){const pp=new Set(S.faecher.filter(fa=>fa.pp).map(fa=>fa.id)),o=new Set();if(!pp.size)return o;for(const [id,l] of lineage())if(l.some(x=>pp.has(x)))o.add(id);return o;}
 const profById=id=>S.prof.find(p=>p.id===id)||null;
 const initials=n=>String(n||'').trim().split(/\s+/).map(w=>[...w][0]||'').join('').slice(0,2).toUpperCase()||'?';
@@ -2587,7 +2599,7 @@ const attrNames=(ids,n)=>ids.map(fachById).filter(Boolean).slice(0,n||99).map(at
 function peopleText(f){if(!f.people)return '';return f.people.map((p,i)=>{const pr=p.prof&&profById(p.prof),ns=attrNames(p.ids);return (pr?pr.name:'Person '+(i+1))+(ns?': '+ns:'');}).join(' · ');}
 const peopleNames=f=>(f.people||[]).map(p=>p.prof&&profById(p.prof)).filter(Boolean).map(p=>p.name);
 /* choosing Duo or Trio sets how many people there are */
-function setCount(n){n=Math.max(1,Math.min(12,n));while(S.pers.length<n)S.pers.push({ids:new Set(),prof:null});while(S.pers.length>n){const l=S.pers[S.pers.length-1];if(l.ids.size||l.prof)break;S.pers.pop();}if(S.pi>=S.pers.length)S.pi=S.pers.length-1;}
+function setCount(n){n=Math.max(1,Math.min(12,n));while(S.pers.length<n)S.pers.push(newPer());while(S.pers.length>n){const l=S.pers[S.pers.length-1];if(l.ids.size||l.prof)break;S.pers.pop();}if(S.pi>=S.pers.length)S.pi=S.pers.length-1;}
 /* the template marks which folders describe a person and how many people a choice means */
 function tplFlags(){
   let ch=false;const top=n=>kidsOf(null).find(fa=>norm(fa.name)===norm(n));
@@ -2598,30 +2610,30 @@ function tplFlags(){
 }
 function persBar(PP){
   if(!PP.size)return null;
-  const chips=S.pers.map((p,i)=>{const pr=p.prof&&profById(p.prof),lab=pr?pr.name:'Person '+(i+1),n=p.ids.size,on=i===S.pi;
+  const chips=S.pers.map((p,i)=>{const pr=p.prof&&profById(p.prof),lab=pr?pr.name:'Person '+(i+1),n=p.ids.size+p.soft.size,on=i===S.pi;
     return h('button',{class:'pch'+(on?' on':''),type:'button','data-i':String(i),'aria-pressed':on?'true':'false','aria-label':lab+(n?', '+plural(n,'Merkmal','Merkmale'):'')+(on?'. Noch mal tippen für Darsteller':''),onclick:()=>{if(S.pi===i)openPerson(i);else{S.pi=i;buzz();renderIn();}}},
       h('span',{class:'pav',text:pr?initials(pr.name):String(i+1)}),h('span',{class:'pnm',text:lab}),n?h('small',{text:String(n)}):null,on?ico('pencil','pe'):null);});
   return h('div',{class:'pbar',role:'group','aria-label':'Personen im Bild'},...chips,
-    S.pers.length<12?h('button',{class:'pch pplus',type:'button',id:'padd','aria-label':'Person hinzufügen',onclick:()=>{S.pers.push({ids:new Set(),prof:null});S.pi=S.pers.length-1;buzz();renderIn();}},ico('plus')):null);
+    S.pers.length<12?h('button',{class:'pch pplus',type:'button',id:'padd','aria-label':'Person hinzufügen',onclick:()=>{S.pers.push(newPer());S.pi=S.pers.length-1;buzz();renderIn();}},ico('plus')):null);
 }
 function openPerson(i){S.ppi=i;drawPerson();showSheet('pps');}
 function drawPerson(){
   const i=S.ppi,p=S.pers[i];if(!p){hideSheet('pps');return;}
   const pr=p.prof&&profById(p.prof);
   $('#pps-t').textContent=pr?pr.name:'Person '+(i+1);
-  const body=[h('p',{class:'muted',style:'margin:0 0 4px',text:p.ids.size?'Merkmale: '+attrNames([...p.ids]):'Noch keine Merkmale. Tipp im Kreis Aussehen und Alter an, während diese Person oben gewählt ist.'})];
+  const body=[h('p',{class:'muted',style:'margin:0 0 4px',text:p.ids.size||p.soft.size?'Merkmale: '+[p.ids.size?attrNames([...p.ids]):'',p.soft.size?attrNames([...p.soft])+' (erkannt)':''].filter(Boolean).join(', '):'Noch keine Merkmale. Tipp im Kreis Aussehen und Alter an, während diese Person oben gewählt ist.'})];
   if(pr)body.push(h('div',{class:'row',style:'margin-top:12px'},
-    h('button',{class:'btn sm',type:'button',id:'pupd',onclick:()=>{pr.attrs=minSel([...p.ids].filter(id=>fachById(id)));saveFolders();buzz();toast('„'+pr.name+'“ gespeichert');drawPerson();}},ico('restore'),'Merkmale ins Profil'),
+    h('button',{class:'btn sm',type:'button',id:'pupd',onclick:()=>{pr.attrs=minSel([...p.ids,...p.soft].filter(id=>fachById(id)));saveFolders();buzz();toast('„'+pr.name+'“ gespeichert');drawPerson();}},ico('restore'),'Merkmale ins Profil'),
     h('button',{class:'btn sm',type:'button',id:'punl',onclick:()=>{p.prof=null;buzz();drawPerson();renderIn();}},'Nicht mehr verknüpfen')));
   if(S.prof.length){
     body.push(h('p',{class:'sl3',style:'margin-top:18px',text:'Darsteller wählen'}));
     const chips=h('div',{class:'qk pchips'},...S.prof.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'chip',type:'button','data-n':norm(x.name),'aria-pressed':x.id===p.prof?'true':'false',
-      onclick:()=>{const pa=x.attrs.filter(id=>fachById(id)),cat=id=>(fachById(id)||{}).p||id,cs=new Set(pa.map(cat));p.prof=x.id;p.ids=new Set([...pa,...[...p.ids].filter(id=>fachById(id)&&!cs.has(cat(id)))]);buzz();hideSheet('pps');renderIn();}},h('span',{class:'pav sm',text:initials(x.name)}),x.name)));
+      onclick:()=>{const pa=x.attrs.filter(id=>fachById(id)),cat=id=>(fachById(id)||{}).p||id,cs=new Set(pa.map(cat));p.prof=x.id;p.ids=new Set([...pa,...[...p.ids].filter(id=>fachById(id)&&!cs.has(cat(id)))]);p.soft=new Set([...p.soft].filter(id=>fachById(id)&&!cs.has(cat(id))));buzz();hideSheet('pps');renderIn();}},h('span',{class:'pav sm',text:initials(x.name)}),x.name)));
     if(S.prof.length>8)body.push(h('input',{class:'emin',style:'margin-bottom:8px',placeholder:'Name suchen','aria-label':'Darsteller suchen',oninput:e=>{const q=norm(e.target.value.trim());for(const c of chips.children)c.hidden=!!q&&!c.dataset.n.includes(q);}}));
     body.push(chips);
   }
   if(!pr){const inp=h('input',{class:'emin',maxlength:'40',placeholder:'Name oder Spitzname','aria-label':'Name des Darstellers',enterkeyhint:'done',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();save();}}});
-    const save=()=>{const v=inp.value.trim().slice(0,40);if(!v)return;const np={id:'p'+newId(),name:v,attrs:minSel([...p.ids].filter(id=>fachById(id))),c:Date.now()};S.prof.push(np);p.prof=np.id;saveFolders();buzz();hideSheet('pps');renderIn();toast('„'+v+'“ gespeichert');};
+    const save=()=>{const v=inp.value.trim().slice(0,40);if(!v)return;const np={id:'p'+newId(),name:v,attrs:minSel([...p.ids,...p.soft].filter(id=>fachById(id))),c:Date.now()};S.prof.push(np);p.prof=np.id;saveFolders();buzz();hideSheet('pps');renderIn();toast('„'+v+'“ gespeichert');};
     body.push(h('p',{class:'sl3',style:'margin-top:18px',text:'Als Darsteller speichern'}),h('div',{class:'add'},inp,h('button',{class:'btn wh',type:'button',id:'psave',onclick:save},'Speichern')));}
   if(S.pers.length>1)body.push(h('button',{class:'btn sm',type:'button',style:'margin-top:20px',id:'prem',onclick:()=>{S.pers.splice(i,1);S.pi=Math.min(S.pi,S.pers.length-1);buzz();hideSheet('pps');renderIn();}},ico('trash'),'Person entfernen'));
   $('#pps-body').replaceChildren(...body);
@@ -2655,6 +2667,133 @@ function delProf(pid){
   S.prof.splice(i,1);saveFolders();saveMany(had.map(x=>S.files.get(x[0])).filter(Boolean));S.open='dar';render();
   toast('„'+p.name+'“ gelöscht','Rückgängig',()=>{S.prof.splice(Math.min(i,S.prof.length),0,p);const fs=[];for(const [id,pp] of had){const f=S.files.get(id);if(f){f.people=pp;fs.push(f);}}saveMany(fs);saveFolders();render();});
 }
+
+/* ---------- Bilderkennung auf dem Gerät ---------- */
+/* counts people and guesses their hair colour; pictures stay on the device, only the recognition itself is downloaded once */
+const AIV=1,MPV='1.3.0',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV;
+const AIM={det:['https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/main/efficientdet_lite0_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite'],
+  hair:['https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Hair/resolve/main/hair_segmenter.tflite','https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite']};
+const AI={on:false,st:'off',err:'',eng:null,load:null,busy:false,t:0,lastIn:0};
+try{AI.on=localStorage.getItem('ablage.ai')==='1';}catch(e){}
+addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
+addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),t:+a.t||0};}
+/* hair colour from the middle of its brightness range, without shadows and shine */
+function hslOf(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let hu=0,s=0;if(d>1e-6){s=d/(1-Math.abs(2*l-1));hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu*=60;if(hu<0)hu+=360;}return [hu,Math.min(1,s),l];}
+function midColor(px){if(!px.length)return null;const L=p=>p[0]*.299+p[1]*.587+p[2]*.114,a=px.slice().sort((x,y)=>L(x)-L(y)),lo=Math.floor(a.length*.25),hi=Math.max(lo+1,Math.ceil(a.length*.85));let r=0,g=0,b=0;for(let i=lo;i<hi;i++){r+=a[i][0];g+=a[i][1];b+=a[i][2];}const n=hi-lo;return [r/n,g/n,b/n];}
+function hairName(c){if(!c)return null;const [hu,s,l]=hslOf(c[0],c[1],c[2]);
+  if(l<0.17)return 'Schwarz';
+  if(s<0.1&&l>=0.45)return null;
+  if(s>=0.35&&l>=0.2&&((hu>=50&&hu<300)||(hu>=300&&l>=0.55)))return 'Bunt';
+  if(s>=0.5&&l>=0.2&&l<=0.62&&(hu<25||hu>=300||(hu<30&&s>=0.55)))return 'Rot';
+  if(l>=0.47&&((hu>=20&&hu<=65)||s<0.25))return 'Blond';
+  if(l>=0.62)return 'Blond';
+  return 'Braun';}
+function aiCanvas(src,w,hh){if(!w||!hh)return null;const k=Math.min(1,512/Math.max(w,hh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(hh*k));c.getContext('2d',{willReadFrequently:true}).drawImage(src,0,0,c.width,c.height);return c;}
+async function aiThumb(f){
+  const b=await getOne('thumbs',f.id);if(!b)return null;
+  try{const bm=await createImageBitmap(b);const c=aiCanvas(bm,bm.width,bm.height);if(bm.close)bm.close();return c;}catch(e){}
+  const u=URL.createObjectURL(b);try{const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});return im?aiCanvas(im,im.naturalWidth,im.naturalHeight):null;}finally{URL.revokeObjectURL(u);}
+}
+/* two more moments from a video, at a third and at two thirds */
+function aiVidFrames(f){return new Promise(res=>{
+  getOne('blobs',f.id).then(b=>{
+    if(!b){res([]);return;}
+    const v=document.createElement('video'),u=URL.createObjectURL(b),out=[];let done=false,k=0,ts=[],got=false;
+    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+    v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+    const fin=()=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(out);};
+    const t=setTimeout(fin,12000);
+    const next=()=>{if(k>=ts.length){fin();return;}got=false;try{v.currentTime=ts[k];}catch(e){fin();}};
+    const grab=()=>{if(done||got||v.readyState<2||!v.videoWidth)return;got=true;try{const c=aiCanvas(v,v.videoWidth,v.videoHeight);if(c)out.push(c);}catch(e){}k++;next();};
+    v.addEventListener('loadedmetadata',()=>{const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}ts=[d*0.33,d*0.66];try{v.pause();}catch(e){}next();});
+    v.addEventListener('seeked',()=>{try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab());setTimeout(grab,300);});
+    v.addEventListener('error',fin);
+    document.body.append(v);v.src=u;const p=v.play();if(p&&p.catch)p.catch(()=>{});
+  }).catch(()=>res([]));
+});}
+const ovl=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return ix*iy/Math.max(1,Math.min(a.w*a.h,b.w*b.h));};
+/* one picture: people from left to right, and the hair inside each of them */
+function aiFrame(eng,c){
+  const w=c.width,hh=c.height,A=w*hh,r=eng.det.detect(c)||{};
+  let ps=(r.detections||[]).map(d=>{const bb=d.boundingBox||{},ct=(d.categories||[])[0]||{};return{x:+bb.originX||0,y:+bb.originY||0,w:+bb.width||0,h:+bb.height||0,s:+ct.score||0,c:String(ct.categoryName||'person')};})
+    .filter(p=>p.c==='person'&&p.s>=0.4&&p.w*p.h>=A*0.015).sort((a,b)=>b.s-a.s);
+  const keep=[];for(const p of ps)if(!keep.some(q=>ovl(p,q)>0.7))keep.push(p);
+  ps=keep.sort((a,b)=>(a.x+a.w/2)-(b.x+b.w/2));
+  let m=null,mw=0,mh=0;const take=res=>{const k=res&&res.categoryMask;if(k&&!m){mw=k.width;mh=k.height;m=k.getAsUint8Array().slice();}};
+  if(eng.seg)try{const ret=eng.seg.segment(c,take);if(ret){take(ret);if(ret.close)ret.close();}}catch(e){m=null;}
+  const px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,hh).data,box=ps.map(()=>[]),all=[];
+  if(m&&mw&&mh)for(let y=0;y<hh;y+=2){const row=Math.min(mh-1,Math.floor(y*mh/hh))*mw;for(let x=0;x<w;x+=2){if(!m[row+Math.min(mw-1,Math.floor(x*mw/w))])continue;
+    const o=(y*w+x)*4,p=[px[o],px[o+1],px[o+2]];all.push(p);let bi=-1,ba=Infinity;
+    for(let k=0;k<ps.length;k++){const q=ps[k];if(x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h&&q.w*q.h<ba){ba=q.w*q.h;bi=k;}}if(bi>=0)box[bi].push(p);}}
+  const need=Math.max(30,A/4*0.002);
+  if(!ps.length)return all.length>=A/4*0.03?{n:1,hair:[hairName(midColor(all))],hp:all.length}:{n:0,hair:[],hp:all.length};
+  return{n:ps.length,hair:box.map(b=>b.length>=need?hairName(midColor(b)):null),hp:all.length};
+}
+async function aiRun(eng,f){
+  const cs=[],t=await aiThumb(f);if(t)cs.push(t);
+  if(isVid(f))for(const c of await aiVidFrames(f))cs.push(c);
+  if(!cs.length)return{v:AIV,n:0,hair:[],t:Date.now()};
+  const rs=[];for(const c of cs){try{rs.push(aiFrame(eng,c));}catch(e){}await new Promise(r=>setTimeout(r,0));}
+  if(!rs.length)throw new Error('Erkennung lief nicht');
+  const ns=rs.map(r=>r.n).sort((a,b)=>a-b),n=ns[Math.floor(ns.length/2)];
+  const best=rs.filter(r=>r.n===n).sort((a,b)=>b.hp-a.hp)[0];
+  return{v:AIV,n,hair:best?best.hair.slice(0,12):[],t:Date.now()};
+}
+function aiEngine(){
+  if(AI.eng)return Promise.resolve(AI.eng);
+  if(!AI.load){AI.st='load';aiDraw();AI.load=(async()=>{
+    const mp=await import(MPB+'/vision_bundle.mjs');
+    const fs=await mp.FilesetResolver.forVisionTasks(MPB+'/wasm');
+    const make=async(C,urls,o)=>{let err;for(const u of urls){try{return await C.createFromOptions(fs,Object.assign({baseOptions:{modelAssetPath:u,delegate:'CPU'}},o));}catch(e){err=e;}}throw err;};
+    const det=await make(mp.ObjectDetector,AIM.det,{runningMode:'IMAGE',scoreThreshold:0.35,maxResults:12,categoryAllowlist:['person']});
+    let seg=null;try{seg=await make(mp.ImageSegmenter,AIM.hair,{runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});}catch(e){}/* without it, people are still counted */
+    AI.eng={det,seg};AI.st='ready';aiDraw();return AI.eng;
+  })().catch(e=>{AI.load=null;AI.st='err';AI.err=String(e&&e.message||e).slice(0,160);aiDraw();throw e;});}
+  return AI.load;
+}
+/* works through the unsorted files when you pause, never while a video feed or film is open */
+const aiWant=f=>!!f&&isIn(f)&&!(f.ai&&f.ai.v===AIV);
+function aiNext(){const c=S.cur&&S.files.get(S.cur);if(aiWant(c))return c;const inb=inbox(),i=Math.max(0,inb.findIndex(f=>f.id===S.cur));for(let k=0;k<inb.length;k++){const f=inb[(i+k)%inb.length];if(aiWant(f))return f;}return null;}
+function aiKick(ms){clearTimeout(AI.t);AI.t=0;if(AI.on&&!AI.busy&&AI.st!=='err')AI.t=setTimeout(aiStep,ms==null?1300:ms);}
+async function aiStep(){
+  AI.t=0;if(!AI.on||AI.busy)return;
+  if(document.visibilityState!=='visible'||!S.ready||S.busy||F.on||ST.on||!$('#lock').hidden){aiKick(2000);return;}
+  const quiet=Date.now()-AI.lastIn;if(quiet<1200){aiKick(1250-quiet);return;}
+  const f=aiNext();if(!f){aiDraw();return;}
+  AI.busy=true;let go=true;
+  try{const eng=await aiEngine();const r=await aiRun(eng,f);const g=S.files.get(f.id);if(g){g.ai=r;await saveFile(g);if(g.id===S.cur)aiApplyCur();}}
+  catch(e){go=AI.st!=='err';if(go){const g=S.files.get(f.id);if(g){g.ai={v:AIV,n:0,hair:[],t:Date.now()};saveFile(g);}}}
+  AI.busy=false;aiDraw();if(go)aiKick(60);
+}
+function aiSet(on){AI.on=on;try{localStorage.setItem('ablage.ai',on?'1':'0');}catch(e){}buzz();if(on){if(AI.st==='err')AI.st='off';AI.lastIn=0;aiKick(0);}else{clearTimeout(AI.t);AI.t=0;}aiDraw();}
+/* what was recognised becomes a suggestion: count of people, and a hair colour for each person */
+function aiSoft(f){
+  const a=f&&f.ai;if(!a||!a.n)return false;const PP=ppSet();if(!PP.size)return false;let did=false;
+  if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,fa=S.faecher.find(x=>x.pn===want);if(fa){S.ais.add(fa.id);did=true;}setCount(Math.min(12,a.n));}
+  const hf=S.faecher.find(x=>PP.has(x.id)&&norm(x.name)===norm('Haarfarbe')),kids=hf?kidsOf(hf.id):[];
+  (a.hair||[]).slice(0,S.pers.length).forEach((nm,i)=>{if(!nm)return;const k=kids.find(x=>norm(x.name)===norm(nm));if(k){S.pers[i].soft.add(k.id);did=true;}});
+  return did;
+}
+function aiApplyCur(){
+  const f=S.files.get(S.cur);if(!f||S.selFor!==f.id)return;
+  if(S.hard.size||S.ais.size||S.pers.length>1||S.pers.some(p=>p.ids.size||p.soft.size||p.prof))return;
+  if(aiSoft(f)&&S.view==='in'&&!F.on&&!anySheet())renderIn();
+}
+/* your own tap wins over what was recognised for the same kind of folder */
+function aiOver(id,P){const cat=x=>(fachById(x)||{}).p||null,c=cat(id);for(const x of [...S.ais])if(x===id||cat(x)===c)S.ais.delete(x);if(P)for(const x of [...P.soft])if(x===id||cat(x)===c)P.soft.delete(x);}
+function aiPanelBody(){
+  const inb=S.ready?inbox():[],done=inb.filter(f=>f.ai&&f.ai.v===AIV).length;
+  const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!inb.length?'Gerade ist nichts unsortiert.':done>=inb.length?'Alle '+plural(inb.length,'unsortierte Datei ist','unsortierten Dateien sind')+' erkannt.':'Erkannt: '+done+' von '+plural(inb.length,'unsortierten Datei','unsortierten Dateien')+(AI.busy?' …':'');
+  return [h('h3',{text:'Bilderkennung'}),
+    h('p',{text:'Zählt die Personen und schätzt ihre Haarfarbe. Beim Sortieren sind die passenden Ordner dann schon vorausgewählt. Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 20 MB.'}),
+    st?h('p',{class:'aist',id:'aist',text:st}):null,
+    h('div',{class:'row'},h('button',{class:'btn'+(AI.on?'':' wh'),type:'button',id:'aib',onclick:()=>aiSet(!AI.on)},ico(AI.on?'x':'face'),AI.on?'Ausschalten':'Einschalten'),
+      AI.on&&AI.st==='err'?h('button',{class:'btn sm',type:'button',id:'aire',onclick:()=>{AI.st='off';AI.lastIn=0;aiKick(0);aiDraw();}},ico('restore'),'Nochmal'):null)];
+}
+function aiPanel(){if(!S.faecher.some(x=>x.pn)&&!ppSet().size)return null;return h('div',{class:'panel gls tplp',id:'aip'},...aiPanelBody());}
+function aiDraw(){const el=$('#aip');if(el)el.replaceChildren(...aiPanelBody().filter(Boolean));}
 
 /* ---------- Code-Sperre ---------- */
 const L={mode:'unlock',code:'',tmp:'',busy:false,tick:0};
@@ -2845,7 +2984,7 @@ document.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.l
 /* ---------- Start ---------- */
 function cleanF(a){if(!Array.isArray(a))return null;const o=[],D=Object.fromEntries(DEF().map(x=>[x.id,x]));for(const x of a){if(!x||typeof x.id!=='string'||typeof x.name!=='string')continue;let c=/^#[0-9a-f]{6}$/i.test(x.color||'')?x.color.toLowerCase():'';if(D[x.id]&&(!c||c===V1C[x.id]))c=D[x.id].color;else if(OLDPAL[c])c=OLDPAL[c];if(!c)c=PAL[o.length%PAL.length];o.push({id:x.id.slice(0,40),name:x.name.slice(0,30),color:c,emoji:typeof x.emoji==='string'&&x.emoji?x.emoji.slice(0,16):(D[x.id]?D[x.id].emoji:guessEmoji(x.name)),keys:Array.isArray(x.keys)?x.keys.filter(k=>typeof k==='string').slice(0,30):[],...(typeof x.p==='string'&&x.p?{p:x.p.slice(0,40)}:{}),...(x.g?{g:1}:{}),...(x.pp?{pp:1}:{}),...(+x.pn>0&&+x.pn<=12?{pn:+x.pn}:{}),...(typeof x.auto==='string'&&/^(grp|len:\d+:\d*|res:\d+:\d*|fmt:[pl])$/.test(x.auto)?{auto:x.auto}:{})});}return o.length?fixTree(o.slice(0,MAXT)):null;}
 function fixTree(o){const ids=new Set(o.map(x=>x.id));for(const x of o)if(x.p&&(!ids.has(x.p)||x.p===x.id))delete x.p;const P=new Map(o.map(x=>[x.id,x.p||null]));for(const x of o){let p=x.p,n=0;const seen=new Set([x.id]);while(p){if(seen.has(p)||++n>MAXD-1){delete x.p;P.set(x.id,null);break;}seen.add(p);p=P.get(p);}}return o;}
-function cleanFile(v){const folders=Array.isArray(v.folders)?v.folders.filter(x=>typeof x==='string'):(typeof v.fach==='string'&&v.fach?[v.fach]:[]);return{id:String(v.id),name:String(v.name||'Bild'),kind:v.kind==='video'?'video':'bild',mime:String(v.mime||''),size:+v.size||0,folders:[...new Set(folders)],added:+v.added||0,date:+v.date||+v.added||0,dsrc:typeof v.dsrc==='string'?v.dsrc:'',dur:+v.dur||0,shot:!!v.shot,path:String(v.path||''),sorted:+v.sorted||null,fav:!!v.fav,kept:+v.kept||0,trash:+v.trash||0,ph:typeof v.ph==='string'?v.ph:'',sh:+v.sh||0,pc:typeof v.pc==='string'?v.pc:'',simok:!!v.simok,bk:+v.bk||0,dev:typeof v.dev==='string'?v.dev:'',sf:typeof v.sf==='string'?v.sf:'',st:+v.st||0,vw:+v.vw||0,vh:+v.vh||0,...(cleanPeople(v.people)?{people:cleanPeople(v.people)}:{})};}
+function cleanFile(v){const folders=Array.isArray(v.folders)?v.folders.filter(x=>typeof x==='string'):(typeof v.fach==='string'&&v.fach?[v.fach]:[]);return{id:String(v.id),name:String(v.name||'Bild'),kind:v.kind==='video'?'video':'bild',mime:String(v.mime||''),size:+v.size||0,folders:[...new Set(folders)],added:+v.added||0,date:+v.date||+v.added||0,dsrc:typeof v.dsrc==='string'?v.dsrc:'',dur:+v.dur||0,shot:!!v.shot,path:String(v.path||''),sorted:+v.sorted||null,fav:!!v.fav,kept:+v.kept||0,trash:+v.trash||0,ph:typeof v.ph==='string'?v.ph:'',sh:+v.sh||0,pc:typeof v.pc==='string'?v.pc:'',simok:!!v.simok,bk:+v.bk||0,dev:typeof v.dev==='string'?v.dev:'',sf:typeof v.sf==='string'?v.sf:'',st:+v.st||0,vw:+v.vw||0,vh:+v.vh||0,...(cleanPeople(v.people)?{people:cleanPeople(v.people)}:{}),...(cleanAI(v.ai)?{ai:cleanAI(v.ai)}:{})};}
 async function boot(){
   openLock('unlock');render();
   try{if(!window.indexedDB)throw new Error('kein Speicher');DBH=await idbOpen();}
@@ -2864,7 +3003,7 @@ async function boot(){
     const old=[...S.files.values()].filter(f=>f.trash&&Date.now()-f.trash>TDAYS*DAY).map(f=>f.id);if(old.length)await purgeNow(old);
     tplFlags();
   }catch(e){S.note='Deine Daten konnten nicht geladen werden. Öffne die App neu.';}
-  pinReady();S.ready=true;render();refreshEst();lockText();faceCheck();faceSoon();
+  pinReady();S.ready=true;render();refreshEst();lockText();faceCheck();faceSoon();aiKick(4000);
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 boot();
