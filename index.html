@@ -214,6 +214,11 @@ svg{display:block;flex:none}
 .simt .ex svg{width:16px;height:16px}
 .simf{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 14px}
 .simg.sq .simt{aspect-ratio:1}
+.bkl{display:grid;margin-top:12px}
+.bkr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.bkr+.bkr{border-top:1px solid rgba(255,255,255,.08)}
+.bkn{display:grid;gap:2px}.bkn b{font:600 16px var(--tx)}.bkn small{color:var(--mut);font:400 13px var(--tx)}
+.bkok{display:inline-flex;align-items:center;gap:6px;color:var(--ok);font:600 15px var(--tx)}.bkok svg{width:16px;height:16px}
 .dupc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;max-width:520px;margin:14px auto 0;padding:12px 12px 12px 14px;border-radius:20px}
 .dupc>svg{width:24px;height:24px;color:#ffd60a}
 .dupt b{display:block;font:700 16px/1.2 var(--tx)}
@@ -553,7 +558,7 @@ body.selm .toast{bottom:calc(var(--dockb) + 64px)}
 <div id="drop" class="drop" hidden>Loslassen zum Hinzufügen</div>
 <input id="fi-foto" class="vh" type="file" accept="image/*,video/*" multiple tabindex="-1">
 <input id="fi-dir" class="vh" type="file" webkitdirectory multiple tabindex="-1">
-<input id="fi-zip" class="vh" type="file" accept=".zip,application/zip" tabindex="-1">
+<input id="fi-zip" class="vh" type="file" accept=".zip,application/zip" multiple tabindex="-1">
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -662,7 +667,7 @@ function tx(stores,fn){return new Promise((res,rej)=>{let t;try{t=DBH.transactio
 const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const getOne=(store,key)=>reqP(DBH.transaction(store).objectStore(store).get(key));
 const getAll=store=>reqP(DBH.transaction(store).objectStore(store).getAll());
-function metaOf(f){return{id:f.id,name:f.name,kind:f.kind,mime:f.mime,size:f.size,folders:f.folders.slice(),added:f.added,date:f.date,dsrc:f.dsrc||'',dur:f.dur||0,shot:!!f.shot,path:f.path||'',sorted:f.sorted||null,fav:!!f.fav,kept:f.kept||0,trash:f.trash||0,ph:f.ph||'',sh:f.sh||0,pc:f.pc||'',simok:!!f.simok};}
+function metaOf(f){return{id:f.id,name:f.name,kind:f.kind,mime:f.mime,size:f.size,folders:f.folders.slice(),added:f.added,date:f.date,dsrc:f.dsrc||'',dur:f.dur||0,shot:!!f.shot,path:f.path||'',sorted:f.sorted||null,fav:!!f.fav,kept:f.kept||0,trash:f.trash||0,ph:f.ph||'',sh:f.sh||0,pc:f.pc||'',simok:!!f.simok,bk:f.bk||0};}
 function saveFile(f){return saveMany([f]);}
 function saveMany(list){S.ver++;if(!DBH||!list.length)return Promise.resolve();return tx(['files'],t=>{const s=t.objectStore('files');for(const f of list)s.put(metaOf(f));}).then(()=>tell('files')).catch(e=>toast('Speichern ging nicht: '+errMsg(e)));}
 function markSettings(){S.dirty=true;clearTimeout(setT);setT=setTimeout(flushSettings,400);}
@@ -1030,7 +1035,7 @@ function storagePanel(){
   return h('div',{class:'panel gls'},
     h('h3',{text:'Nur auf diesem iPhone'}),
     h('p',{text:plural(L.length,'Datei','Dateien')+', zusammen '+fsize(total)+(S.est&&S.est.quota?', noch etwa '+fsize(Math.max(0,S.est.quota-S.est.usage))+' frei':'')+'. Nichts davon verlässt dein Gerät.'}),
-    h('p',{text:'Letzte Sicherung: '+(S.lastBackup?fdate(S.lastBackup):'noch nie')+'. Wenn du die App löschst, sind auch die Dateien weg.'}),
+    (()=>{const pend=L.filter(f=>!f.bk),ps=pend.reduce((a,f)=>a+f.size,0);return h('p',{id:'bkinfo',text:'Letzte Sicherung: '+(S.lastBackup?fdate(S.lastBackup):'noch nie')+(L.length?(pend.length?'. Noch nicht gesichert: '+plural(pend.length,'Datei','Dateien')+', '+fsize(ps):'. Alles ist gesichert'):'')+'. Wenn du die App löschst, sind ohne Sicherung auch die Dateien weg.'});})(),
     h('div',{class:'row'},h('button',{class:'btn wh',type:'button',disabled:!L.length,onclick:startBackup},ico('archive'),'Sicherung erstellen'),h('label',{class:'btn',for:'fi-zip',onclick:extOpen},'Sicherung laden')),
     h('div',{class:'lst'},
       h('button',{class:'lrow',type:'button',id:'sprow',onclick:openSpace},h('span',{class:'li',style:'--c:#636366'},ico('box')),h('span',{text:'Speicher'}),h('small',{class:'lv',text:fsize([...S.files.values()].filter(f=>!S.pp.has(f.id)).reduce((a,f)=>a+f.size,0))}),ico('chev','chev')),
@@ -1689,74 +1694,132 @@ async function shareIds(ids){
 }
 function dl(blob,name){const u=URL.createObjectURL(blob);const a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);}
 
-/* ---------- Sicherung (ZIP) ---------- */
+/* ---------- Sicherung (ZIP): in Teilen bis 1,8 GB, nur Neues, auch für Dateien über 4 GB ---------- */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 async function crcBlob(b){let c=-1;const CH=4194304;for(let o=0;o<b.size;o+=CH){const u=new Uint8Array(await b.slice(o,o+CH).arrayBuffer());for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);}return (c^-1)>>>0;}
 function dosTD(ms){const d=new Date(ms||Date.now());const y=Math.max(1980,d.getFullYear());return[(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),((y-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()];}
+const ZMAX=0xFFFFFFFF,zbig=v=>v>=(window.__z32||ZMAX);
 async function buildZip(entries,onProg){
   const te=new TextEncoder(),parts=[],cds=[];let off=0;
   for(let i=0;i<entries.length;i++){
-    const e=entries[i],nb=te.encode(e.name),crc=await crcBlob(e.blob),n=e.blob.size,[tm,dt]=dosTD(e.mod);
-    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,n,true);lh.setUint32(22,n,true);lh.setUint16(26,nb.length,true);
-    parts.push(lh,nb,e.blob);cds.push({nb,crc,n,off,tm,dt});off+=30+nb.length+n;
-    if(off>4e9)throw new Error('zu groß');
+    const e=entries[i],nb=te.encode(e.name),crc=await crcBlob(e.blob),n=e.blob.size,[tm,dt]=dosTD(e.mod),big=zbig(n);
+    const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,big?45:20,true);lh.setUint16(6,0x0800,true);lh.setUint16(10,tm,true);lh.setUint16(12,dt,true);lh.setUint32(14,crc,true);lh.setUint32(18,big?ZMAX:n,true);lh.setUint32(22,big?ZMAX:n,true);lh.setUint16(26,nb.length,true);lh.setUint16(28,big?20:0,true);
+    parts.push(lh,nb);
+    if(big){const ex=new DataView(new ArrayBuffer(20));ex.setUint16(0,1,true);ex.setUint16(2,16,true);ex.setBigUint64(4,BigInt(n),true);ex.setBigUint64(12,BigInt(n),true);parts.push(ex);}
+    parts.push(e.blob);cds.push({nb,crc,n,off,tm,dt});off+=30+nb.length+(big?20:0)+n;
     if(onProg)onProg(i+1,entries.length);
   }
   const cdStart=off;let cdSize=0;
-  for(const c of cds){const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(12,c.tm,true);cd.setUint16(14,c.dt,true);cd.setUint32(16,c.crc,true);cd.setUint32(20,c.n,true);cd.setUint32(24,c.n,true);cd.setUint16(28,c.nb.length,true);cd.setUint32(42,c.off,true);parts.push(cd,c.nb);cdSize+=46+c.nb.length;}
-  const eo=new DataView(new ArrayBuffer(22));eo.setUint32(0,0x06054b50,true);eo.setUint16(8,Math.min(cds.length,65535),true);eo.setUint16(10,Math.min(cds.length,65535),true);eo.setUint32(12,cdSize,true);eo.setUint32(16,cdStart,true);parts.push(eo);
+  for(const c of cds){
+    const bn=zbig(c.n),bo=zbig(c.off),xl=(bn?16:0)+(bo?8:0),z=bn||bo;
+    const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,z?45:20,true);cd.setUint16(6,z?45:20,true);cd.setUint16(8,0x0800,true);cd.setUint16(12,c.tm,true);cd.setUint16(14,c.dt,true);cd.setUint32(16,c.crc,true);cd.setUint32(20,bn?ZMAX:c.n,true);cd.setUint32(24,bn?ZMAX:c.n,true);cd.setUint16(28,c.nb.length,true);cd.setUint16(30,z?4+xl:0,true);cd.setUint32(42,bo?ZMAX:c.off,true);
+    parts.push(cd,c.nb);cdSize+=46+c.nb.length;
+    if(z){const ex=new DataView(new ArrayBuffer(4+xl));ex.setUint16(0,1,true);ex.setUint16(2,xl,true);let q=4;if(bn){ex.setBigUint64(q,BigInt(c.n),true);ex.setBigUint64(q+8,BigInt(c.n),true);q+=16;}if(bo)ex.setBigUint64(q,BigInt(c.off),true);parts.push(ex);cdSize+=4+xl;}
+  }
+  const cnt=cds.length,z64=zbig(cdStart)||zbig(cdSize)||cnt>=0xFFFF;
+  if(z64){
+    const r=new DataView(new ArrayBuffer(56));r.setUint32(0,0x06064b50,true);r.setBigUint64(4,44n,true);r.setUint16(12,45,true);r.setUint16(14,45,true);r.setBigUint64(24,BigInt(cnt),true);r.setBigUint64(32,BigInt(cnt),true);r.setBigUint64(40,BigInt(cdSize),true);r.setBigUint64(48,BigInt(cdStart),true);
+    const l=new DataView(new ArrayBuffer(20));l.setUint32(0,0x07064b50,true);l.setBigUint64(8,BigInt(cdStart+cdSize),true);l.setUint32(16,1,true);parts.push(r,l);
+  }
+  const eo=new DataView(new ArrayBuffer(22));eo.setUint32(0,0x06054b50,true);eo.setUint16(8,Math.min(cnt,0xFFFF),true);eo.setUint16(10,Math.min(cnt,0xFFFF),true);eo.setUint32(12,z64?ZMAX:cdSize,true);eo.setUint32(16,z64?ZMAX:cdStart,true);parts.push(eo);
   return new Blob(parts,{type:'application/zip'});
 }
 async function readZip(file){
   const n=file.size,tl=Math.min(n,65557),tail=new DataView(await file.slice(n-tl).arrayBuffer());let e=-1;
   for(let i=tl-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50){e=i;break;}
   if(e<0)throw new Error('Das ist keine ZIP-Datei');
-  const cnt=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+  let cnt=tail.getUint16(e+10,true),cdSize=tail.getUint32(e+12,true),cdOff=tail.getUint32(e+16,true);
+  if((cnt===0xFFFF||cdSize===ZMAX||cdOff===ZMAX)&&e>=20&&tail.getUint32(e-20,true)===0x07064b50){
+    const zo=Number(tail.getBigUint64(e-12,true)),r=new DataView(await file.slice(zo,zo+56).arrayBuffer());
+    if(r.getUint32(0,true)===0x06064b50){cnt=Number(r.getBigUint64(32,true));cdSize=Number(r.getBigUint64(40,true));cdOff=Number(r.getBigUint64(48,true));}
+  }
   const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()),td=new TextDecoder(),out=[];let p=0;
-  for(let i=0;i<cnt&&p+46<=cd.byteLength;i++){if(cd.getUint32(p,true)!==0x02014b50)break;const nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);out.push({name:td.decode(new Uint8Array(cd.buffer,p+46,nl)),method:cd.getUint16(p+10,true),csize:cd.getUint32(p+20,true),lho:cd.getUint32(p+42,true)});p+=46+nl+xl+cl;}
+  for(let i=0;i<cnt&&p+46<=cd.byteLength;i++){
+    if(cd.getUint32(p,true)!==0x02014b50)break;
+    const nl=cd.getUint16(p+28,true),xl=cd.getUint16(p+30,true),cl=cd.getUint16(p+32,true);
+    let cs=cd.getUint32(p+20,true),us=cd.getUint32(p+24,true),lho=cd.getUint32(p+42,true);
+    if(cs===ZMAX||us===ZMAX||lho===ZMAX){let q=p+46+nl;const end=q+xl;while(q+4<=end){const id=cd.getUint16(q,true),sz=cd.getUint16(q+2,true);if(id===1){let r=q+4;if(us===ZMAX){us=Number(cd.getBigUint64(r,true));r+=8;}if(cs===ZMAX){cs=Number(cd.getBigUint64(r,true));r+=8;}if(lho===ZMAX)lho=Number(cd.getBigUint64(r,true));break;}q+=4+sz;}}
+    out.push({name:td.decode(new Uint8Array(cd.buffer,p+46,nl)),method:cd.getUint16(p+10,true),csize:cs,lho});
+    p+=46+nl+xl+cl;
+  }
   return out;
 }
 async function zipBlob(file,e){const lh=new DataView(await file.slice(e.lho,e.lho+30).arrayBuffer());const s=e.lho+30+lh.getUint16(26,true)+lh.getUint16(28,true);const raw=file.slice(s,s+e.csize);if(e.method===0)return raw;if(e.method===8&&window.DecompressionStream)return new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();throw new Error('Format');}
 const safeName=s=>String(s).replace(/[\/\\:*?"<>|]+/g,'-').trim()||'Ordner';
-function startBackup(){S.bk={state:'prep',i:0,n:allLive().length,file:null,err:''};drawBk();showSheet('bk');runBackup();}
+const bkPart=()=>window.__bkPart||1.8e9;
+function startBackup(all){S.bk={state:'prep',i:0,n:0,all:all===true,parts:[],err:'',created:Date.now()};drawBk();showSheet('bk');runBackup();}
 async function runBackup(){
+  const B=S.bk;
   try{
-    const used=new Set(),entries=[],meta={app:'ablage',v:2,faecher:S.faecher,learn:S.learn,files:[]};
-    const all=allLive().sort((a,b)=>a.date-b.date);
-    for(const f of all){const fa=fachById(valid(f)[0]),dir=fa?safeName(fa.name):'Unsortiert';let nm=safeName(f.name),z=dir+'/'+nm,k=2;while(used.has(z.toLowerCase())){z=dir+'/'+nm.replace(/(\.[^.]+)?$/,' ('+(k++)+')$1');}used.add(z.toLowerCase());
-      const b=await getOne('blobs',f.id);if(!b)continue;entries.push({name:z,blob:b,mod:f.date});meta.files.push({...metaOf(f),zpath:z});}
-    entries.push({name:'ablage.json',blob:new Blob([JSON.stringify(meta)],{type:'application/json'}),mod:Date.now()});
-    const zip=await buildZip(entries,(i,n)=>{if(S.bk){S.bk.i=i;S.bk.n=n;drawBk();}});
-    const d=new Date();S.bk.file=new File([zip],'Ablage-Sicherung-'+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'.zip',{type:'application/zip'});S.bk.state='ready';
-  }catch(e){S.bk.state='err';S.bk.err=e&&e.message||'Fehler';}
-  drawBk();
+    const live=allLive().sort((a,b)=>a.date-b.date),pick=B.all?live:live.filter(f=>!f.bk),groups=[];let cur=[],sz=0;
+    for(const f of pick){if(cur.length&&sz+f.size>bkPart()){groups.push(cur);cur=[];sz=0;}cur.push(f);sz+=f.size;}
+    if(cur.length||!groups.length)groups.push(cur);
+    B.n=pick.length;
+    const used=new Set(),zp=new Map();
+    for(const f of live){const fa=fachById(valid(f)[0]),dir=fa?safeName(fa.name):'Unsortiert';let nm=safeName(f.name),z=dir+'/'+nm,k=2;while(used.has(z.toLowerCase())){z=dir+'/'+nm.replace(/(\.[^.]+)?$/,' ('+(k++)+')$1');}used.add(z.toLowerCase());zp.set(f.id,z);}
+    const all=live.map(f=>({...metaOf(f),zpath:zp.get(f.id)})),d=new Date(B.created),stamp=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes());
+    let done=0;
+    for(let g=0;g<groups.length;g++){
+      const ents=[];for(const f of groups[g]){const b=await getOne('blobs',f.id);if(b)ents.push({name:zp.get(f.id),blob:b,mod:f.date,id:f.id});}
+      const ids=ents.map(x=>x.id),meta={app:'ablage',v:3,created:B.created,part:g+1,parts:groups.length,faecher:S.faecher,learn:S.learn,inPart:ids,files:all};
+      ents.push({name:'ablage.json',blob:new Blob([JSON.stringify(meta)],{type:'application/json'}),mod:B.created});
+      const zip=await buildZip(ents,()=>{if(done<B.n)done++;B.i=done;if(S.bk===B)drawBk();});
+      B.parts.push({file:new File([zip],'Ablage-Sicherung-'+stamp+(groups.length>1?'-Teil-'+(g+1)+'-von-'+groups.length:'')+'.zip',{type:'application/zip'}),ids,saved:false});
+    }
+    B.state='ready';
+  }catch(e){B.state='err';B.err=e&&e.message||'Fehler';}
+  if(S.bk===B)drawBk();
 }
 function drawBk(){
   const B=S.bk,box=$('#bk-body');if(!B){box.replaceChildren();return;}
-  if(B.state==='prep')box.replaceChildren(h('p',{text:'Packe '+B.i+' von '+B.n+' …'}),h('span',{class:'bar'},h('b',{style:'width:'+(B.n?B.i/B.n*100:0).toFixed(0)+'%'})));
-  else if(B.state==='err')box.replaceChildren(h('p',{text:'Das hat nicht geklappt: '+B.err}));
-  else box.replaceChildren(h('p',{class:'muted',text:'Fertig: '+fsize(B.file.size)+'. Tippe auf Sichern und wähle „In Dateien sichern“, am besten in iCloud Drive oder auf einen USB-Stick.'}),h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn wh',type:'button',id:'bk-go',onclick:async()=>{const f=B.file;let ok=false;try{if(navigator.canShare&&navigator.canShare({files:[f]})){extOpen();await navigator.share({files:[f]});S.ext=0;ok=true;}else{dl(f,f.name);ok=true;}}catch(e){S.ext=0;if(e&&e.name==='NotAllowedError'){dl(f,f.name);ok=true;}}if(ok){S.lastBackup=Date.now();markSettings();hideSheet('bk');S.bk=null;toast('Sicherung erstellt');render();}}},ico('share'),'Sichern')));
+  if(B.state==='prep'){box.replaceChildren(h('p',{text:B.n?'Packe '+B.i+' von '+B.n+' …':'Packe …'}),h('span',{class:'bar'},h('b',{style:'width:'+(B.n?B.i/B.n*100:0).toFixed(0)+'%'})));return;}
+  if(B.state==='err'){box.replaceChildren(h('p',{text:'Das hat nicht geklappt: '+B.err}));return;}
+  const P=B.parts,tot=P.reduce((a,x)=>a+x.file.size,0),many=P.length>1;
+  box.replaceChildren(
+    h('p',{class:'muted',text:(B.n?plural(B.n,B.all?'Datei':'neue Datei',B.all?'Dateien':'neue Dateien'):'Nichts Neues, nur die Ordner')+', '+fsize(tot)+(many?' in '+P.length+' Teilen':'')+'. Tippe auf Sichern, dann auf „In Dateien sichern“ und wähle iCloud Drive. Leg alles in denselben Ordner und lösch alte Sicherungen nicht. Zusammen sind sie deine Sicherung.'}),
+    h('div',{class:'bkl'},...P.map((x,k)=>h('div',{class:'bkr'},h('span',{class:'bkn'},h('b',{text:many?'Teil '+(k+1)+' von '+P.length:'Sicherung'}),h('small',{text:fsize(x.file.size)})),
+      x.saved?h('span',{class:'bkok'},ico('check'),'Gesichert'):h('button',{class:'btn wh sm',type:'button',id:'bk-go'+(k?'-'+k:''),onclick:()=>savePart(k)},ico('share'),'Sichern')))),
+    B.all?null:h('button',{class:'btn sm',type:'button',id:'bk-all',style:'margin-top:14px',onclick:()=>startBackup(true)},'Lieber alles neu sichern'));
 }
-async function importZip(file){
-  if(!file)return;
+async function savePart(k){
+  const B=S.bk,x=B&&B.parts[k];if(!x||x.saved)return;const f=x.file;let ok=false;
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){extOpen();await navigator.share({files:[f]});S.ext=0;ok=true;}else{dl(f,f.name);ok=true;}}
+  catch(e){S.ext=0;if(e&&e.name==='NotAllowedError'){dl(f,f.name);ok=true;}}
+  if(!ok||S.bk!==B)return;
+  x.saved=true;const fs=x.ids.map(id=>S.files.get(id)).filter(Boolean);for(const g of fs)g.bk=B.created;if(fs.length)saveMany(fs);
+  if(B.parts.every(y=>y.saved)){S.lastBackup=B.created;markSettings();hideSheet('bk');S.bk=null;toast('Sicherung komplett');render();}
+  else drawBk();
+}
+function mergeMeta(meta){if(meta&&Array.isArray(meta.faecher)){for(const x of cleanF(meta.faecher)||[]){if(!fachById(x.id)&&S.faecher.length<MAXF)S.faecher.push(x);}if(meta.learn&&typeof meta.learn==='object')for(const t in meta.learn){const m=meta.learn[t];if(!m||typeof m!=='object')continue;const d=S.learn[t]||(S.learn[t]={});for(const k in m)if(typeof m[k]==='number')d[k]=(d[k]||0)+m[k];}markSettings();}}
+async function importZips(files){
+  files=[...(files||[])].filter(Boolean);if(!files.length)return;
   S.busy={i:0,n:1};drawMsg();
   try{
-    const ents=await readZip(file);let meta=null;const me=ents.find(e=>e.name==='ablage.json');
-    if(me){try{meta=JSON.parse(await (await zipBlob(file,me)).text());}catch(e){meta=null;}}
-    if(meta&&Array.isArray(meta.faecher)){for(const x of cleanF(meta.faecher)||[]){if(!fachById(x.id)&&S.faecher.length<MAXF)S.faecher.push(x);}if(meta.learn&&typeof meta.learn==='object')for(const t in meta.learn){const m=meta.learn[t];if(!m||typeof m!=='object')continue;const d=S.learn[t]||(S.learn[t]={});for(const k in m)if(typeof m[k]==='number')d[k]=(d[k]||0)+m[k];}markSettings();}
-    const byPath=new Map(((meta&&meta.files)||[]).map(m=>[m.zpath,m]));
-    const list=ents.filter(e=>!e.name.endsWith('/')&&e.name!=='ablage.json'&&!/(^|\/)(\.|__MACOSX)/.test(e.name)&&kindOf(e.name,''));
-    const seen=new Set([...S.files.values()].map(f=>f.name+'|'+f.size));let ok=0,dup=0;
-    for(let i=0;i<list.length;i++){
-      const e=list[i],m=byPath.get(e.name);S.busy={i,n:list.length};drawMsg();
-      const blob=await zipBlob(file,e);const name=m&&m.name?String(m.name):e.name.split('/').pop();
-      if(seen.has(name+'|'+blob.size)){dup++;continue;}
-      const fl=new File([blob],name,{type:MIME[extOf(name)]||'',lastModified:m&&+m.date||Date.now()});
-      const dir=e.name.includes('/')?e.name.slice(0,e.name.lastIndexOf('/')):'';
-      let extra={path:dir};
-      if(m){const fo=(Array.isArray(m.folders)?m.folders:(typeof m.fach==='string'&&m.fach?[m.fach]:[])).filter(x=>typeof x==='string'&&fachById(x));extra={folders:fo,date:+m.date||fl.lastModified,dsrc:typeof m.dsrc==='string'?m.dsrc:'',sorted:m.sorted||null,path:m.path||'',fav:!!m.fav,kept:+m.kept||0,simok:!!m.simok};}
-      const f=await storeOne(fl,extra);S.files.set(f.id,f);seen.add(name+'|'+blob.size);ok++;
+    const Z=[];
+    for(const file of files){const ents=await readZip(file);let meta=null;const me=ents.find(e=>e.name==='ablage.json');if(me){try{meta=JSON.parse(await (await zipBlob(file,me)).text());}catch(e){meta=null;}}Z.push({file,ents,meta});}
+    Z.sort((a,b)=>((a.meta&&+a.meta.created)||0)-((b.meta&&+b.meta.created)||0));
+    for(const z of Z.slice().reverse())mergeMeta(z.meta);
+    const newest=Z.slice().reverse().find(z=>z.meta&&z.meta.v>=3&&Array.isArray(z.meta.files)),keep=newest?new Set(newest.meta.files.map(m=>m.id)):null;
+    const seen=new Set([...S.files.values()].map(f=>f.name+'|'+f.size)),mine=new Set(),total=Z.reduce((a,z)=>a+z.ents.length,0);let ok=0,dup=0,k=0;
+    for(const z of Z){
+      const byPath=new Map(((z.meta&&z.meta.files)||[]).map(m=>[m.zpath,m])),v3=!!(z.meta&&z.meta.v>=3);
+      const list=z.ents.filter(e=>!e.name.endsWith('/')&&e.name!=='ablage.json'&&!/(^|\/)(\.|__MACOSX)/.test(e.name)&&kindOf(e.name,''));
+      for(const e of list){
+        S.busy={i:k++,n:total};drawMsg();
+        const m=byPath.get(e.name),mid=m&&typeof m.id==='string'&&/^[\w-]{4,64}$/.test(m.id)?m.id:null;
+        if(mid&&keep&&!keep.has(mid))continue;
+        if(mid&&S.files.has(mid)){dup++;continue;}
+        const blob=await zipBlob(z.file,e);const name=m&&m.name?String(m.name):e.name.split('/').pop();
+        if(seen.has(name+'|'+blob.size)){dup++;continue;}
+        const fl=new File([blob],name,{type:MIME[extOf(name)]||'',lastModified:m&&+m.date||Date.now()});
+        const dir=e.name.includes('/')?e.name.slice(0,e.name.lastIndexOf('/')):'';
+        let extra={path:dir};
+        if(m){const fo=(Array.isArray(m.folders)?m.folders:(typeof m.fach==='string'&&m.fach?[m.fach]:[])).filter(x=>typeof x==='string'&&fachById(x));extra={folders:fo,date:+m.date||fl.lastModified,dsrc:typeof m.dsrc==='string'?m.dsrc:'',sorted:m.sorted||null,path:m.path||'',fav:!!m.fav,kept:+m.kept||0,simok:!!m.simok};if(mid)extra.id=mid;if(v3)extra.bk=+z.meta.created||Date.now();}
+        const f=await storeOne(fl,extra);S.files.set(f.id,f);seen.add(name+'|'+blob.size);mine.add(f.id);ok++;
+      }
     }
+    if(newest){const ch=[];for(const m of newest.meta.files){const f=S.files.get(m.id);if(!f||!mine.has(f.id))continue;f.folders=(Array.isArray(m.folders)?m.folders:[]).filter(x=>typeof x==='string'&&fachById(x));f.fav=!!m.fav;f.sorted=m.sorted||f.sorted;f.kept=+m.kept||0;ch.push(f);}if(ch.length)saveMany(ch);}
+    if(newest&&+newest.meta.created>S.lastBackup){S.lastBackup=+newest.meta.created;markSettings();}
     S.busy=null;tell('files');toast(plural(ok,'Datei','Dateien')+' geladen'+(dup?', '+dup+' schon da':''));
   }catch(e){S.busy=null;S.note='Die Sicherung konnte nicht geladen werden: '+(e&&e.message||'Fehler');}
   askPersist();render();refreshEst();
@@ -1918,7 +1981,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{buz
 $('#fnd').addEventListener('click',()=>{buzz();setView('find');});
 $('#addb').addEventListener('click',openMenu);
 for(const id of ['fi-foto','fi-dir']){const el=$('#'+id);el.addEventListener('change',e=>{S.ext=0;hideSheet('menu');const fs=[...e.target.files];e.target.value='';addFiles(fs);});el.addEventListener('cancel',()=>{S.ext=0;});}
-$('#fi-zip').addEventListener('change',e=>{S.ext=0;const f=e.target.files[0];e.target.value='';importZip(f);});
+$('#fi-zip').addEventListener('change',e=>{S.ext=0;const fs=[...e.target.files];e.target.value='';importZips(fs);});
 $('#fi-zip').addEventListener('cancel',()=>{S.ext=0;});
 {let qT=0;const q=$('#q');q.addEventListener('input',()=>{S.q=q.value;clearTimeout(qT);qT=setTimeout(renderFind,110);});q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.blur();}});$('#qx').addEventListener('click',()=>{S.q='';q.value='';renderFind();});}
 document.addEventListener('gesturestart',e=>e.preventDefault());
