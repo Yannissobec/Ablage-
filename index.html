@@ -227,6 +227,8 @@ svg{display:block;flex:none}
 .spr .chev{width:16px;height:16px;color:var(--dim)}
 .spx{font-size:13px;margin:14px 0 0}
 .lrow .lv{color:var(--mut);font:400 16px var(--tx);font-variant-numeric:tabular-nums}
+body.selm .cell{touch-action:pan-y}
+.gsent{height:1px}
 /* grids */
 .mh{font:700 20px var(--rd);margin:24px 2px 10px;letter-spacing:-.01em}
 .simt .bl svg{width:14px;height:14px}
@@ -591,7 +593,7 @@ const SV={
 };
 const SF={sparkle:'M12 2.6l2.1 5.6 5.7 2.1-5.7 2.1L12 18l-2.1-5.6-5.7-2.1 5.7-2.1z',play:'M7 4.5v15l12-7.5z',pause:'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z',heartf:'M12 20.2s-7.6-4.6-9.4-9.3C1.3 7.6 3.6 4.4 6.9 4.4c2.1 0 3.8 1.2 5.1 3 1.3-1.8 3-3 5.1-3 3.3 0 5.6 3.2 4.3 6.5-1.8 4.7-9.4 9.3-9.4 9.3z'};
 
-const S={ready:false,files:new Map(),faecher:[],dirty:false,ver:0,simBusy:null,face:null,faceAvail:false,learn:{},lastBackup:0,pin:null,view:'in',open:null,edit:false,delF:null,selMode:false,selIds:new Set(),
+const S={ready:false,files:new Map(),faecher:[],dirty:false,ver:0,pv:0,lv:0,dragSel:0,simBusy:null,face:null,faceAvail:false,learn:{},lastBackup:0,pin:null,view:'in',open:null,edit:false,delF:null,selMode:false,selIds:new Set(),
   cur:null,selFor:null,soft:new Set(),hard:new Set(),skip:new Set(),undo:[],series:null,lastTap:{id:null,t:0},
   q:'',qf:new Set(),bin:'deck',deckSrc:'all',deckHist:[],deckFront:null,deckAnim:null,pp:new Set(),
   busy:null,note:'',est:null,bk:null,hideInstall:false,unlocked:false,ext:0,fsIds:null,fsChanged:false,styF:null};
@@ -658,7 +660,7 @@ async function reloadDB(){
     const m=new Map();for(const v of await getAll('files')){const f=cleanFile(v);m.set(f.id,f);}
     for(const id of S.files.keys())if(!m.has(id))dropURLs(id);
     const fc=await getOne('meta','face');S.face=fc&&typeof fc.id==='string'?fc:null;
-    S.files=m;S.ver++;if(S.cur&&!m.has(S.cur))S.cur=null;S.selFor=null;
+    S.files=m;S.ver++;S.pv++;if(S.cur&&!m.has(S.cur))S.cur=null;S.selFor=null;
     if(F.on)overlay();else if(!anySheet())render();
   }catch(e){}
   reloading=false;
@@ -669,7 +671,7 @@ function thumbURL(id){if(TU.has(id))return Promise.resolve(TU.get(id));if(TP.has
 function glyph(f){return h('span',{class:'gl',text:(extOf(f&&f.name)||'?').toUpperCase().slice(0,4)});}
 function timg(f,cls){const u=TU.get(f.id);if(u===null)return glyph(f);const im=h('img',{class:cls||null,alt:'',decoding:'async',draggable:'false'});if(u){im.src=u;return im;}thumbURL(f.id).then(x=>{if(x)im.src=x;else if(im.isConnected)im.replaceWith(glyph(f));});return im;}
 let IO=null;
-function resetIO(){if(IO)IO.disconnect();IO='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const im=e.target;IO.unobserve(im);thumbURL(im.dataset.id).then(u=>{if(u)im.src=u;else if(im.isConnected)im.replaceWith(glyph(S.files.get(im.dataset.id)));});}},{rootMargin:'900px 0px'}):null;}
+function resetIO(){for(const o of GIOS.keys())o.disconnect();GIOS.clear();if(IO)IO.disconnect();IO='IntersectionObserver' in window?new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;const im=e.target;IO.unobserve(im);thumbURL(im.dataset.id).then(u=>{if(u)im.src=u;else if(im.isConnected)im.replaceWith(glyph(S.files.get(im.dataset.id)));});}},{rootMargin:'900px 0px'}):null;}
 function lazyImg(f){const u=TU.get(f.id);if(u===null)return glyph(f);if(u)return h('img',{src:u,alt:'',decoding:'async',draggable:'false'});const im=h('img',{alt:'',decoding:'async',draggable:'false','data-id':f.id});if(IO)IO.observe(im);else thumbURL(f.id).then(x=>{if(x)im.src=x;});return im;}
 async function fullURL(id){if(FU.has(id)){const u=FU.get(id);FU.delete(id);FU.set(id,u);return u;}const b=await getOne('blobs',id);if(!b)return null;const u=URL.createObjectURL(b);FU.set(id,u);while(FU.size>8){const k=FU.keys().next().value;URL.revokeObjectURL(FU.get(k));FU.delete(k);}return u;}
 function dropURLs(id){const t=TU.get(id);if(t)URL.revokeObjectURL(t);TU.delete(id);const u=FU.get(id);if(u)URL.revokeObjectURL(u);FU.delete(id);}
@@ -702,10 +704,11 @@ async function exifDate(file){
         const find=(off,tags)=>{const n=u16(off);for(let i=0;i<n;i++){const e=off+2+i*12;if(tags.includes(u16(e)))return{cnt:u32(e+4),val:u32(e+8)};}return null;};
         const str=e=>{let s='';for(let i=0;i<Math.min(e.cnt,20)-1;i++)s+=String.fromCharCode(dv.getUint8(t+e.val+i));return s;};
         const i0=u32(4),ex=find(i0,[0x8769]);let d=null;
-        if(ex){const e=find(ex.val,[0x9003]);if(e)d=str(e);}
+        let sub=0;
+        if(ex){const e=find(ex.val,[0x9003]);if(e){d=str(e);try{const n=u16(ex.val);for(let i=0;i<n;i++){const o=ex.val+2+i*12;if(u16(o)!==0x9291)continue;const c=u32(o+4),at=c<=4?o+8:u32(o+8);let q='';for(let k=0;k<Math.min(c,9);k++){const ch=dv.getUint8(t+at+k);if(ch<48||ch>57)break;q+=String.fromCharCode(ch);}if(q)sub=Math.min(999,Math.round(parseFloat('0.'+q)*1000));break;}}catch(x){sub=0;}}}
         if(!d){const e=find(i0,[0x0132]);if(e)d=str(e);}
         const r=d&&/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(d);
-        if(r){const ms=new Date(+r[1],+r[2]-1,+r[3],+r[4],+r[5],+r[6]).getTime();return ms>0?ms:0;}
+        if(r){const ms=new Date(+r[1],+r[2]-1,+r[3],+r[4],+r[5],+r[6]).getTime();return ms>0?ms+sub:0;}
         return 0;
       }
       if((m&0xFF00)!==0xFF00||m===0xFFDA)return 0;
@@ -741,7 +744,7 @@ function nameDate(n){
 }
 
 /* ---------- Hinzufügen ---------- */
-async function storeOne(file,extra){
+async function prepOne(file,extra){
   const name=(file.name||'Bild').slice(0,200),kind=kindOf(name,file.type);
   const rp=file.webkitRelativePath||'',path=rp.includes('/')?rp.slice(0,rp.lastIndexOf('/')):'';
   lastAdded=Math.max(Date.now(),lastAdded+1);
@@ -756,10 +759,30 @@ async function storeOne(file,extra){
     const r=await vidThumb(file);if(r){th=r.thumb||null;f.dur=r.dur||0;}
   }
   if(extra)Object.assign(f,extra);
+  return{f,th};
+}
+async function commitOne(file,p){
+  const {f,th}=p;
   const put=blob=>tx(['files','blobs','thumbs'],t=>{t.objectStore('blobs').put(blob,f.id);if(th)t.objectStore('thumbs').put(th,f.id);t.objectStore('files').put(metaOf(f));});
   try{await put(file);}catch(e){if(e&&e.name==='QuotaExceededError'||file.size>300*1048576)throw e;await put(new Blob([await file.arrayBuffer()],{type:f.mime}));}
-  TU.set(f.id,th?URL.createObjectURL(th):null);S.ver++;
+  TU.set(f.id,th?URL.createObjectURL(th):null);S.ver++;S.pv++;
   return f;
+}
+async function storeOne(file,extra){return commitOne(file,await prepOne(file,extra));}
+const PHN=new WeakMap();
+function phn(f){let x=PHN.get(f);if(!x||x[2]!==f.ph){x=[parseInt(f.ph.slice(0,8),16)>>>0,parseInt(f.ph.slice(8),16)>>>0,f.ph];PHN.set(f,x);}return x;}
+const rgb=f=>/^[0-9a-f]{6}$/.test(f.pc||'')?[parseInt(f.pc.slice(0,2),16),parseInt(f.pc.slice(2,4),16),parseInt(f.pc.slice(4),16)]:null;
+function findDup(f){
+  const fh=f.kind==='bild'&&hashed(f)?phn(f):null;
+  for(const g of S.files.values()){
+    if(g.kind!==f.kind||S.pp.has(g.id))continue;
+    if(g.name===f.name&&g.size===f.size)return g;
+    if(fh){if(!hashed(g))continue;const gh=phn(g),d=popc(fh[0]^gh[0])+popc(fh[1]^gh[1]);if(d>2)continue;
+      const a=rgb(f),b=rgb(g);if(a&&b&&(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2>300)continue;
+      if((d===0&&g.size===f.size)||(f.dsrc==='exif'&&g.dsrc==='exif'&&f.date===g.date&&f.date%1000!==0))return g;}
+    else if(f.kind==='video'&&f.dsrc==='mov'&&g.dsrc==='mov'&&f.date===g.date&&Math.abs((g.dur||0)-(f.dur||0))<0.15&&Math.abs(g.size-f.size)<=f.size*0.02)return g;
+  }
+  return null;
 }
 async function addFiles(list){
   const all=[...(list||[])].filter(f=>f&&f.size>0&&!/^\./.test(f.name));
@@ -772,7 +795,7 @@ async function addFiles(list){
   for(let i=0;i<arr.length;i++){
     const file=arr[i];S.busy={i,n:arr.length};drawMsg();
     const key=(file.name||'Bild')+'|'+file.size;if(seen.has(key)){dup++;continue;}
-    try{const f=await storeOne(file);S.files.set(f.id,f);seen.add(key);ok++;if(ok===1||ok%12===0)render();}
+    try{const pr=await prepOne(file);if(findDup(pr.f)){dup++;continue;}const f=await commitOne(file,pr);S.files.set(f.id,f);seen.add(key);ok++;if(ok===1||ok%12===0)render();}
     catch(e){fails.push(file.name);if(e&&e.name==='QuotaExceededError'){S.note='Auf dem iPhone ist kein Platz mehr. '+plural(arr.length-i,'Datei wurde','Dateien wurden')+' nicht abgelegt.';break;}}
   }
   S.busy=null;
@@ -784,7 +807,7 @@ async function addFiles(list){
 
 /* ---------- Vorschläge, die mitlernen ---------- */
 function toks(f){const base=norm(String(f.name).replace(/\.[^.]+$/,'')+' '+(f.path||''));const o=new Set(base.split(/[^a-z0-9]+/).filter(w=>w.length>=3&&!/^\d+$/.test(w)&&w!=='img'&&w!=='image'));o.add('~'+f.kind);if(f.shot)o.add('screenshot');return [...o];}
-function learnF(f,fid,dir){if(!fid)return;for(const t of toks(f)){const m=S.learn[t]||(S.learn[t]={});m[fid]=(m[fid]||0)+dir;if(m[fid]<=0)delete m[fid];if(!Object.keys(m).length)delete S.learn[t];}markSettings();}
+function learnF(f,fid,dir){if(!fid)return;S.lv++;for(const t of toks(f)){const m=S.learn[t]||(S.learn[t]={});m[fid]=(m[fid]||0)+dir;if(m[fid]<=0)delete m[fid];if(!Object.keys(m).length)delete S.learn[t];}markSettings();}
 function suggest(f){
   const sc={};
   for(const t of toks(f)){const m=S.learn[t];if(!m)continue;let tot=0;for(const k in m)tot+=m[k];const w=t[0]==='~'?0.6:2;for(const k in m)sc[k]=(sc[k]||0)+w*(m[k]/tot)*Math.min(1,tot/2);}
@@ -855,8 +878,12 @@ function renderIn(){
       on?h('span',{class:'tick'},ico('check')):soft?h('span',{class:'spark'},ico('sparkle')):null));
   });
   if(list.length<4*(g-1)){const [r,c]=pos[list.length];ring.append(h('button',{class:'hole add',type:'button',style:'grid-area:'+r+'/'+c,'aria-label':'Neuer Ordner',onclick:openNF},h('span',{class:'he'},ico('plus')),h('span',{class:'hl',text:'Neu'})));}
-  ring.append(h('button',{class:'ctr',id:'ctr',type:'button',style:'grid-area:2/2/'+g+'/'+g,'aria-label':'Groß ansehen',onclick:()=>openFeed([f.id],0,'sort')},
-    timg(f,'blr'),timg(f,'fit'),h('span',{class:'cdate'},isVid(f)?[ico('play'),f.dur?fdur(f.dur):'']:null,h('span',{text:fdate(f.date)}))));
+  const oc=$('#ctr');let ctr;
+  if(oc&&oc.dataset.id===f.id){ctr=oc;ctr.style.gridArea='2/2/'+g+'/'+g;}
+  else{ctr=h('button',{class:'ctr',id:'ctr',type:'button','data-id':f.id,style:'grid-area:2/2/'+g+'/'+g,'aria-label':'Groß ansehen',onclick:()=>openFeed([f.id],0,'sort')},
+    timg(f,'blr'),timg(f,'fit'),h('span',{class:'cdate'},isVid(f)?[ico('play'),f.dur?fdur(f.dur):'']:null,h('span',{text:fdate(f.date)})));
+    if(!isVid(f))fullURL(f.id).then(u=>{if(!u||!ctr.isConnected)return;const im=new Image();im.decoding='async';im.onload=()=>{const fit=ctr.querySelector('img.fit');if(fit&&ctr.isConnected){fit.src=u;ctr.dataset.sharp='1';}};im.src=u;}).catch(()=>{});}
+  ring.append(ctr);
   const fs=sel.map(fachById);
   const ctl=h('div',{class:'ctl'},
     h('button',{class:'rb gls',type:'button','aria-label':'Rückgängig',disabled:!S.undo.length,onclick:undo},ico('undo')),
@@ -866,12 +893,14 @@ function renderIn(){
   box.replaceChildren(...[ring,ctl,pillFor(inb)].filter(Boolean));
   fitLayout();
 }
+let SUGC={k:'',n:0};
+function sureCount(inb){const k=S.ver+':'+S.lv+':'+S.faecher.map(fa=>fa.id+'='+(fa.keys||[]).join(',')).join('|');if(SUGC.k===k)return SUGC.n;let n=0;for(const x of inb){const s=suggest(x);if(s&&s.sure)n++;}SUGC={k,n};return n;}
 function pillFor(inb){
   if(S.series){
     const rest=S.series.ids.filter(id=>{const x=S.files.get(id);return x&&isIn(x);}),fs=S.series.folders.map(fachById).filter(Boolean);
     if(rest.length>=2&&fs.length)return h('button',{class:'pill gls',type:'button',id:'serb',onclick:fileSeries},ico('bolt'),h('span',null,'Ganze Serie ablegen ',h('b',{text:'('+rest.length+')'})),h('span',{class:'pe',text:fs.map(x=>x.emoji).join(' ')}));
   }
-  let sure=0;for(const x of inb){const s=suggest(x);if(s&&s.sure)sure++;}
+  const sure=sureCount(inb);
   if(sure>=3)return h('button',{class:'pill gls',type:'button',onclick:acceptAll},ico('sparkle'),h('span',null,'Alle sicheren Vorschläge ',h('b',{text:'('+sure+')'})));
   return null;
 }
@@ -927,13 +956,13 @@ function renderFach(){
   if(S.edit){box.replaceChildren(head,editList(cnt));return;}
   const g=h('div',{class:'fgrid'});
   const firstCard=S.faecher.length?null:h('div',{class:'empty gls nfc',style:'margin:0 0 14px'},h('h3',{text:'Noch keine Ordner'}),h('p',{text:'Leg deine eigenen an. Es kommen keine von selbst dazu.'}),nfPanel(renderFach));
-  if(cnt.in)g.append(fcard(PSEUDO.in,cnt.in));
-  if(cnt.fav)g.append(fcard(PSEUDO.fav,cnt.fav));
-  for(const fa of S.faecher)g.append(fcard(fa,cnt[fa.id]||0));
+  const nw={};for(const f of S.files.values()){if(!live(f))continue;const v=valid(f),ks=v.length?v.slice():['in'];if(f.fav)ks.push('fav');for(const k of ks){const o=nw[k];if(!o||byNew(f,o)<0)nw[k]=f;}}
+  if(cnt.in)g.append(fcard(PSEUDO.in,cnt.in,nw.in));
+  if(cnt.fav)g.append(fcard(PSEUDO.fav,cnt.fav,nw.fav));
+  for(const fa of S.faecher)g.append(fcard(fa,cnt[fa.id]||0,nw[fa.id]));
   box.replaceChildren(...[head,firstCard,g,storagePanel()].filter(Boolean));
 }
-function fcard(fa,n){
-  const first=n?listFor(fa.id)[0]:null;
+function fcard(fa,n,first){
   return h('button',{class:'fc',type:'button',style:fvars(fa),'aria-label':fa.name+', '+plural(n,'Datei','Dateien'),onclick:()=>{S.open=fa.id;S.selMode=false;S.selIds.clear();window.scrollTo(0,0);renderFach();}},
     first?lazyImg(first):h('span',{class:'big'},femo(fa)),
     h('span',{class:'fcb'},h('span',{class:'fce'},femo(fa)),h('span',{class:'fct'},h('b',{text:fa.name}),h('small',{text:n?plural(n,'Datei','Dateien'):'leer'}))));
@@ -967,19 +996,25 @@ function renderFolder(box){
   box.replaceChildren(...out);
   drawSelbar();
 }
-function selInfo(n){return S.selMode?(S.selIds.size?S.selIds.size+' ausgewählt':'Tippe Fotos und Videos an'):plural(n,'Datei','Dateien');}
+function selInfo(n){return S.selMode?(S.selIds.size?S.selIds.size+' ausgewählt':'Antippen oder seitlich darüberwischen'):plural(n,'Datei','Dateien');}
+const GIOS=new Map();
 function gridMonths(items,onTap,selSet,badge,flat){
-  const out=[];let curM='',grid=null;
-  if(flat){grid=h('div',{class:'grid',style:'margin-top:10px'});out.push(grid);}
-  items.forEach((f,i)=>{
+  for(const [o,r] of GIOS)if(!r.isConnected&&r.dataset.live){o.disconnect();GIOS.delete(o);}
+  const root=h('div',{class:'gm'}),sent=h('div',{class:'gsent','aria-hidden':'true'});let curM='',grid=null,i=0;
+  if(flat){grid=h('div',{class:'grid',style:'margin-top:10px'});root.append(grid);}
+  const more=()=>{const end=Math.min(items.length,i+(i?240:150));for(;i<end;i++)add(items[i],i);if(i<items.length)root.append(sent);else sent.remove();};
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>{if(!root.isConnected){io.disconnect();GIOS.delete(io);return;}root.dataset.live='1';if(es.some(e=>e.isIntersecting)&&sent.isConnected){sent.remove();io.unobserve(sent);more();if(i<items.length)io.observe(sent);else{io.disconnect();GIOS.delete(io);}}},{rootMargin:'1500px 0px'}):null;
+  function add(f,i){
     const d=new Date(f.date),m=MON[d.getMonth()]+' '+d.getFullYear();
-    if(!flat&&m!==curM){curM=m;out.push(h('div',{class:'mh',text:m}));grid=h('div',{class:'grid'});out.push(grid);}
+    if(!flat&&m!==curM){curM=m;root.append(h('div',{class:'mh',text:m}));grid=h('div',{class:'grid'});root.append(grid);}
     const cell=h('button',{class:'cell'+(selSet&&selSet.has(f.id)?' sel':''),type:'button','data-id':f.id,'aria-label':(isVid(f)?'Video, ':'Foto, ')+fdate(f.date)},
       lazyImg(f),isVid(f)?h('span',{class:'vd'},ico('play'),f.dur?fdur(f.dur):''):null,f.fav?ico('heartf','cfav'):null,badge?badge(f):null,selSet?h('span',{class:'ck'},ico('check')):null);
-    cell.addEventListener('click',()=>onTap(f,i,cell));
+    cell.addEventListener('click',()=>{if(Date.now()-S.dragSel<450)return;onTap(f,i,cell);});
     grid.append(cell);
-  });
-  return out;
+  }
+  if(!io){i=0;for(;i<items.length;i++)add(items[i],i);return [root];}
+  more();if(i<items.length){GIOS.set(io,root);io.observe(sent);}
+  return [root];
 }
 function drawSelbar(){
   const on=!!(S.view==='fach'&&S.open&&S.selMode);$('#selbar').hidden=!on;document.body.classList.toggle('selm',on);if(!on)return;
@@ -1034,6 +1069,30 @@ function nfPanel(after){
 }
 function openNF(){$('#nf-body').replaceChildren(nfPanel(()=>{if(S.view==='in')renderIn();else render();}));showSheet('nfs');setTimeout(()=>{const i=$('#nf-body input');if(i&&!isIOS)i.focus();},60);}
 
+/* ---------- Mehrere Fotos per Wischen auswählen ---------- */
+{
+  const box=$('#fa-body');let st=null,raf=0;
+  const cellAt=(x,y)=>{const el=document.elementFromPoint(x,y);return el&&el.closest?el.closest('.cell'):null;};
+  const apply=()=>{
+    const c=cellAt(st.px,st.py);if(!c||!box.contains(c))return;const i=Array.prototype.indexOf.call(st.cells,c);if(i<0||i===st.last)return;st.last=i;
+    const a=Math.min(st.start,i),b=Math.max(st.start,i);let changed=false;
+    for(let k=0;k<st.cells.length;k++){const cell=st.cells[k],id=cell.dataset.id,want=k>=a&&k<=b?st.mode:st.orig.has(id);if(want!==S.selIds.has(id)){changed=true;if(want)S.selIds.add(id);else S.selIds.delete(id);}cell.classList.toggle('sel',want);}
+    if(changed){buzz();const s=$('#fsub');if(s)s.textContent=selInfo(st.n);drawSelbar();}
+  };
+  const loop=()=>{if(!st||!st.active)return;const top=90,bot=window.innerHeight-150;let v=0;if(st.py<top)v=-Math.min(18,(top-st.py)/3);else if(st.py>bot)v=Math.min(18,(st.py-bot)/3);if(v){window.scrollBy(0,v);st.last=-1;apply();}raf=requestAnimationFrame(loop);};
+  box.addEventListener('pointerdown',e=>{if(!S.selMode||!S.open||e.button>0)return;const c=e.target.closest&&e.target.closest('.cell');if(!c)return;st={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,cell:c,active:false};});
+  box.addEventListener('pointermove',e=>{
+    if(!st||e.pointerId!==st.id)return;st.px=e.clientX;st.py=e.clientY;
+    if(!st.active){const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<Math.abs(dy)*1.1){st=null;return;}
+      st.active=true;st.cells=box.getElementsByClassName('cell');st.start=Array.prototype.indexOf.call(st.cells,st.cell);st.mode=!S.selIds.has(st.cell.dataset.id);st.orig=new Set(S.selIds);st.last=-1;st.n=listFor(S.open).length;
+      try{box.setPointerCapture(e.pointerId);}catch(x){}cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}
+    apply();
+  });
+  const end=e=>{if(!st||e.pointerId!==st.id)return;if(st.active)S.dragSel=Date.now();st=null;cancelAnimationFrame(raf);};
+  box.addEventListener('pointerup',end);box.addEventListener('pointercancel',end);
+  box.addEventListener('touchmove',e=>{if(st&&st.active&&e.cancelable)e.preventDefault();},{passive:false});
+}
+
 /* ---------- Ordner zuordnen (Schalter) ---------- */
 function openFS(ids){S.fsIds=ids.slice();S.fsChanged=false;$('#fs-new').value='';drawFS();showSheet('fs');}
 function drawFS(){
@@ -1060,7 +1119,7 @@ async function purgeNow(ids){
   try{await tx(['files','blobs','thumbs'],t=>{for(const id of ids){t.objectStore('files').delete(id);t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id);}});}catch(e){toast('Löschen ging nicht: '+errMsg(e));return false;}
   for(const id of ids){S.files.delete(id);dropURLs(id);S.skip.delete(id);S.selIds.delete(id);S.pp.delete(id);}
   S.undo=S.undo.map(u=>u.filter(x=>S.files.has(x.id))).filter(u=>u.length);S.deckHist=S.deckHist.filter(x=>S.files.has(x.id));
-  S.ver++;tell('files');refreshEst();return true;
+  S.ver++;S.pv++;tell('files');refreshEst();return true;
 }
 let ppT=0;
 function purgeSoon(ids){
@@ -1191,19 +1250,26 @@ function analyze(src,w,hh){
 function popc(x){x>>>=0;x-=(x>>>1)&0x55555555;x=(x&0x33333333)+((x>>>2)&0x33333333);return Math.imul((x+(x>>>4))&0x0F0F0F0F,0x01010101)>>>24;}
 const hashed=f=>typeof f.ph==='string'&&f.ph.length===16;
 const simTodo=()=>allLive().filter(f=>!isVid(f)&&!f.ph);
-let SIMC={v:-1,g:[]};
-function simGroups(){
-  if(SIMC.v===S.ver)return SIMC.g;
-  const L=allLive().filter(f=>!isVid(f)&&hashed(f)&&!f.simok).sort((a,b)=>a.date-b.date||a.added-b.added);
-  const n=L.length,A=new Uint32Array(n),B=new Uint32Array(n),C=new Int16Array(n*3),par=new Int32Array(n);
-  for(let i=0;i<n;i++){const f=L[i],pc=/^[0-9a-f]{6}$/.test(f.pc)?f.pc:'808080';A[i]=parseInt(f.ph.slice(0,8),16)>>>0;B[i]=parseInt(f.ph.slice(8),16)>>>0;C[i*3]=parseInt(pc.slice(0,2),16);C[i*3+1]=parseInt(pc.slice(2,4),16);C[i*3+2]=parseInt(pc.slice(4),16);par[i]=i;}
-  const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+let SIMC={v:-1,g:[]},SIMP={v:-1,L:[],P:[]};
+function simPairs(){
+  if(SIMP.v===S.pv)return SIMP;
+  const L=[...S.files.values()].filter(f=>!isVid(f)&&hashed(f)).sort((a,b)=>a.date-b.date||a.added-b.added);
+  const n=L.length,A=new Uint32Array(n),B=new Uint32Array(n),C=new Int16Array(n*3),P=[];
+  for(let i=0;i<n;i++){const f=L[i],pc=/^[0-9a-f]{6}$/.test(f.pc)?f.pc:'808080',hh=phn(f);A[i]=hh[0];B[i]=hh[1];C[i*3]=parseInt(pc.slice(0,2),16);C[i*3+1]=parseInt(pc.slice(2,4),16);C[i*3+2]=parseInt(pc.slice(4),16);}
   for(let i=0;i<n;i++){const fi=L[i],ri=reliable(fi);for(let j=i+1;j<n;j++){
     const d=popc(A[i]^A[j])+popc(B[i]^B[j]);if(d>12)continue;
     const fj=L[j],lim=fi.shot||fj.shot?2:(ri&&reliable(fj)&&fj.date-fi.date<=5*60*1000?12:5);if(d>lim)continue;
     const dr=C[i*3]-C[j*3],dg=C[i*3+1]-C[j*3+1],db=C[i*3+2]-C[j*3+2];if(dr*dr+dg*dg+db*db>2600)continue;
-    const a=find(i),b=find(j);if(a!==b)par[b]=a;}}
-  const m=new Map();for(let i=0;i<n;i++){const r=find(i);if(!m.has(r))m.set(r,[]);m.get(r).push(L[i]);}
+    P.push(i,j);}}
+  SIMP={v:S.pv,L,P};return SIMP;
+}
+function simGroups(){
+  if(SIMC.v===S.ver)return SIMC.g;
+  const {L,P}=simPairs(),n=L.length,par=new Int32Array(n),ok=L.map(f=>live(f)&&!f.simok&&S.files.get(f.id)===f);
+  for(let i=0;i<n;i++)par[i]=i;
+  const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+  for(let k=0;k<P.length;k+=2){const i=P[k],j=P[k+1];if(!ok[i]||!ok[j])continue;const a=find(i),b=find(j);if(a!==b)par[b]=a;}
+  const m=new Map();for(let i=0;i<n;i++){if(!ok[i])continue;const r=find(i);if(!m.has(r))m.set(r,[]);m.get(r).push(L[i]);}
   const g=[...m.values()].filter(x=>x.length>1).map(x=>({fs:x,last:Math.max(...x.map(f=>f.date))})).sort((a,b)=>b.last-a.last).map(x=>x.fs);
   SIMC={v:S.ver,g};return g;
 }
@@ -1216,6 +1282,7 @@ async function ensureHashes(){
     if(batch.length>=40)await saveMany(batch.splice(0));
   }
   if(batch.length)await saveMany(batch);
+  S.pv++;
 }
 function renderSim(box,head,src){
   if(simTodo().length){
