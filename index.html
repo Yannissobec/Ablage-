@@ -134,7 +134,7 @@ svg{display:block;flex:none}
 .kid{position:absolute;top:5px;right:4px;width:16px;height:16px;display:grid;place-items:center;opacity:.6}
 .kid svg{width:12px;height:12px}
 .hole.wd .kid{top:50%;right:12px;margin-top:-8px}
-.hole.up{margin:0;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+.hole.up,.hole.top{margin:0;background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
 .cdate .dsh{display:none}
 @container (max-width:210px){.cbig{display:none}.cdate{max-width:calc(100% - 20px)}.cdate.vd .dlg{display:none}.cdate.vd .dsh{display:inline}}
 .ctl{flex:none;display:grid;grid-template-columns:var(--sb) var(--sb) minmax(0,1fr) var(--sb);gap:8px;--sb:54px}
@@ -1366,10 +1366,11 @@ function tapHole(id,self){
   if(dbl){if(!selected().includes(id)){pickF(id,H);aiOver(id,isPP?P:null);}S.lastTap={id:null,t:0};sortCur();return;}
   buzz();
   if(H.has(id))H.delete(id);
-  else{if(!S.hard.size&&S.pers.every(p=>!p.ids.size))S.soft.clear();pickF(id,H);aiOver(id,isPP?P:null);const fp=fachById(id);if(fp&&fp.pn)setCount(fp.pn);if(S.lvl){const cur=fachById(S.lvl);S.lvl=cur&&cur.p&&fachById(cur.p)?cur.p:null;S.navT=now;S.lastTap={id:null,t:0};renderIn();pulse([id]);return;}}
+  else{if(!S.hard.size&&S.pers.every(p=>!p.ids.size))S.soft.clear();pickF(id,H);aiOver(id,isPP?P:null);const fp=fachById(id);if(fp&&fp.pn)setCount(fp.pn);}
   renderIn();
 }
 function pickF(id,H){H=H||S.hard;const LN=lineage();for(const x of [...H]){if(x!==id&&(LN.get(x)||[]).includes(id))H.delete(x);}for(const a of (LN.get(id)||[]).slice(1))H.delete(a);H.add(id);}
+function levelTop(){const now=Date.now();if(now-(S.navT||0)<320)return;buzz();S.lvl=null;S.navT=now;S.lastTap={id:null,t:0};renderIn();}
 function levelUp(){const now=Date.now();if(now-(S.navT||0)<320)return;const cur=fachById(S.lvl);buzz();S.lvl=cur&&cur.p&&fachById(cur.p)?cur.p:null;S.navT=now;S.lastTap={id:null,t:0};renderIn();}
 function holeOf(id){for(const x of [id,...upOf(id)]){const el=document.querySelector('.hole[data-f="'+CSS.escape(x)+'"]');if(el)return el;}return null;}
 function renderIn(){
@@ -1392,7 +1393,7 @@ function renderIn(){
       on?h('span',{class:'tick'},ico('check')):soft?h('span',{class:'spark'},ico('sparkle')):kids?h('span',{class:'kid'},ico('chev')):null);
   };
   const tiles=[];
-  if(lvl){const cur=fachById(lvl);tiles.push(h('button',{class:'hole up',type:'button','aria-label':'Zurück zu '+(cur.p?fachById(cur.p).name:'allen Ordnern'),onclick:levelUp},h('span',{class:'he'},ico('back')),h('span',{class:'hl',text:'Zurück'})),...(cur.g?[]:[hole(cur,true)]));}
+  if(lvl){const cur=fachById(lvl);tiles.push(h('button',{class:'hole up',type:'button','aria-label':'Zurück zu '+(cur.p?fachById(cur.p).name:'allen Ordnern'),onclick:levelUp},h('span',{class:'he'},ico('back')),h('span',{class:'hl',text:'Zurück'})),...(cur.p?[h('button',{class:'hole top',type:'button','aria-label':'Zurück zu allen Ordnern',onclick:levelTop},h('span',{class:'he'},ico('up')),h('span',{class:'hl',text:'Anfang'}))]:[]),...(cur.g?[]:[hole(cur,true)]));}
   tiles.push(...list.map(fa=>hole(fa,false)));
   if(kidsOf(lvl).length<MAXF&&S.faecher.length<MAXT)tiles.push(h('button',{class:'hole add',type:'button','aria-label':lvl?'Neuer Ordner in '+fachById(lvl).name:'Neuer Ordner',onclick:openNF},h('span',{class:'he'},ico('plus')),h('span',{class:'hl',text:'Neu'})));
   const oc=$('#ctr');let ctr;
@@ -3156,7 +3157,7 @@ function renderIv(box,f,inb,ctr,ctl,strip){
   const qs=ivQs();if(IV.i>qs.length)IV.i=qs.length;
   const card=IV.i<qs.length?ivCard(qs[IV.i],qs):ivSummary(qs);
   const ok=ctl.querySelector('#okb');if(ok&&IV.i>=qs.length&&!ok.disabled)ok.classList.add('ready');
-  box.replaceChildren(h('div',{class:'sortv iv'},h('div',{class:'ivm'},ctr,pillFor(inb)),card,strip,ctl));
+  box.replaceChildren(h('div',{class:'sortv iv'},h('div',{class:'ivm stage'},ctr,pillFor(inb)),card,strip,ctl));
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
   fitLayout();
   if(IV.anim&&!RM.matches&&card.animate)card.animate([{opacity:0,transform:'translateX('+(IV.anim>0?26:-26)+'px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.8,.3,1)'});IV.anim=0;
