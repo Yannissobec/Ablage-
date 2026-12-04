@@ -819,8 +819,7 @@ async function imgThumb(file){
   const w=src.width||src.naturalWidth,hh=src.height||src.naturalHeight;if(!w||!hh){if(url)URL.revokeObjectURL(url);return null;}
   const s=Math.min(1,480/Math.max(w,hh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(hh*s));
   c.getContext('2d').drawImage(src,0,0,c.width,c.height);if(src.close)src.close();if(url)URL.revokeObjectURL(url);
-  const a=analyze(c,c.width,c.height);
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return b?{thumb:b,ratio:hh/w,a}:null;
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return b?{thumb:b,ratio:hh/w}:null;
 }
 function vidThumb(file){return new Promise(res=>{
   const v=document.createElement('video'),u=URL.createObjectURL(file),t0=Date.now();let done=false,dur=0,busy=false,seek=false;
@@ -829,7 +828,7 @@ function vidThumb(file){return new Promise(res=>{
   const fin=r=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(r);};
   const t=setTimeout(()=>fin(dur?{dur}:null),15000);
   const grab=()=>{if(busy||done||!v.videoWidth||v.readyState<2)return;busy=true;try{v.pause();}catch(e){}
-    try{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d').drawImage(v,0,0,c.width,c.height);const a=analyze(c,c.width,c.height);c.toBlob(b=>fin(b?{thumb:b,dur,a}:{dur}),'image/jpeg',0.8);}catch(e){fin({dur});}};
+    try{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>fin(b?{thumb:b,dur}:{dur}),'image/jpeg',0.8);}catch(e){fin({dur});}};
   v.addEventListener('loadedmetadata',()=>{dur=isFinite(v.duration)?v.duration:0;seek=true;try{v.currentTime=Math.min(0.6,(dur||1)/3);}catch(e){}});
   v.addEventListener('seeked',()=>{try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab());setTimeout(grab,250);});
   v.addEventListener('timeupdate',()=>{if(Date.now()-t0>5000)grab();});
@@ -896,11 +895,11 @@ async function prepOne(file,extra){
   let th=null;
   if(kind==='bild'){
     const ed=await exifDate(file);if(ed){f.date=ed;f.dsrc='exif';}else{const nd=nameDate(name);if(nd){f.date=nd;f.dsrc='name';}}
-    const r=await imgThumb(file);if(r){th=r.thumb;if(r.a){f.ph=r.a.ph;f.sh=r.a.sh;f.pc=r.a.pc;}if(extOf(name)==='png'&&(r.ratio>1.9||r.ratio<0.53))f.shot=true;}
+    const r=await imgThumb(file);if(r){th=r.thumb;if(extOf(name)==='png'&&(r.ratio>1.9||r.ratio<0.53))f.shot=true;}
     if(/^(screenshot|bildschirmfoto)/i.test(name))f.shot=true;
   }else{
     const md=await movDate(file);if(md){f.date=md;f.dsrc='mov';}else{const nd=nameDate(name);if(nd){f.date=nd;f.dsrc='name';}}
-    const r=await vidThumb(file);if(r){th=r.thumb||null;f.dur=r.dur||0;if(r.a){f.ph=r.a.ph;f.sh=r.a.sh;f.pc=r.a.pc;}}
+    const r=await vidThumb(file);if(r){th=r.thumb||null;f.dur=r.dur||0;}
   }
   if(extra)Object.assign(f,extra);
   return{f,th};
@@ -913,45 +912,22 @@ async function commitOne(file,p){
   return f;
 }
 async function storeOne(file,extra){return commitOne(file,await prepOne(file,extra));}
-const PHN=new WeakMap();
-function phn(f){let x=PHN.get(f);if(!x||x[2]!==f.ph){x=[parseInt(f.ph.slice(0,8),16)>>>0,parseInt(f.ph.slice(8),16)>>>0,f.ph];PHN.set(f,x);}return x;}
-const rgb=f=>/^[0-9a-f]{6}$/.test(f.pc||'')?[parseInt(f.pc.slice(0,2),16),parseInt(f.pc.slice(2,4),16),parseInt(f.pc.slice(4),16)]:null;
-/* strict on import (nothing gets skipped by mistake), a little looser when showing copies that are already here:
-   older files got their fingerprint from the small preview, newer ones from the photo itself */
-function isDup(f,g,loose){
-  if(f===g||f.kind!==g.kind)return false;
-  if(f.name===g.name&&f.size===g.size)return true;
-  if(f.kind==='video'){
-    const dd=Math.abs((g.dur||0)-(f.dur||0));
-    if(dd<0.15&&(g.size===f.size||(f.dsrc==='mov'&&g.dsrc==='mov'&&f.date===g.date&&Math.abs(g.size-f.size)<=f.size*0.02)))return true;
-    if(!hashed(f)||!hashed(g)||!f.dur||!g.dur||dd>(loose?0.3:0.1))return false;
-    const x=phn(f),y=phn(g);if(popc(x[0]^y[0])+popc(x[1]^y[1])>(loose?5:2))return false;
-    const a=rgb(f),b=rgb(g);return !(a&&b&&(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2>300);
-  }
-  if(!hashed(f)||!hashed(g))return false;
-  const x=phn(f),y=phn(g),d=popc(x[0]^y[0])+popc(x[1]^y[1]);if(d>(loose?6:2))return false;
-  const a=rgb(f),b=rgb(g);if(a&&b&&(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2>300)return false;
-  return (g.size===f.size&&d<=(loose?6:0))||(f.dsrc==='exif'&&g.dsrc==='exif'&&f.date===g.date&&f.date%1000!==0&&d<=(loose?4:2));
-}
-function findDup(f){for(const g of S.files.values())if(!S.pp.has(g.id)&&isDup(f,g))return g;return null;}
 async function addFiles(list){
   const all=[...(list||[])].filter(f=>f&&f.size>0&&!/^\./.test(f.name));
   const arr=all.filter(f=>kindOf(f.name,f.type));
   const other=all.length-arr.length;
   if(!arr.length){toast(other?'Keine Fotos oder Videos dabei':'Nichts ausgewählt');return;}
   if(!DBH){toast('Der Speicher ist noch nicht bereit');return;}
-  const seen=new Set([...S.files.values()].map(f=>f.name+'|'+f.size));
-  let ok=0,dup=0;const fails=[];
+  let ok=0;const fails=[];
   for(let i=0;i<arr.length;i++){
     const file=arr[i];S.busy={i,n:arr.length};drawMsg();
-    const key=(file.name||'Bild')+'|'+file.size;if(seen.has(key)){dup++;continue;}
-    try{const pr=await prepOne(file);if(findDup(pr.f)){dup++;continue;}const f=await commitOne(file,pr);S.files.set(f.id,f);seen.add(key);ok++;if(ok===1||ok%12===0)render();}
+    try{const pr=await prepOne(file);const f=await commitOne(file,pr);S.files.set(f.id,f);ok++;if(ok===1||ok%12===0)render();}
     catch(e){fails.push(file.name);if(e&&e.name==='QuotaExceededError'){S.note='Auf dem '+DEV+' ist kein Platz mehr. '+plural(arr.length-i,'Datei wurde','Dateien wurden')+' nicht abgelegt.';break;}}
   }
   S.busy=null;
   if(fails.length&&!S.note)S.note='Nicht abgelegt: '+fails.slice(0,6).join(', ')+(fails.length>6?' …':'');
   tell('files');askPersist();S.cur=null;S.selFor=null;S.series=null;setView('in');
-  toast([ok?plural(ok,'neue Datei','neue Dateien'):'',dup?plural(dup,'war','waren')+' schon da':'',other?plural(other,'andere Datei','andere Dateien')+' übersprungen':''].filter(Boolean).join(', ')||'Nichts Neues');
+  toast([ok?plural(ok,'neue Datei','neue Dateien'):'',other?plural(other,'andere Datei','andere Dateien')+' übersprungen':''].filter(Boolean).join(', ')||'Nichts Neues');
   refreshEst();
 }
 
@@ -1232,8 +1208,8 @@ function editList(cnt){
   };
   for(const fa of kidsOf(null))row(fa,0);
   const at=S.nfAt&&fachById(S.nfAt)?S.nfAt:null,full=kidsOf(at).length>=MAXF||S.faecher.length>=MAXT;
-  wrap.append(h('div',{class:'add'},h('input',{id:'nf',placeholder:full?'Höchstens '+MAXF+' Ordner':'Neuer Ordner',disabled:full,maxlength:'30','aria-label':'Name für neuen Ordner',enterkeyhint:'done',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();addFach($('#nf').value,false,at);}}}),h('button',{class:'btn wh',type:'button',disabled:full,onclick:()=>addFach($('#nf').value,false,at)},'Anlegen')),
-    S.faecher.length?placeSel(at,v=>{const t=$('#nf').value;S.nfAt=v;renderFach();const n=$('#nf');if(n)n.value=t;}):null);
+  wrap.append(...[h('div',{class:'add'},h('input',{id:'nf',placeholder:full?'Höchstens '+MAXF+' Ordner':'Neuer Ordner',disabled:full,maxlength:'30','aria-label':'Name für neuen Ordner',enterkeyhint:'done',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();addFach($('#nf').value,false,at);}}}),h('button',{class:'btn wh',type:'button',disabled:full,onclick:()=>addFach($('#nf').value,false,at)},'Anlegen')),
+    S.faecher.length?placeSel(at,v=>{const t=$('#nf').value;S.nfAt=v;renderFach();const n=$('#nf');if(n)n.value=t;}):null].filter(Boolean));
   return wrap;
 }
 /* where a new folder goes: at the top or inside another one */
@@ -1270,10 +1246,10 @@ function nfPanel(after,pid,pick){
   const draw=()=>{
     const old=box.querySelector('input'),keep=old?old.value:'',sib=kidsOf(at),have=new Set(sib.map(x=>norm(x.name))),par=at?fachById(at):null;
     const inp=h('input',{class:'emin',maxlength:'30',placeholder:par?'Unterordner in '+par.name:'Name, z. B. Hexapod','aria-label':'Name für neuen Ordner',enterkeyhint:'done',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();make(inp.value);}}});inp.value=keep;
-    box.replaceChildren(
+    box.replaceChildren(...[
       h('div',{class:'add'},inp,h('button',{class:'btn wh',type:'button',onclick:()=>make(inp.value)},'Anlegen')),
       pick&&S.faecher.length?placeSel(at,v=>{at=v;draw();}):null,
-      sib.length>=MAXF||S.faecher.length>=MAXT?h('p',{class:'muted',text:'Höchstens '+MAXF+' Ordner'+(par?' in „'+par.name+'“':'')+'.'}):par?null:h('div',{class:'qk'},...QUICK.filter(n=>!have.has(norm(n))).map(n=>{const d=DEF().find(x=>x.name===n);return h('button',{class:'chip',type:'button','data-q':n,onclick:()=>make(n)},h('span',{text:d?d.emoji:guessEmoji(n)}),n);})));
+      sib.length>=MAXF||S.faecher.length>=MAXT?h('p',{class:'muted',text:'Höchstens '+MAXF+' Ordner'+(par?' in „'+par.name+'“':'')+'.'}):par?null:h('div',{class:'qk'},...QUICK.filter(n=>!have.has(norm(n))).map(n=>{const d=DEF().find(x=>x.name===n);return h('button',{class:'chip',type:'button','data-q':n,onclick:()=>make(n)},h('span',{text:d?d.emoji:guessEmoji(n)}),n);}))].filter(Boolean));
   };
   const make=v=>{const fa=addFach(v,true,at);if(!fa)return;buzz();const i=box.querySelector('input');if(i)i.value='';draw();if(after)after(fa);};
   draw();return box;
@@ -1349,22 +1325,21 @@ const daysLeft=f=>Math.max(0,TDAYS-Math.floor((Date.now()-f.trash)/DAY));
 /* ---------- Ansicht: Papierkorb (Aussortieren) ---------- */
 function deckList(){
   const src=S.deckSrc;
-  const L=allLive().filter(f=>!f.kept&&!f.fav&&(src==='all'||(src==='in'?!valid(f).length:f.folders.includes(src)))).sort(byNew);
+  const LN=lineage(),L=allLive().filter(f=>!f.kept&&!f.fav&&(src==='all'||(src==='in'?!valid(f).length:inTree(f,src,LN)))).sort(byNew);
   if(S.deckFront){const i=L.findIndex(f=>f.id===S.deckFront);if(i>0)L.unshift(L.splice(i,1)[0]);}
   return L;
 }
 function renderBin(){
   resetIO();const box=$('#bin-body');
   if(S.bin==='trash'){setAmb(null);return renderTrash(box);}
-  if(S.deckSrc!=='all'&&S.deckSrc!=='in'&&S.deckSrc!=='sim'&&!fachById(S.deckSrc))S.deckSrc='all';
-  const sim=S.deckSrc==='sim',tl=trashList().length,list=sim?[]:deckList(),top=list[0],nx=list[1];
-  if(!sim)setAmb(top||null);
+  if(S.deckSrc!=='all'&&S.deckSrc!=='in'&&!fachById(S.deckSrc))S.deckSrc='all';
+  const tl=trashList().length,list=deckList(),top=list[0],nx=list[1];
+  setAmb(top||null);
   const head=h('div',{class:'hd'},h('h1',{text:'Aussortieren'}),h('span',{class:'sp'}),
     h('button',{class:'tp gls',type:'button',id:'trb','aria-label':'Papierkorb öffnen, '+plural(tl,'Datei','Dateien'),onclick:()=>{S.bin='trash';window.scrollTo(0,0);renderBin();}},ico('trash'),h('span',{text:tl})));
   const cnt=counts();
   const chip=(key,emoji,label,vars)=>h('button',{class:'chip',type:'button','aria-pressed':S.deckSrc===key?'true':'false',style:vars||null,onclick:()=>{S.deckSrc=key;S.deckFront=null;buzz();renderBin();}},icoOr(emoji),label);
-  const src=h('div',{class:'chips',role:'group','aria-label':'Was aussortieren'},chip('all','grid','Alle'),chip('sim','stack',simCount()?'Ähnliche ('+simCount()+')':'Ähnliche'),cnt.in?chip('in','tray','Unsortiert'):null,...S.faecher.filter(fa=>cnt[fa.id]).map(fa=>chip(fa.id,fa.emoji,fa.name)));
-  if(sim)return renderSim(box,head,src);
+  const src=h('div',{class:'chips',role:'group','aria-label':'Was aussortieren'},chip('all','grid','Alle'),cnt.in?chip('in','tray','Unsortiert'):null,...kidsOf(null).filter(fa=>cnt[fa.id]).map(fa=>chip(fa.id,fa.emoji,fa.name)));
   if(!top){
     const any=allLive().length>0;
     box.replaceChildren(head,src,h('div',{class:'empty gls',style:'margin-top:16px'},h('h3',{text:any?'Alles angesehen':'Noch nichts da'}),
@@ -1434,7 +1409,7 @@ function decide(dir,s){
   setTimeout(()=>{if(S.view==='bin'&&S.bin==='deck'&&!F.on)renderBin();updBadges();},RM.matches?0:280);
 }
 function deckBack(){const s=S.deckHist.pop();if(!s)return;const f=S.files.get(s.id);if(!f)return;buzz();const was=f.trash?'fromL':'fromR';restoreSnap(s);saveFile(f);S.deckFront=f.id;S.deckAnim=was;renderBin();updBadges();}
-function deckReset(){const fs=allLive().filter(f=>f.kept&&(S.deckSrc==='all'||(S.deckSrc==='in'?!valid(f).length:f.folders.includes(S.deckSrc))));for(const f of fs)f.kept=0;saveMany(fs);S.deckHist=[];renderBin();}
+function deckReset(){const LN=lineage(),fs=allLive().filter(f=>f.kept&&(S.deckSrc==='all'||(S.deckSrc==='in'?!valid(f).length:inTree(f,S.deckSrc,LN))));for(const f of fs)f.kept=0;saveMany(fs);S.deckHist=[];renderBin();}
 function renderTrash(box){
   const L=trashList(),ids=L.map(f=>f.id);
   const head=h('div',{class:'hd'},h('button',{class:'back',type:'button',onclick:()=>{S.bin='deck';renderBin();}},ico('back'),'Aussortieren'));
@@ -1446,123 +1421,6 @@ function renderTrash(box){
   }else out.push(h('div',{class:'empty gls'},h('p',{text:'Was du beim Aussortieren nach links wischst, landet hier. Nach '+TDAYS+' Tagen wird es endgültig gelöscht.'})));
   box.replaceChildren(...out);
 }
-
-/* ---------- Ähnliche Fotos finden ---------- */
-function analyze(src,w,hh){
-  try{
-    const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,9,8);
-    const d=x.getImageData(0,0,9,8).data,gy=i=>d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114;let hi=0,lo=0,r=0,g=0,b=0,bit=0;
-    for(let i=0;i<72;i++){r+=d[i*4];g+=d[i*4+1];b+=d[i*4+2];}
-    for(let y=0;y<8;y++)for(let k=0;k<8;k++){const v=gy(y*9+k)>gy(y*9+k+1)?1:0;if(bit<32)hi=((hi<<1)|v)>>>0;else lo=((lo<<1)|v)>>>0;bit++;}
-    const W=160,H=Math.max(8,Math.round(160*hh/Math.max(1,w))),c2=document.createElement('canvas');c2.width=W;c2.height=H;const x2=c2.getContext('2d',{willReadFrequently:true});x2.drawImage(src,0,0,W,H);
-    const p=x2.getImageData(0,0,W,H).data,Lm=new Float32Array(W*H);for(let i=0;i<W*H;i++)Lm[i]=p[i*4]*.299+p[i*4+1]*.587+p[i*4+2]*.114;
-    let s1=0,s2=0,n=0;for(let y=1;y<H-1;y++)for(let k=1;k<W-1;k++){const i=y*W+k,v=4*Lm[i]-Lm[i-1]-Lm[i+1]-Lm[i-W]-Lm[i+W];s1+=v;s2+=v*v;n++;}
-    const hx=v=>v.toString(16).padStart(8,'0'),cx=v=>Math.round(v/72).toString(16).padStart(2,'0');
-    return{ph:hx(hi)+hx(lo),sh:n?Math.round(s2/n-(s1/n)*(s1/n)):0,pc:cx(r)+cx(g)+cx(b)};
-  }catch(e){return null;}
-}
-function popc(x){x>>>=0;x-=(x>>>1)&0x55555555;x=(x&0x33333333)+((x>>>2)&0x33333333);return Math.imul((x+(x>>>4))&0x0F0F0F0F,0x01010101)>>>24;}
-const hashed=f=>typeof f.ph==='string'&&f.ph.length===16;
-const simTodo=()=>allLive().filter(f=>!f.ph);
-let SIMC={v:-1,g:[]},SIMP={v:-1,L:[],P:[]};
-function simPairs(){
-  if(SIMP.v===S.pv)return SIMP;
-  const L=[...S.files.values()].filter(f=>!isVid(f)&&hashed(f)).sort((a,b)=>a.date-b.date||a.added-b.added);
-  const n=L.length,A=new Uint32Array(n),B=new Uint32Array(n),C=new Int16Array(n*3),P=[];
-  for(let i=0;i<n;i++){const f=L[i],pc=/^[0-9a-f]{6}$/.test(f.pc)?f.pc:'808080',hh=phn(f);A[i]=hh[0];B[i]=hh[1];C[i*3]=parseInt(pc.slice(0,2),16);C[i*3+1]=parseInt(pc.slice(2,4),16);C[i*3+2]=parseInt(pc.slice(4),16);}
-  for(let i=0;i<n;i++){const fi=L[i],ri=reliable(fi);for(let j=i+1;j<n;j++){
-    const d=popc(A[i]^A[j])+popc(B[i]^B[j]);if(d>12)continue;
-    const fj=L[j],lim=fi.shot||fj.shot?2:(ri&&reliable(fj)&&fj.date-fi.date<=5*60*1000?12:5);if(d>lim)continue;
-    const dr=C[i*3]-C[j*3],dg=C[i*3+1]-C[j*3+1],db=C[i*3+2]-C[j*3+2];if(dr*dr+dg*dg+db*db>2600)continue;
-    P.push(i,j);}}
-  SIMP={v:S.pv,L,P};return SIMP;
-}
-function unite(n,pairs,idx){
-  const par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;
-  const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
-  for(let k=0;k<pairs.length;k+=2){const a=find(pairs[k]),b=find(pairs[k+1]);if(a!==b)par[b]=a;}
-  const m=new Map();for(const i of idx){const r=find(i);if(!m.has(r))m.set(r,[]);m.get(r).push(i);}
-  return [...m.values()].filter(x=>x.length>1);
-}
-function simGroups(){
-  if(SIMC.v===S.ver)return SIMC.g;
-  const {L,P}=simPairs(),n=L.length,ali=L.map(f=>live(f)&&S.files.get(f.id)===f),idx=[];
-  for(let i=0;i<n;i++)if(ali[i])idx.push(i);
-  const dp=[];for(let k=0;k<P.length;k+=2){const i=P[k],j=P[k+1];if(ali[i]&&ali[j]&&isDup(L[i],L[j],true))dp.push(i,j);}
-  let dups=unite(n,dp,idx).map(x=>x.map(i=>L[i]));
-  const vs=[...S.files.values()].filter(f=>isVid(f)&&live(f)).sort((a,b)=>(a.dur||0)-(b.dur||0)),vp=[];
-  for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++){if((vs[j].dur||0)-(vs[i].dur||0)>0.3)break;if(isDup(vs[i],vs[j],true))vp.push(i,j);}
-  dups.push(...unite(vs.length,vp,vs.map((x,i)=>i)).map(x=>x.map(i=>vs[i])));
-  dups=dups.filter(x=>x.some(f=>!f.simok));
-  const inDup=new Set();for(const x of dups)for(const f of x)inDup.add(f.id);
-  const ok=L.map((f,i)=>ali[i]&&!f.simok&&!inDup.has(f.id)),sp=[];
-  for(let k=0;k<P.length;k+=2){const i=P[k],j=P[k+1];if(ok[i]&&ok[j])sp.push(i,j);}
-  const sims=unite(n,sp,idx.filter(i=>ok[i])).map(x=>x.map(i=>L[i]));
-  const last=x=>Math.max(...x.map(f=>f.date));
-  dups.sort((a,b)=>last(b)-last(a)).forEach(x=>{x.sort((a,b)=>a.date-b.date||a.added-b.added);x.dup=true;});
-  const g=[...dups,...sims.sort((a,b)=>last(b)-last(a))];
-  SIMC={v:S.ver,g};return g;
-}
-const simCount=()=>simTodo().length?0:simGroups().length;
-async function ensureHashes(){
-  const todo=simTodo();let done=0;const batch=[];
-  for(const f of todo){
-    try{
-      if(isVid(f)){const bl=await getOne('blobs',f.id),r=bl?await vidThumb(bl):null;
-        if(r&&r.a){f.ph=r.a.ph;f.sh=r.a.sh;f.pc=r.a.pc;}else f.ph='none';if(r&&r.dur&&!f.dur)f.dur=r.dur;
-        if(r&&r.thumb&&!(await getOne('thumbs',f.id))){await tx(['thumbs'],t=>t.objectStore('thumbs').put(r.thumb,f.id));const o=TU.get(f.id);if(o)URL.revokeObjectURL(o);TU.set(f.id,URL.createObjectURL(r.thumb));}
-      }else{const b=await getOne('thumbs',f.id);let a=null;if(b){const bm=await createImageBitmap(b);a=analyze(bm,bm.width,bm.height);if(bm.close)bm.close();}if(a){f.ph=a.ph;f.sh=a.sh;f.pc=a.pc;}else f.ph='none';}
-      batch.push(f);}catch(e){f.ph='none';batch.push(f);}
-    done++;const bar=$('#simbar'),t=$('#simtx');if(bar)bar.style.width=(done/todo.length*100).toFixed(0)+'%';if(t)t.textContent='Vergleiche Fotos und Videos: '+done+' von '+todo.length;
-    if(batch.length>=40)await saveMany(batch.splice(0));
-  }
-  if(batch.length)await saveMany(batch);
-  S.pv++;
-}
-function renderSim(box,head,src){
-  if(simTodo().length){
-    setAmb(null);
-    box.replaceChildren(head,src,h('div',{class:'empty gls',style:'margin-top:16px'},h('p',{id:'simtx',text:'Vergleiche Fotos …'}),h('span',{class:'bar',style:'width:100%;max-width:280px'},h('b',{id:'simbar',style:'width:0'}))));
-    if(!S.simBusy){S.simBusy=true;ensureHashes().finally(()=>{S.simBusy=null;if(S.view==='bin'&&S.bin==='deck'&&S.deckSrc==='sim'&&!F.on)renderBin();});}
-    return;
-  }
-  const gs=simGroups();
-  if(!gs.length){setAmb(null);box.replaceChildren(head,src,h('div',{class:'empty gls',style:'margin-top:16px'},h('h3',{text:'Keine ähnlichen Fotos'}),h('p',{text:'Sobald du mehrere fast gleiche Fotos hast, zeigt die App sie hier nebeneinander.'})));return;}
-  const dup=!!gs[0].dup,dg=gs.filter(x=>x.dup),extra=dg.reduce((n,x)=>n+x.length-1,0);
-  const g=gs[0].slice().sort((a,b)=>a.date-b.date||a.added-b.added),best=dup?dupKeep(g):g.reduce((a,b)=>b.sh>a.sh||(b.sh===a.sh&&b.size>a.size)?b:a),ids=g.map(f=>f.id);
-  const fl=f=>{const v=valid(f).map(fachById).filter(Boolean);return v.length?v.map(x=>x.emoji||'📁').join(' '):'Unsortiert';};
-  setAmb(best);
-  const tm=f=>{const d=new Date(f.date);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());};
-  const grid=h('div',{class:'simg'},...g.map((f,i)=>h('div',{class:'simt'+(f===best?' best':''),'data-id':f.id},
-    h('button',{class:'simk',type:'button','aria-label':(dup?'Dieses behalten, die Kopien in den Papierkorb':'Dieses Foto behalten, die anderen in den Papierkorb'+(f===best?'. Am schärfsten':'')),onclick:()=>keepOnly(g,f.id)},timg(f,'blr'),timg(f,'fit'),h('span',{class:'bl'},...(dup?[f.fav?ico('heartf'):null,fl(f)]:f===best?[ico('focus'),'Am schärfsten']:[tm(f)]))),
-    h('button',{class:'ex gls',type:'button','aria-label':'Groß ansehen',onclick:()=>openFeed(ids,i,'deck')},ico('expand')))));
-  if(g.length>2)grid.classList.add('sq');
-  const card=dg.length?h('div',{class:'dupc gls'},ico('stack'),h('div',{class:'dupt'},h('b',{text:plural(extra,'Duplikat','Duplikate')}),h('span',{text:'Gleiche Dateien, mehrmals da'})),h('button',{class:'btn sm wh',type:'button',id:'dupall',onclick:()=>mergeAll(dg)},'Je eins behalten')):null;
-  box.replaceChildren(head,src,...(card?[card]:[]),h('p',{class:'simh',text:dup?'Dasselbe '+(isVid(g[0])?'Video':'Foto')+' ist '+g.length+'× da. Tippe das an, das bleiben soll.':'Tippe das beste Foto an. Die anderen kommen in den Papierkorb.'}),
-    h('div',{class:'simf'},h('button',{class:'btn sm',type:'button',id:'simall',onclick:()=>keepAll(g)},'Alle behalten'),gs.length>1?h('span',{class:'muted',text:'Noch '+(gs.length-1)+(gs.length===2?' Gruppe':' Gruppen')}):null),grid);
-}
-const dupKeep=g=>g.slice().sort((a,b)=>(valid(b).length-valid(a).length)||((b.fav?1:0)-(a.fav?1:0))||((b.dsrc==='exif'?1:0)-(a.dsrc==='exif'?1:0))||(b.size-a.size)||(a.added-b.added))[0];
-function absorb(keep,others){
-  const have=new Set(keep.folders);
-  for(const f of others)for(const id of f.folders)if(!have.has(id)&&fachById(id)){have.add(id);keep.folders.push(id);learnF(keep,id,1);}
-  if(others.some(f=>f.fav))keep.fav=true;
-  if(keep.folders.length&&!keep.sorted)keep.sorted=Date.now();
-}
-function mergeAll(gs){
-  const all=[],sn=[],now=Date.now();let n=0;
-  for(const g of gs){if(!g.every(f=>S.files.get(f.id)===f&&live(f)))continue;const keep=dupKeep(g),others=g.filter(f=>f!==keep);sn.push(...g.map(snap));for(const f of others){f.trash=now;f.kept=0;}absorb(keep,others);all.push(...g);n+=others.length;}
-  if(!n)return;buzz();saveMany(all);renderBin();updBadges();
-  toast(plural(n,'Duplikat','Duplikate')+' im Papierkorb','Rückgängig',()=>{saveMany(sn.map(restoreSnap).filter(Boolean));renderBin();updBadges();});
-}
-function keepOnly(g,keepId){
-  const keep=g.find(f=>f.id===keepId);if(!keep||!g.every(f=>S.files.has(f.id)))return;buzz();
-  const others=g.filter(f=>f!==keep),sn=g.map(snap),now=Date.now(),dup=!!g.dup||g.every(f=>f===keep||isDup(keep,f,true));
-  for(const f of others){f.trash=now;f.kept=0;}absorb(keep,others);if(!dup)keep.simok=true;saveMany(g);
-  document.querySelectorAll('.simt').forEach(el=>el.classList.add(el.dataset.id===keepId?'keep':'gone'));
-  setTimeout(()=>{if(S.view==='bin'&&!F.on)renderBin();updBadges();},RM.matches?0:280);
-  toast(dup?plural(others.length,'Duplikat','Duplikate')+' im Papierkorb':plural(others.length,'Foto','Fotos')+' im Papierkorb','Rückgängig',()=>{saveMany(sn.map(restoreSnap).filter(Boolean));renderBin();});
-}
-function keepAll(g){buzz();const sn=g.map(snap);for(const f of g)f.simok=true;saveMany(g);renderBin();toast('Alle behalten','Rückgängig',()=>{saveMany(sn.map(restoreSnap).filter(Boolean));renderBin();});}
 
 /* ---------- Ansicht: Suche ---------- */
 const MONW={januar:0,jan:0,jaenner:0,februar:1,feb:1,maerz:2,marz:2,mrz:2,april:3,apr:3,mai:4,juni:5,jun:5,juli:6,jul:6,august:7,aug:7,september:8,sept:8,sep:8,oktober:9,okt:9,november:10,nov:10,dezember:11,dez:11};
@@ -1987,7 +1845,7 @@ async function importZips(files){
         if(mid&&keep&&!keep.has(mid))continue;
         if(mid&&S.files.has(mid)){dup++;continue;}
         const blob=await zipBlob(z.file,e);const name=m&&m.name?String(m.name):e.name.split('/').pop();
-        if(seen.has(name+'|'+blob.size)){dup++;continue;}
+        if(!mid&&seen.has(name+'|'+blob.size)){dup++;continue;}
         const fl=new File([blob],name,{type:MIME[extOf(name)]||'',lastModified:m&&+m.date||Date.now()});
         const dir=e.name.includes('/')?e.name.slice(0,e.name.lastIndexOf('/')):'';
         let extra={path:dir};
@@ -2081,7 +1939,7 @@ async function syncZips(files){
     /* how the file was sorted on the iPhone at the last sync: only what changed there since then is taken over */
     const sig=m=>[...new Set((Array.isArray(m.folders)?m.folders:[]).filter(x=>typeof x==='string'))].sort().join('|')+'#'+(m.fav?1:0);
     mergeMeta(newest,fmap,true);
-    const seen=new Set([...S.files.values()].map(f=>f.name+'|'+f.size)),found=new Set(),total=Z.reduce((a,z)=>a+z.ents.length,0);let add=0,chg=0,gone=0,back=0,k=0;
+    const found=new Set(),total=Z.reduce((a,z)=>a+z.ents.length,0);let add=0,chg=0,gone=0,back=0,k=0;
     /* the photos themselves may also sit in older backup parts (made before the sync existed): what counts is the id */
     for(const z of Z.filter(z=>z.meta&&Array.isArray(z.meta.files))){
       const byPath=new Map(z.meta.files.filter(m=>m&&typeof m.zpath==='string').map(m=>[m.zpath,m]));
@@ -2092,10 +1950,9 @@ async function syncZips(files){
         if(!mid||!keep.has(mid))continue;
         found.add(mid);if(S.files.has(mid)||gone0.has(mid))continue;
         const nm=keep.get(mid),blob=await zipBlob(z.file,e),name=String(nm.name||e.name.split('/').pop());
-        if(seen.has(name+'|'+blob.size))continue;
         const fl=new File([blob],name,{type:MIME[extOf(name)]||'',lastModified:+nm.date||Date.now()});
         const f=await storeOne(fl,{id:mid,folders:fids(nm.folders),date:+nm.date||fl.lastModified,dsrc:typeof nm.dsrc==='string'?nm.dsrc:'',sorted:nm.sorted||null,path:nm.path||'',fav:!!nm.fav,kept:+nm.kept||0,simok:!!nm.simok,bk:+newest.created||Date.now(),dev:nm.dev||src,sf:sig(nm)});
-        S.files.set(f.id,f);seen.add(name+'|'+blob.size);add++;
+        S.files.set(f.id,f);add++;
       }
     }
     const ch=new Set(),now=Date.now(),key=a=>[...a].sort().join('|');
@@ -2226,10 +2083,9 @@ function drawSpace(){
     const rows=[...per.values(),un].filter(r=>r.n).sort((a,b)=>b.b-a.b);
     const tn=all.filter(f=>f.trash).length;if(tn)rows.push({fa:{id:'trash',name:'Papierkorb',icon:'trash',color:'#8e8e93'},b:sz[2],n:tn});
     if(S.est&&S.est.quota)out.push(h('p',{class:'muted spx',text:'Mehr als '+fsize(S.est.quota)+' lässt iOS eine Web-App nicht speichern. Das sind etwa 60 % deines '+DEV+'-Speichers, und so viel muss auf dem '+DEV+' auch frei sein.'}));
-    const act=[],tids=all.filter(f=>f.trash).map(f=>f.id),todo=simTodo().length,dg=todo?[]:simGroups().filter(x=>x.dup),db=dg.reduce((n,g)=>n+g.reduce((a,f)=>a+f.size,0)-dupKeep(g).size,0);
+    const act=[],tids=all.filter(f=>f.trash).map(f=>f.id);
     const arow=(icon,color,title,size,sub,fn)=>h('button',{class:'spr',type:'button',onclick:fn},h('span',{class:'fce',style:'--c:'+color},ico(icon)),h('span',{class:'spn'},h('span',{class:'spt'},h('b',{text:title}),size?h('span',{text:size}):null),h('small',{text:sub})),ico('chev','chev'));
     if(tids.length)act.push(arow('trash','#8e8e93','Papierkorb leeren',fsize(sz[2]),plural(tids.length,'Datei','Dateien')+' endgültig löschen',()=>{purgeSoon(tids);drawSpace();}));
-    if(todo||db)act.push(arow('stack','#ffd60a',todo?'Duplikate suchen':'Duplikate',db?fsize(db):'',todo?'Gleiche Fotos und Videos finden':plural(dg.reduce((n,g)=>n+g.length-1,0),'Kopie','Kopien')+' in den Papierkorb',()=>{hideSheet('sp');S.bin='deck';S.deckSrc='sim';setView('bin');}));
     if(act.length)out.push(h('p',{class:'sl3',style:'margin:24px 0 4px',text:'Platz schaffen'}),...act);
     out.push(h('p',{class:'sl3',style:'margin:24px 0 4px',text:'Nach Ordnern'}));
     for(const r of rows)out.push(h('button',{class:'spr',type:'button','aria-label':r.fa.name+', '+fsize(r.b)+', '+plural(r.n,'Datei','Dateien'),onclick:()=>{hideSheet('sp');if(r.fa.id==='trash'){S.bin='trash';setView('bin');}else{S.open=r.fa.id;S.edit=false;S.selMode=false;S.selIds.clear();setView('fach');}}},
