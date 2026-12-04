@@ -2001,8 +2001,9 @@ async function syncZips(files){
     const sig=m=>[...new Set((Array.isArray(m.folders)?m.folders:[]).filter(x=>typeof x==='string'))].sort().join('|')+'#'+(m.fav?1:0);
     mergeMeta(newest,fmap,true);
     const seen=new Set([...S.files.values()].map(f=>f.name+'|'+f.size)),found=new Set(),total=Z.reduce((a,z)=>a+z.ents.length,0);let add=0,chg=0,gone=0,back=0,k=0;
-    for(const z of other.filter(z=>z.meta.dev===src)){
-      const byPath=new Map(z.meta.files.map(m=>[m.zpath,m]));
+    /* the photos themselves may also sit in older backup parts (made before the sync existed): what counts is the id */
+    for(const z of Z.filter(z=>z.meta&&Array.isArray(z.meta.files))){
+      const byPath=new Map(z.meta.files.filter(m=>m&&typeof m.zpath==='string').map(m=>[m.zpath,m]));
       for(const e of z.ents){
         if(e.name.endsWith('/')||e.name==='ablage.json'||!kindOf(e.name,''))continue;
         S.busy={i:k++,n:total};drawMsg();
