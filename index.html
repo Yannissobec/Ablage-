@@ -516,7 +516,7 @@ const DEFIDS=new Set(['ausb','fam','freu','urlb','scr','doku','proj','sons']);
 const V1C={ausb:'#2f6fed',fam:'#b8326b',freu:'#c98a00',urlb:'#0e8fb3',scr:'#5b6472',doku:'#d14b2f',proj:'#7b4fd6',sons:'#1f9d74'};
 const OLDPAL={'#2f6fed':'#0a84ff','#1f9d74':'#30d158','#b8326b':'#ff375f','#7b4fd6':'#bf5af2','#c98a00':'#ff9f0a','#0e8fb3':'#40c8e0','#d14b2f':'#ff453a','#5b6472':'#8e8e93','#3d8b37':'#66d4cf','#9a5b2c':'#ac8e68'};
 const EMOJIS=['🎓','📚','🏫','💼','🛠️','💻','📱','🖥️','🤖','🔌','📄','🧾','📷','🎬','🎵','🎮','⚽','🏋️','🍔','🍕','☕','🏖️','✈️','🚗','🏠','🌿','🌅','🐶','🐱','👨‍👩‍👧','❤️','🎉','🎂','🎁','😂','💡','⭐','🔥','📦','🗂️','🛒','🎨','👕','💍','🍼','🧊','🏆','💰'];
-const GUESS=[['schul','🏫'],['ausbild','🎓'],['berichts','📚'],['arbeit','💼'],['job','💼'],['firma','💼'],['auto','🚗'],['sport','⚽'],['fussball','⚽'],['fitness','🏋️'],['gym','🏋️'],['essen','🍔'],['food','🍔'],['rezept','🍳'],['hund','🐶'],['katze','🐱'],['tier','🐾'],['haus','🏠'],['wohnung','🏠'],['reise','✈️'],['urlaub','🏖️'],['party','🎉'],['freund','🎉'],['famil','👨‍👩‍👧'],['game','🎮'],['gaming','🎮'],['spiel','🎮'],['musik','🎵'],['konzert','🎤'],['meme','😂'],['lustig','😂'],['video','🎬'],['doku','📄'],['rechnung','🧾'],['beleg','🧾'],['projekt','🛠️'],['technik','🔌'],['elektro','🔌'],['pc','💻'],['laptop','💻'],['handy','📱'],['screen','📱'],['natur','🌿'],['garten','🌻'],['geburtstag','🎂'],['hochzeit','💍'],['baby','🍼'],['kunst','🎨'],['buch','📚'],['mode','👕'],['kleidung','👕'],['shop','🛒'],['idee','💡'],['server','🖥️'],['roboter','🤖'],['hexapod','🤖'],['3d','🧊'],['geld','💰']];
+const GUESS=[['schul','🏫'],['ausbild','🎓'],['berichts','📚'],['arbeit','💼'],['job','💼'],['firma','💼'],['auto','🚗'],['sport','⚽'],['fussball','⚽'],['fitness','🏋️'],['gym','🏋️'],['essen','🍔'],['food','🍔'],['rezept','🍳'],['hund','🐶'],['katze','🐱'],['tier','🐾'],['haus','🏠'],['wohnung','🏠'],['reise','✈️'],['urlaub','🏖️'],['party','🎉'],['freund','🎉'],['famil','👨‍👩‍👧'],['game','🎮'],['gaming','🎮'],['spiel','🎮'],['musik','🎵'],['konzert','🎤'],['meme','😂'],['lustig','😂'],['video','🎬'],['doku','📄'],['rechnung','🧾'],['beleg','🧾'],['projekt','🛠️'],['technik','🔌'],['elektro','🔌'],['pc','💻'],['laptop','💻'],['handy','📱'],['screen','📱'],['natur','🌿'],['garten','🌻'],['geburtstag','🎂'],['hochzeit','💍'],['baby','🍼'],['kunst','🎨'],['buch','📚'],['mode','👕'],['kleidung','👕'],['shop','🛒'],['idee','💡'],['server','🖥️'],['roboter','🤖'],['hexapod','🤖'],['3d','🧊'],['geld','💰'],['mann','👨'],['maenner','👨'],['frau','👩'],['blond','👱'],['haar','💇'],['kind','🧒'],['oma','👵'],['opa','👴'],['freundin','💕'],['freund','🎉']];
 const IMGX=new Set('jpg jpeg png gif webp heic heif avif bmp tif tiff'.split(' '));
 const VIDX=new Set('mp4 mov m4v webm 3gp mkv avi'.split(' '));
 const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif',avif:'image/avif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff',mp4:'video/mp4',mov:'video/quicktime',m4v:'video/x-m4v',webm:'video/webm','3gp':'video/3gpp',mkv:'video/x-matroska',avi:'video/x-msvideo'};
@@ -782,7 +782,6 @@ function tapHole(id){
   if(dbl){if(!selected().includes(id))S.hard.add(id);S.lastTap={id:null,t:0};sortCur();return;}
   buzz();
   if(S.hard.has(id))S.hard.delete(id);
-  else if(S.soft.has(id)){S.soft.delete(id);S.hard.add(id);}
   else{if(!S.hard.size)S.soft.clear();S.hard.add(id);}
   renderIn();
 }
@@ -1202,25 +1201,46 @@ const KW={vid:['video','videos','film','filme','clip','clips','movie'],img:['fot
 const PRE_L=['letzte','letzten','letzter','letztes','vorige','vorigen','voriger','voriges','vergangene','vergangenen','vergangener','vergangenes'];
 const PRE_T=['diese','diesen','dieser','dieses','diesem'];
 const UNITS={woche:'w',monat:'m',jahr:'y',wochenende:'we'};
-const STOP=new Set(['von','vom','im','in','am','an','aus','mit','und','oder','der','die','das','den','dem','des','ein','eine','einen','alle','meine','mein','meinen','zum','zur','bei','auf','fuer','vor','nach','ich','mir','zeig','zeige','suche','such']);
-function matchFolder(t,exact){let best=null,bs=0;for(const fa of S.faecher){const nm=norm(fa.name).replace(/[^a-z0-9 ]/g,''),w=nm.split(/\s+/);let s=0;if(nm.replace(/ /g,'')===t)s=3;else if(!exact&&t.length>=3&&w.some(x=>x.startsWith(t)))s=2;else if(!exact&&(fa.keys||[]).some(k=>norm(k)===t))s=1.5;if(s>bs){bs=s;best=fa;}}return best;}
+const STOP=new Set(['fur','von','vom','im','in','am','an','aus','mit','und','oder','der','die','das','den','dem','des','ein','eine','einen','alle','meine','mein','meinen','zum','zur','bei','auf','fuer','vor','nach','ich','mir','zeig','zeige','suche','such']);
+const base=x=>String(x||'').toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function fstem(w){for(const e of ['ern','en','er','es','em','e','s'])if(w.length-e.length>=3&&w.endsWith(e))return w.slice(0,-e.length);return w;}
+function fwords(fa){return base(fa.name).split(/[^a-z0-9]+/).filter(x=>x&&!STOP.has(x)).map(fstem);}
+function matchFolder(t,exact,bt){
+  let best=null,bs=0;const st=fstem(bt||t);
+  for(const fa of S.faecher){const nm=norm(fa.name).replace(/[^a-z0-9]/g,''),w=fwords(fa);let s=0;
+    if(nm===t||(w.length===1&&w[0]===st))s=3;
+    else if(!exact&&w.includes(st))s=2.5;
+    else if(!exact&&st.length>=3&&w.some(x=>x.startsWith(st)))s=2;
+    else if(!exact&&(fa.keys||[]).some(k=>norm(k)===t))s=1.5;
+    if(s>bs){bs=s;best=fa;}}
+  return best;
+}
+function matchPhrase(n,bn,i){
+  let best=null;
+  for(const fa of S.faecher){const ws=fwords(fa);if(ws.length<2)continue;let j=i,k=0;const idx=[];
+    while(j<n.length&&k<ws.length){const tj=n[j];if(!tj||STOP.has(tj)){if(!k)break;idx.push(j);j++;continue;}const sj=fstem(bn[j]);if(sj===ws[k]||(k===ws.length-1&&sj.length>=3&&ws[k].startsWith(sj))){idx.push(j);k++;j++;}else break;}
+    if(k===ws.length&&(!best||ws.length>best.len))best={fa,idx,len:ws.length};}
+  return best;
+}
 function relRange(u,last){const now=new Date(),y=now.getFullYear(),m=now.getMonth(),d=now.getDate(),wd=(now.getDay()+6)%7;
   if(u==='y'){const yy=last?y-1:y;return [new Date(yy,0,1).getTime(),new Date(yy+1,0,1).getTime()];}
   if(u==='m'){const mm=last?m-1:m;return [new Date(y,mm,1).getTime(),new Date(y,mm+1,1).getTime()];}
   if(u==='w'){const mon=new Date(y,m,d-wd-(last?7:0)).getTime();return [mon,new Date(y,m,d-wd+(last?0:7)).getTime()];}
   const sat=new Date(y,m,d-wd+5-(last?7:0)).getTime();return [sat,new Date(y,m,d-wd+7-(last?7:0)).getTime()];}
 function parseQuery(q){
-  const raw=String(q||'').trim().split(/\s+/).filter(Boolean),n=raw.map(x=>norm(x).replace(/[^a-z0-9]/g,''));
+  const raw=String(q||'').trim().split(/\s+/).filter(Boolean),n=raw.map(x=>norm(x).replace(/[^a-z0-9]/g,'')),bn=raw.map(x=>base(x).replace(/[^a-z0-9]/g,''));
   const P={folders:[],ors:[],months:new Set(),years:new Set(),wdays:new Set(),hours:null,from:0,to:0,kinds:new Set(),fav:false,uns:false,big:false,long:false,short:false,recent:false,text:[],tags:[]};
   const tag=(icon,label,idx)=>P.tags.push({icon,label,idx});
+  const addF=(fa,idx)=>{const ex=P.tags.find(x=>x.fid===fa.id);if(ex){ex.idx.push(...idx);return;}if(!P.folders.includes(fa.id))P.folders.push(fa.id);P.tags.push({icon:fa.emoji,label:fa.name,idx,fid:fa.id});};
   const now=new Date(),d0=new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime();
   for(let i=0;i<n.length;i++){
     const t=n[i];if(!t)continue;const nx=n[i+1]||'';
+    const ph=matchPhrase(n,bn,i);if(ph){addF(ph.fa,ph.idx);i=Math.max(...ph.idx);continue;}
     if((PRE_L.includes(t)||PRE_T.includes(t))&&UNITS[nx]){const r=relRange(UNITS[nx],PRE_L.includes(t));P.from=r[0];P.to=r[1];tag('📅',raw[i]+' '+raw[i+1],[i,i+1]);i++;continue;}
     if(t==='heute'){P.from=d0;P.to=d0+DAY;tag('📅','Heute',[i]);continue;}
     if(t==='gestern'){P.from=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1).getTime();P.to=d0;tag('📅','Gestern',[i]);continue;}
     if(t==='vorgestern'){P.from=new Date(now.getFullYear(),now.getMonth(),now.getDate()-2).getTime();P.to=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1).getTime();tag('📅','Vorgestern',[i]);continue;}
-    const fx=matchFolder(t,true);if(fx){const kk=['vid','img','shot'].find(k=>KW[k].includes(t));if(kk)P.ors.push({f:fx.id,k:kk});else if(!P.folders.includes(fx.id))P.folders.push(fx.id);tag(fx.emoji,fx.name,[i]);continue;}
+    const fx=matchFolder(t,true,bn[i]);if(fx){const kk=['vid','img','shot'].find(k=>KW[k].includes(t));if(kk){P.ors.push({f:fx.id,k:kk});tag(fx.emoji,fx.name,[i]);}else addF(fx,[i]);continue;}
     if(t==='wochenende'){P.wdays.add(0);P.wdays.add(6);tag('📅','Wochenende',[i]);continue;}
     if(t in WDN){P.wdays.add(WDN[t]);tag('📅',capF(raw[i]),[i]);continue;}
     if(t in TOD){P.hours=TOD[t];tag('🕑',capF(raw[i]),[i]);continue;}
@@ -1234,7 +1254,7 @@ function parseQuery(q){
       else if(k==='big'){P.big=true;tag('📦','Große Dateien',[i]);}else if(k==='long'){P.long=true;tag('⏱️','Lange Videos',[i]);}
       else if(k==='short'){P.short=true;tag('⏱️','Kurze Videos',[i]);}else{P.recent=true;tag('✨','Neu hinzugefügt',[i]);}
       continue;}
-    const fa=matchFolder(t,false);if(fa){if(!P.folders.includes(fa.id))P.folders.push(fa.id);tag(fa.emoji,fa.name,[i]);continue;}
+    const fa=matchFolder(t,false,bn[i]);if(fa){addF(fa,[i]);continue;}
     if(STOP.has(t))continue;
     if(t.length>=2){P.text.push(t);tag('🔤','„'+raw[i]+'“',[i]);}
   }
@@ -1285,6 +1305,7 @@ function renderFind(){
   else{
     if(!any)out.push(h('div',{class:'sug'},h('span',{text:'Probier mal'}),...examples().map(s=>h('button',{class:'ut',type:'button',onclick:()=>{S.q=s;$('#q').value=s;renderFind();}},s))));
     out.push(h('div',{class:'rh'},h('b',{text:any?(L.length?plural(L.length,'Treffer','Treffer'):'Nichts gefunden'):'Alle '+L.length}),L.length?h('button',{class:'btn sm',type:'button',id:'fplay',onclick:()=>openFeed(ids,0,'browse')},ico('play'),'Ansehen'):null));
+    if(L.length&&folders.size>1)out.push(h('p',{class:'muted',id:'xsec',style:'margin:0 0 4px',text:'Nur Fotos, die in '+[...folders].map(id=>fachById(id)).filter(Boolean).map(fa=>fa.name).join(' und ')+' zugleich liegen.'}));
     if(L.length)out.push(...gridMonths(L,(f,i)=>openFeed(ids,i,'browse')));
     else out.push(h('p',{class:'muted',text:folders.size>1?'Keine Datei liegt in all diesen Ordnern zugleich. Tippe einen Ordner weg.':'Versuch es mit weniger Wörtern oder tippe einen Filter weg.'}));
   }
