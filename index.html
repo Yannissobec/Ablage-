@@ -431,6 +431,37 @@ body[data-v=in]:not(.feedon):not(.selm) .toast{top:calc(var(--sat) + 14px);botto
 body.feedon .toast{bottom:calc(var(--sab) + 96px)}
 body.selm .toast{bottom:calc(var(--dockb) + 64px)}
 .drop{position:fixed;inset:12px;z-index:250;border:3px dashed rgba(255,255,255,.6);border-radius:28px;background:rgba(0,0,0,.6);display:grid;place-items:center;font:800 22px var(--rd);pointer-events:none}
+/* iPad und große Bildschirme: nur hier, das iPhone bleibt unverändert */
+@media (min-width:700px) and (min-height:600px){
+  #app{padding-left:max(28px,var(--sal));padding-right:max(28px,var(--sar))}
+  .wrap{max-width:1120px}
+  .hd h1{font-size:40px}
+  .chips{margin-left:-28px;margin-right:-28px;padding-left:28px;padding-right:28px}
+  .ring,.rbar,.rcol{gap:8px}
+  .hole{border-radius:20px;padding:8px}
+  .hole .he{font-size:30px}
+  .hole .hl{font-size:15px}
+  .hole.wd{gap:12px;padding:0 44px 0 18px}
+  .hole.wd .hl{font-size:18px}
+  .hole.sd .hl,.hole.nr .hl{font-size:14px}
+  .hole.sm .hl{font-size:13px}
+  .hole.sm .he,.hole.nr .he{font-size:24px}
+  .tick,.spark{width:22px;height:22px;top:8px;right:8px}
+  .hole.wd .tick,.hole.wd .spark{right:14px;margin-top:-11px}
+  .tick svg{width:13px;height:13px}
+  .ctr{border-radius:30px}
+  .cdate,.cbig{height:32px;border-radius:16px;bottom:14px}
+  .cdate{left:14px;font-size:15px;padding:0 13px}
+  .cbig{right:14px;width:32px}
+  .ctl{--sb:64px;gap:10px;width:100%;max-width:720px;margin:0 auto}
+  .rb,.go{height:60px;border-radius:20px}
+  .go{font-size:19px}
+  .stage .pill{font-size:15px;min-height:40px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .fgrid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
+  .panel,.simg,.dupc{max-width:760px;margin-left:auto;margin-right:auto}
+  .deck{max-width:600px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -564,6 +595,9 @@ body.selm .toast{bottom:calc(var(--dockb) + 64px)}
 const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const PAD=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),DEV=PAD?'iPad':'iPhone',FID=PAD?'Touch ID oder Face ID':'Face ID';
+const BIG=()=>matchMedia('(min-width:700px) and (min-height:600px)').matches;
+if(PAD){const fb=document.getElementById('lk-face');if(fb)fb.setAttribute('aria-label','Mit '+FID+' entsperren');}
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 if(isIOS&&!standalone)document.documentElement.classList.add('web');
 
@@ -650,7 +684,7 @@ const byNew=(a,b)=>b.date-a.date||b.added-a.added;
 function fgFor(hex){const m=/^#?([0-9a-f]{6})$/i.exec(hex||'');if(!m)return '#fff';const n=parseInt(m[1],16),ch=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});const L=.2126*ch[0]+.7152*ch[1]+.0722*ch[2];return L>.36?'#000':'#fff';}
 const fvars=fa=>'--c:'+fa.color+';--fg:'+fgFor(fa.color);
 function kindOf(name,type){const e=extOf(name);if(/^video\//.test(type)||VIDX.has(e))return 'video';if(/^image\//.test(type)||IMGX.has(e))return 'bild';return null;}
-function errMsg(e){if(e&&e.name==='QuotaExceededError')return 'kein Platz mehr auf dem iPhone';return 'Fehler'+(e&&e.name?' ('+e.name+')':'');}
+function errMsg(e){if(e&&e.name==='QuotaExceededError')return 'kein Platz mehr auf dem '+DEV;return 'Fehler'+(e&&e.name?' ('+e.name+')':'');}
 function guessEmoji(name){const n=norm(name);for(const [k,e] of GUESS)if(n.includes(k))return e;return '📁';}
 const allLive=()=>[...S.files.values()].filter(live);
 const inbox=()=>allLive().filter(f=>!valid(f).length).sort((a,b)=>a.date-b.date||a.added-b.added);
@@ -837,7 +871,7 @@ async function addFiles(list){
     const file=arr[i];S.busy={i,n:arr.length};drawMsg();
     const key=(file.name||'Bild')+'|'+file.size;if(seen.has(key)){dup++;continue;}
     try{const pr=await prepOne(file);if(findDup(pr.f)){dup++;continue;}const f=await commitOne(file,pr);S.files.set(f.id,f);seen.add(key);ok++;if(ok===1||ok%12===0)render();}
-    catch(e){fails.push(file.name);if(e&&e.name==='QuotaExceededError'){S.note='Auf dem iPhone ist kein Platz mehr. '+plural(arr.length-i,'Datei wurde','Dateien wurden')+' nicht abgelegt.';break;}}
+    catch(e){fails.push(file.name);if(e&&e.name==='QuotaExceededError'){S.note='Auf dem '+DEV+' ist kein Platz mehr. '+plural(arr.length-i,'Datei wurde','Dateien wurden')+' nicht abgelegt.';break;}}
   }
   S.busy=null;
   if(fails.length&&!S.note)S.note='Nicht abgelegt: '+fails.slice(0,6).join(', ')+(fails.length>6?' …':'');
@@ -876,9 +910,10 @@ function ambSet(u){if(u===ambCur)return;ambCur=u;const L=document.querySelectorA
 
 /* ---------- Platz bis zur Leiste unten genau ausmessen ---------- */
 /* Ordner rund um das Foto: zuerst links und rechts, dann unten und oben, dann mehr pro Seite */
-function ringPlan(n,W,H){
-  const g=6,rh=56,rowA=Math.max(1,Math.floor((W+g)/(88+g))),rowB=Math.max(rowA,Math.floor((W+g)/(62+g))),side=Math.max(1,Math.floor((H-2*(rh+g)+g)/(58+g)));
+function ringPlan(n,W,H,o){
+  o=o||{};const g=o.g||6,rh=o.rh||56,hs=o.hs||58,rowA=Math.max(1,Math.floor((W+g)/((o.wa||88)+g))),rowB=Math.max(rowA,Math.floor((W+g)/((o.wb||62)+g))),side=Math.max(1,Math.floor((H-2*(rh+g)+g)/(hs+g)));
   let l=Math.min(1,n),r=n>1?1:0,b=0,t=0,k=n-l-r;
+  if(o.sideFirst){const cap=Math.max(1,Math.floor((H+g)/(hs+g)));while(k>0&&(l<cap||r<cap)){if(l<=r&&l<cap)l++;else r++;k--;}}
   if(k>0){b=1;k--;}if(k>0){t=1;k--;}
   while(k>0&&(b<rowA||t<rowA)){if(b<=t&&b<rowA)b++;else t++;k--;}
   while(k>=2&&l<side&&r<side){l++;r++;k-=2;}
@@ -886,23 +921,23 @@ function ringPlan(n,W,H){
   while(k>0){if(l<=r)l++;else r++;k--;}
   return{t,l,r,b};
 }
-function ringRoom(box){const bar=document.querySelector('.dock .tabs');if(!bar||!bar.offsetParent)return 420;return Math.max(200,Math.round(bar.getBoundingClientRect().top-14-box.getBoundingClientRect().top-6-56-10));}
+function ringRoom(box){const bar=document.querySelector('.dock .tabs');if(!bar||!bar.offsetParent)return 420;return Math.max(200,Math.round(bar.getBoundingClientRect().top-14-box.getBoundingClientRect().top-6-(BIG()?60:56)-10));}
 function buildRing(tiles,stage,box){
-  const W=Math.max(240,box.clientWidth||300),H=ringRoom(box),p=ringPlan(tiles.length,W,H),g=6,cw=W<=340?60:W<=390?68:76,mr=p.t?2:1,hm=H-(p.t?62:0)-(p.b?62:0);
+  const big=BIG(),W=Math.max(240,box.clientWidth||300),H=ringRoom(box),land=big&&W>900&&W>H*1.25,o=big?{g:8,rh:76,hs:92,wa:150,wb:112,sideFirst:land}:undefined,p=ringPlan(tiles.length,W,H,o),g=big?8:6,rh=big?76:56,cw=big?(land?156:128):(W<=340?60:W<=390?68:76),mr=p.t?2:1,hm=H-(p.t?rh+g:0)-(p.b?rh+g:0),tW=big?200:(W>440?170:150),tS=big?110:80,tH=big?110:92;
   let i=0;const top=tiles.slice(0,i+=p.t),L=[],R=[];
   for(let k=0;k<Math.max(p.l,p.r);k++){if(k<p.l)L.push(tiles[i++]);if(k<p.r)R.push(tiles[i++]);}
   const bot=tiles.slice(i);
-  const bar=(xs,row)=>{const tw=(W-(xs.length-1)*g)/xs.length,c=tw>=150?'wd':tw>=80?'st':'st nr';xs.forEach(x=>{x.className+=' '+c;if(c==='wd'&&x.classList.contains('add'))x.querySelector('.hl').textContent='Neuer Ordner';});return h('div',{class:'rbar',style:'grid-row:'+row+';grid-column:1/-1'},xs);};
-  const col=(xs,c)=>{const th=(hm-(xs.length-1)*g)/Math.max(1,xs.length),k=th<92?'sd sm':'sd';xs.forEach(x=>x.className+=' '+k);return h('div',{class:'rcol',style:'grid-row:'+mr+';grid-column:'+c},xs);};
+  const bar=(xs,row)=>{const tw=(W-(xs.length-1)*g)/xs.length,c=tw>=tW?'wd':tw>=tS?'st':'st nr';xs.forEach(x=>{x.className+=' '+c;if(c==='wd'&&x.classList.contains('add'))x.querySelector('.hl').textContent='Neuer Ordner';});return h('div',{class:'rbar',style:'grid-row:'+row+';grid-column:1/-1'},xs);};
+  const col=(xs,c)=>{const th=(hm-(xs.length-1)*g)/Math.max(1,xs.length),k=th<tH?'sd sm':'sd';xs.forEach(x=>x.className+=' '+k);return h('div',{class:'rcol',style:'grid-row:'+mr+';grid-column:'+c},xs);};
   stage.style.cssText='grid-row:'+mr+';grid-column:2';
-  return h('div',{class:'ring',role:'group','aria-label':'Ordner',style:'grid-template-columns:'+cw+'px minmax(0,1fr) '+cw+'px;grid-template-rows:'+(p.t?'56px ':'')+'minmax(0,1fr)'+(p.b?' 56px':'')},
+  return h('div',{class:'ring',role:'group','aria-label':'Ordner',style:'grid-template-columns:'+cw+'px minmax(0,1fr) '+cw+'px;grid-template-rows:'+(p.t?rh+'px ':'')+'minmax(0,1fr)'+(p.b?' '+rh+'px':'')},
     top.length?bar(top,1):null,col(L,1),stage,col(R,3),bot.length?bar(bot,mr+1):null);
 }
 function fitLayout(){
   const bar=document.querySelector('.dock .tabs');if(!bar||!bar.offsetParent)return;
   const limit=bar.getBoundingClientRect().top+window.scrollY-14;
   if(S.view==='in'){const w=document.querySelector('#in-body .sortv');if(w){const top=w.getBoundingClientRect().top+window.scrollY,H=Math.max(280,Math.round(limit-top-6));w.style.height=H+'px';}}
-  if(S.view==='bin'&&S.bin==='deck'){const deck=$('#deck');if(deck){const top=deck.getBoundingClientRect().top+window.scrollY;let after=0;for(let el=deck.nextElementSibling;el;el=el.nextElementSibling)after+=el.offsetHeight+parseFloat(getComputedStyle(el).marginTop||0);deck.style.height=Math.round(Math.max(220,Math.min(680,limit-top-after)))+'px';}}
+  if(S.view==='bin'&&S.bin==='deck'){const deck=$('#deck');if(deck){const top=deck.getBoundingClientRect().top+window.scrollY;let after=0;for(let el=deck.nextElementSibling;el;el=el.nextElementSibling)after+=el.offsetHeight+parseFloat(getComputedStyle(el).marginTop||0);deck.style.height=Math.round(Math.max(220,Math.min(BIG()?920:680,limit-top-after)))+'px';}}
 }
 {let ft=0,lw=0,lh=0;const ff=()=>{cancelAnimationFrame(ft);ft=requestAnimationFrame(()=>{const w=innerWidth,hh=innerHeight;if(S.view==='in'&&S.ready&&(w!==lw||Math.abs(hh-lh)>40)){lw=w;lh=hh;renderIn();}else fitLayout();});};window.addEventListener('resize',ff);if(window.visualViewport)visualViewport.addEventListener('resize',ff);window.addEventListener('orientationchange',ff);}
 
@@ -972,7 +1007,7 @@ function emptySort(){
   for(let i=0;i<9;i++){if(i===4){cells.push(h('span',{class:'mc'},ico('check')));continue;}const fa=fs[i<4?i:i-1];cells.push(fa?h('span',{style:fvars(fa),text:fa.emoji}):h('span',{style:'--c:#3a3a3c'},ico('folder')));}
   return h('div',{class:'empty gls'},h('div',{class:'mini',role:'presentation'},cells),
     h('h3',{text:has?'Alles sortiert':'Los geht’s'}),
-    h('p',{text:has?'Neue Fotos und Videos landen hier. Ordner antippen, Haken drücken, fertig.':'Füge Fotos oder Videos hinzu. Sie bleiben nur auf diesem iPhone.'}),
+    h('p',{text:has?'Neue Fotos und Videos landen hier. Ordner antippen, Haken drücken, fertig.':'Füge Fotos oder Videos hinzu. Sie bleiben nur auf diesem '+DEV+'.'}),
     h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn wh',type:'button',onclick:openMenu},ico('plus'),'Hinzufügen'),has?h('button',{class:'btn',type:'button',onclick:()=>setView('bin')},'Aussortieren'):null));
 }
 function snap(f){return{id:f.id,folders:f.folders.slice(),sorted:f.sorted,trash:f.trash||0,kept:f.kept||0,fav:!!f.fav,simok:!!f.simok};}
@@ -1033,14 +1068,14 @@ function fcard(fa,n,first){
 function storagePanel(){
   const L=allLive(),total=L.reduce((a,f)=>a+f.size,0);
   return h('div',{class:'panel gls'},
-    h('h3',{text:'Nur auf diesem iPhone'}),
+    h('h3',{text:'Nur auf diesem '+DEV}),
     h('p',{text:plural(L.length,'Datei','Dateien')+', zusammen '+fsize(total)+(S.est&&S.est.quota?', noch etwa '+fsize(Math.max(0,S.est.quota-S.est.usage))+' frei':'')+'. Nichts davon verlässt dein Gerät.'}),
     (()=>{const pend=L.filter(f=>!f.bk),ps=pend.reduce((a,f)=>a+f.size,0);return h('p',{id:'bkinfo',text:'Letzte Sicherung: '+(S.lastBackup?fdate(S.lastBackup):'noch nie')+(L.length?(pend.length?'. Noch nicht gesichert: '+plural(pend.length,'Datei','Dateien')+', '+fsize(ps):'. Alles ist gesichert'):'')+'. Wenn du die App löschst, sind ohne Sicherung auch die Dateien weg.'});})(),
     h('div',{class:'row'},h('button',{class:'btn wh',type:'button',disabled:!L.length,onclick:startBackup},ico('archive'),'Sicherung erstellen'),h('label',{class:'btn',for:'fi-zip',onclick:extOpen},'Sicherung laden')),
     h('div',{class:'lst'},
       h('button',{class:'lrow',type:'button',id:'sprow',onclick:openSpace},h('span',{class:'li',style:'--c:#636366'},ico('box')),h('span',{text:'Speicher'}),h('small',{class:'lv',text:fsize([...S.files.values()].filter(f=>!S.pp.has(f.id)).reduce((a,f)=>a+f.size,0))}),ico('chev','chev')),
       h('button',{class:'lrow',type:'button',onclick:()=>openLock('old')},h('span',{class:'li',style:'--c:#5e5ce6'},ico('lock')),h('span',{text:'Code ändern'}),ico('chev','chev')),
-      S.faceAvail?h('button',{class:'lrow',type:'button',id:'facerow',role:'switch','aria-checked':S.face?'true':'false',onclick:()=>S.face?faceOff():faceOn()},h('span',{class:'li',style:'--c:#30d158'},ico('face')),h('span',{text:'Mit Face ID entsperren'}),h('span',{class:'tgl'+(S.face?' on':'')})):null,
+      S.faceAvail?h('button',{class:'lrow',type:'button',id:'facerow',role:'switch','aria-checked':S.face?'true':'false',onclick:()=>S.face?faceOff():faceOn()},h('span',{class:'li',style:'--c:#30d158'},ico('face')),h('span',{text:'Mit '+FID+' entsperren'}),h('span',{class:'tgl'+(S.face?' on':'')})):null,
       h('button',{class:'lrow',type:'button',onclick:()=>{S.edit=true;window.scrollTo(0,0);renderFach();}},h('span',{class:'li',style:'--c:#ff9f0a'},ico('pencil')),h('span',{text:'Ordner bearbeiten'}),ico('chev','chev'))));
 }
 function closeFolder(){S.open=null;S.selMode=false;S.selIds.clear();renderFach();drawSelbar();}
@@ -1893,19 +1928,19 @@ async function faceOn(){
     extOpen();
     const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Ablage'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Ablage',displayName:'Ablage'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}});
     S.ext=0;if(!cred)throw new Error('leer');
-    S.face={id:b64u(cred.rawId)};await tx(['meta'],t=>t.objectStore('meta').put(S.face,'face'));tell('pin');buzz();toast('Face ID ist an');
-  }catch(e){S.ext=0;toast(e&&e.name==='NotAllowedError'?'Face ID wurde nicht eingerichtet':'Face ID geht hier leider nicht');}
+    S.face={id:b64u(cred.rawId)};await tx(['meta'],t=>t.objectStore('meta').put(S.face,'face'));tell('pin');buzz();toast(FID+' ist an');
+  }catch(e){S.ext=0;toast(e&&e.name==='NotAllowedError'?FID+' wurde nicht eingerichtet':FID+' geht hier leider nicht');}
   if(S.view==='fach')renderFach();
 }
-async function faceOff(){S.face=null;try{await tx(['meta'],t=>t.objectStore('meta').delete('face'));}catch(e){}tell('pin');toast('Face ID ist aus');if(S.view==='fach')renderFach();}
+async function faceOff(){S.face=null;try{await tx(['meta'],t=>t.objectStore('meta').delete('face'));}catch(e){}tell('pin');toast(FID+' ist aus');if(S.view==='fach')renderFach();}
 async function faceUnlock(auto){
   if(!S.face||L.faceBusy||L.mode!=='unlock'||$('#lock').hidden||S.unlocked)return;L.faceBusy=true;
   try{
     const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:ub64(S.face.id)}],userVerification:'required',timeout:60000}});
     const ad=a&&new Uint8Array(a.response.authenticatorData);
     if(a&&b64u(a.rawId)===S.face.id&&ad.length>32&&(ad[32]&4)&&!$('#lock').hidden&&L.mode==='unlock'){setLf({});S.unlocked=true;L.code='';dotsDraw();$('#dots').classList.add('good');setTimeout(()=>{closeLockUI();$('#dots').classList.remove('good');},200);}
-    else if(!auto)lockText('Face ID hat nicht geklappt. Gib den Code ein.');
-  }catch(e){if(!auto)lockText('Face ID hat nicht geklappt. Gib den Code ein.');}
+    else if(!auto)lockText(FID+' hat nicht geklappt. Gib den Code ein.');
+  }catch(e){if(!auto)lockText(FID+' hat nicht geklappt. Gib den Code ein.');}
   L.faceBusy=false;
 }
 function faceSoon(){if(S.face&&!$('#lock').hidden&&L.mode==='unlock'&&!document.hidden)setTimeout(()=>faceUnlock(true),280);}
@@ -1918,7 +1953,7 @@ function drawSpace(){
   const all=[...S.files.values()].filter(f=>!S.pp.has(f.id)),sz=[0,0,0];
   for(const f of all)sz[f.trash?2:isVid(f)?1:0]+=f.size;
   const tot=sz[0]+sz[1]+sz[2],free=S.est&&S.est.quota?Math.max(0,S.est.quota-S.est.usage):null;
-  const out=[h('div',{class:'sph'},h('b',{text:fsize(tot)}),h('span',{text:(tot?'belegt die Ablage auf diesem iPhone.':'Noch liegt nichts in der Ablage.')+(free!=null?' Frei sind noch etwa '+fsize(free)+'.':'')}))];
+  const out=[h('div',{class:'sph'},h('b',{text:fsize(tot)}),h('span',{text:(tot?'belegt die Ablage auf diesem '+DEV+'.':'Noch liegt nichts in der Ablage.')+(free!=null?' Frei sind noch etwa '+fsize(free)+'.':'')}))];
   if(tot){
     out.push(h('div',{class:'spm',role:'img','aria-label':SPC.map((c,i)=>c[0]+' '+fsize(sz[i])).join(', ')},...SPC.map((c,i)=>sz[i]?h('i',{style:'flex:'+sz[i]+' 0 0;background:'+c[1],title:c[0]+': '+fsize(sz[i])}):null)));
     out.push(h('div',{class:'spl'},...SPC.map((c,i)=>h('span',null,h('i',{style:'background:'+c[1]}),c[0]+' ',h('b',{text:fsize(sz[i])})))));
@@ -1926,7 +1961,7 @@ function drawSpace(){
     for(const f of all){if(f.trash)continue;const v=valid(f);if(v.length>1)multi=true;if(!v.length){un.b+=f.size;un.n++;}for(const id of v){const r=per.get(id);r.b+=f.size;r.n++;}}
     const rows=[...per.values(),un].filter(r=>r.n).sort((a,b)=>b.b-a.b);
     const tn=all.filter(f=>f.trash).length;if(tn)rows.push({fa:{id:'trash',name:'Papierkorb',icon:'trash',color:'#8e8e93'},b:sz[2],n:tn});
-    if(S.est&&S.est.quota)out.push(h('p',{class:'muted spx',text:'Mehr als '+fsize(S.est.quota)+' lässt iOS eine Web-App nicht speichern. Das sind etwa 60 % deines iPhone-Speichers, und so viel muss auf dem iPhone auch frei sein.'}));
+    if(S.est&&S.est.quota)out.push(h('p',{class:'muted spx',text:'Mehr als '+fsize(S.est.quota)+' lässt iOS eine Web-App nicht speichern. Das sind etwa 60 % deines '+DEV+'-Speichers, und so viel muss auf dem '+DEV+' auch frei sein.'}));
     const act=[],tids=all.filter(f=>f.trash).map(f=>f.id),todo=simTodo().length,dg=todo?[]:simGroups().filter(x=>x.dup),db=dg.reduce((n,g)=>n+g.reduce((a,f)=>a+f.size,0)-dupKeep(g).size,0);
     const arow=(icon,color,title,size,sub,fn)=>h('button',{class:'spr',type:'button',onclick:fn},h('span',{class:'fce',style:'--c:'+color},ico(icon)),h('span',{class:'spn'},h('span',{class:'spt'},h('b',{text:title}),size?h('span',{text:size}):null),h('small',{text:sub})),ico('chev','chev'));
     if(tids.length)act.push(arow('trash','#8e8e93','Papierkorb leeren',fsize(sz[2]),plural(tids.length,'Datei','Dateien')+' endgültig löschen',()=>{purgeSoon(tids);drawSpace();}));
