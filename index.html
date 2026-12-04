@@ -552,6 +552,53 @@ body.selm .toast{bottom:calc(var(--dockb) + 64px)}
 .sv-ce svg{width:16px;height:16px}
 .sv-cm{position:absolute;left:12px;right:10px;bottom:11px;font:500 12.5px var(--tx);color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sv-card:active{transform:scale(.97)}
+.sortv.iv{gap:10px}
+.ivm{position:relative;flex:1 1 0;min-height:120px;display:flex}
+.ivm>.ctr{flex:1 1 auto}
+.ivq{flex:0 1 auto;min-height:0;max-height:68%;display:flex;flex-direction:column;gap:9px;padding:14px 14px 10px;border-radius:24px;background:rgba(28,28,30,.74);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.ivp{display:flex;align-items:center;gap:10px;flex:none}
+.ivpb{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.ivpb i{display:block;height:100%;border-radius:2px;background:#fff;transition:width .3s}
+.ivp small{font:650 12.5px var(--tx);color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ivwho{flex:none;align-self:flex-start;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 3px;border-radius:15px;background:rgba(255,255,255,.12);font:650 13.5px var(--tx)}
+.ivwho .pav,.ivo .pav{margin:0}
+.ivt{flex:none;margin:0;font:750 24px/1.15 var(--rd);letter-spacing:-.01em}
+.ivh{flex:none;margin:-3px 0 0;font:500 14px/1.3 var(--tx);color:var(--mut)}
+.ivans{flex:0 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(52px,auto);align-content:start;gap:8px;padding:3px;margin:-3px;overscroll-behavior:contain}
+.ivo{position:relative;display:flex;align-items:center;gap:9px;height:auto;min-height:52px;padding:8px 12px;border:0;border-radius:16px;background:rgba(255,255,255,.1);color:#fff;font:600 15.5px/1.2 var(--tx);text-align:left;transition:transform .12s,background .15s}
+.ivo .ive{flex:none;font-size:19px}
+.ivo .ivl{flex:1;min-width:0;overflow-wrap:break-word;-webkit-hyphens:auto;hyphens:auto}
+.ivo.on{background:#fff;color:#000}
+.ivo.sug{outline:2px dashed rgba(255,255,255,.7);outline-offset:-2px}
+.ivo .ivc,.ivo .ivs{flex:none;width:22px;height:22px;display:grid;place-items:center}
+.ivo .ivc svg,.ivo .ivs svg{width:18px;height:18px}
+.ivo kbd{display:none}
+.ivo:active{transform:scale(.97)}
+.ivans.yn .ivo{min-height:66px;justify-content:center;text-align:center;font:700 20px var(--rd)}
+.ivans.yn .ivo .ivl{flex:none}
+.ivnav{flex:none;display:flex;align-items:center;gap:8px;padding-top:2px}
+.ivnav.wrap{flex-wrap:wrap}
+.ivnav .sp{flex:1}
+.ivnav #ivback{width:44px;padding:0;justify-content:center}
+.ivoff{border:0;background:none;color:var(--mut);font:600 13px var(--tx);padding:10px 2px}
+.ivsum .ivt{margin-top:2px}
+.ivsl2{display:grid;gap:6px;min-height:0;overflow-y:auto}
+.ivr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.07)}
+.ivr .pav{margin:0}.ivr .ive{width:24px;text-align:center;font-size:18px}
+.ivrt{display:grid;min-width:0}.ivrt b{font:650 12.5px var(--tx);color:var(--mut)}.ivrt span{font:600 15.5px/1.25 var(--tx)}
+.go.ready{animation:goReady 1.4s ease-in-out 2}
+@media(max-height:740px){.ivq{max-height:78%}.ivm{min-height:84px}}
+@media(max-width:360px){.hd.ivx{gap:6px}.ivq{padding:12px 11px 8px}.ivo{gap:7px;padding:7px 9px;font-size:14.5px}.ivo .ive{font-size:17px}.ivt{font-size:22px}}
+@keyframes goReady{50%{transform:scale(1.04);box-shadow:0 0 0 6px rgba(48,209,88,.35),0 14px 30px -12px rgba(48,209,88,.85)}}
+.ivsw{display:grid;gap:6px}
+.ivsr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:16px;background:rgba(255,255,255,.07);color:#fff;text-align:left;font:600 15.5px var(--tx)}
+.ivsn{flex:1;min-width:0}
+.ivsr .tg{flex:none;position:relative;width:46px;height:28px;border-radius:14px;background:rgba(255,255,255,.2);transition:background .2s}
+.ivsr .tg::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.ivsr .tg.on{background:var(--ok)}.ivsr .tg.on::after{transform:translateX(18px)}
+@media (hover:hover) and (pointer:fine){.ivo kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;background:rgba(127,127,127,.25);font:600 11.5px var(--tx);opacity:.7}}
+@media (prefers-reduced-motion:reduce){.go.ready{animation:none}}
+
 .sv-hw{position:relative}
 .sv-roll{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .sv-roll svg{width:22px;height:22px}
@@ -778,6 +825,14 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
   .sv-hp svg{width:28px;height:28px}
   .sv-row{grid-auto-columns:220px;gap:14px;margin:0;padding:0 0 4px;scroll-padding:0}
   .sv-qa{gap:12px;margin-top:16px}
+  .sortv.iv{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(340px,1fr);grid-template-rows:minmax(0,1fr) auto auto;column-gap:16px;row-gap:12px}
+  .sortv.iv>.ivm{grid-column:1;grid-row:1}
+  .sortv.iv>.ivq{grid-column:2;grid-row:1;max-height:none;padding:22px 20px 14px;gap:12px}
+  .sortv.iv>.strip{grid-column:1/-1;grid-row:2}
+  .sortv.iv>.ctl{grid-column:1/-1;grid-row:3}
+  .ivt{font-size:30px}
+  .ivo{min-height:58px;font-size:17px}
+  .ivans.yn .ivo{min-height:76px;font-size:22px}
   .sv-q{grid-auto-flow:column;justify-content:center;align-items:center;gap:12px;padding:14px;font-size:16px}
   .sv-qi{width:46px;height:46px}
   .sv-roll{top:20px;right:20px;width:52px;height:52px}
@@ -806,7 +861,7 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
   <div id="msg" class="wrap"></div>
   <main class="wrap">
     <section id="v-in">
-      <div class="hd"><h1>Sortieren</h1><span class="cap" id="in-cnt" hidden></span><span class="sp"></span><button class="cb gls" id="addb" type="button" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+      <div class="hd"><h1>Sortieren</h1><span class="cap" id="in-cnt" hidden></span><span class="sp"></span><button class="cb gls" id="ivmb" type="button" hidden></button><button class="cb gls" id="addb" type="button" aria-label="Hinzufügen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
       <div id="in-body"></div>
     </section>
     <section id="v-fach" hidden><div id="fa-body"></div></section>
@@ -856,6 +911,14 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
   </div>
 </div>
 
+<div id="ivs" class="sheet" hidden>
+  <div class="shbg" data-close="ivs"></div>
+  <div class="shc" role="dialog" aria-modal="true" aria-labelledby="ivs-t">
+    <div class="grab"></div>
+    <div class="shh"><h3 id="ivs-t">Fragen beim Sortieren</h3><button class="btn sm wh" type="button" data-close="ivs">Fertig</button></div>
+    <div id="iv-body"></div>
+  </div>
+</div>
 <div id="mxs" class="sheet" hidden>
   <div class="shbg" data-close="mxs"></div>
   <div class="shc mxsh" role="dialog" aria-modal="true" aria-labelledby="mxs-t">
@@ -1001,7 +1064,7 @@ const SV={
   phone:['M7.5 3h9A1.5 1.5 0 0 1 18 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3z','M10.5 5.6h3'],
   calendar:['M5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5z','M4 9.5h16M8 3v4M16 3v4'],
   clock:['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z','M12 7.5V12l3 2'],
-  text:['M5.5 6.5h13M12 6.5v12M9.5 18.5h5'],chart:['M5 20v-8','M12 20V5','M19 20v-11'],dice:['M6.5 3.5h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3z','M8.6 8.6h.01','M15.4 15.4h.01','M12 12h.01','M15.4 8.6h.01','M8.6 15.4h.01'],duel:['M3.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z','M12.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z'],trophy:['M8 4h8v5.5a4 4 0 0 1-8 0z','M8 6H5.5a2.5 2.5 0 0 0 2.6 4','M16 6h2.5a2.5 2.5 0 0 1-2.6 4','M12 13.5V17','M8.5 20.5h7','M10 17h4'],people:['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z','M2.5 20c.4-3.4 3.1-6 6.5-6s6.1 2.6 6.5 6','M16 4.3a3.3 3.3 0 0 1 0 6.4','M18 14.4c2 .8 3.3 2.9 3.5 5.6'],note:['M9 17.5V5.5l10-2v12','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M16.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],noteoff:['M9 12V5.5l10-2v9','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M4 4l16 16'],sliders:['M4 7h9M17 7h3','M4 17h3M11 17h9','M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z','M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
+  text:['M5.5 6.5h13M12 6.5v12M9.5 18.5h5'],chart:['M5 20v-8','M12 20V5','M19 20v-11'],ring:['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z','M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'],quiz:['M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6.5L8 21v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z','M10 9.3a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.3','M12 14.8h.01'],dice:['M6.5 3.5h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3z','M8.6 8.6h.01','M15.4 15.4h.01','M12 12h.01','M15.4 8.6h.01','M8.6 15.4h.01'],duel:['M3.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z','M12.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z'],trophy:['M8 4h8v5.5a4 4 0 0 1-8 0z','M8 6H5.5a2.5 2.5 0 0 0 2.6 4','M16 6h2.5a2.5 2.5 0 0 1-2.6 4','M12 13.5V17','M8.5 20.5h7','M10 17h4'],people:['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z','M2.5 20c.4-3.4 3.1-6 6.5-6s6.1 2.6 6.5 6','M16 4.3a3.3 3.3 0 0 1 0 6.4','M18 14.4c2 .8 3.3 2.9 3.5 5.6'],note:['M9 17.5V5.5l10-2v12','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M16.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],noteoff:['M9 12V5.5l10-2v9','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M4 4l16 16'],sliders:['M4 7h9M17 7h3','M4 17h3M11 17h9','M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z','M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
   box:['M4 7.5 12 4l8 3.5v9L12 20l-8-3.5z','M4 7.5l8 3.5 8-3.5M12 11v9'],
   focus:['M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'],face:['M4 8.5V6.5A2.5 2.5 0 0 1 6.5 4h2', 'M15.5 4h2A2.5 2.5 0 0 1 20 6.5v2', 'M20 15.5v2a2.5 2.5 0 0 1-2.5 2.5h-2', 'M8.5 20h-2A2.5 2.5 0 0 1 4 17.5v-2', 'M9 9.3v1.4', 'M15 9.3v1.4', 'M12.3 9.3v3.7h-1', 'M9.2 15.7a4.2 4.2 0 0 0 5.6 0'],expand:['M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7']
 };
@@ -1312,7 +1375,8 @@ function holeOf(id){for(const x of [id,...upOf(id)]){const el=document.querySele
 function renderIn(){
   const box=$('#in-body'),cnt0=$('#in-cnt');
   const inb=S.ready?inbox():[];
-  cnt0.hidden=!inb.length;cnt0.textContent=inb.length+' übrig';
+  cnt0.hidden=!inb.length;cnt0.setAttribute('aria-label',inb.length+' übrig');
+  {const mb=$('#ivmb'),show=S.ready&&!!inb.length&&ivTree();mb.hidden=!show;mb.parentNode.classList.toggle('ivx',show);cnt0.textContent=show&&innerWidth<=360?String(inb.length):inb.length+' übrig';if(show){const on=ivOn();mb.replaceChildren(ico(on?'ring':'quiz'));mb.setAttribute('aria-label',on?'Im Kreis sortieren':'Als Interview sortieren');mb.onclick=()=>ivMode(on?'ring':'iv');}}
   if(!S.ready){box.replaceChildren(h('div',{class:'empty gls'},h('p',{text:'Lädt …'})));return;}
   if(!inb.length){setAmb(null);box.replaceChildren(emptySort());return;}
   pickCur(inb);
@@ -1348,6 +1412,7 @@ function renderIn(){
   if(BIG()){const ci=Math.max(0,inb.findIndex(x=>x.id===f.id)),xs=inb.slice(Math.max(0,ci-2),ci+22);
     strip=h('div',{class:'strip',role:'list','aria-label':'Als Nächstes'},...xs.map((x,k)=>{const pr=xs[k-1],ser=!!pr&&reliable(pr)&&reliable(x)&&Math.abs(x.date-pr.date)<=GAP;
       return h('button',{class:'sth'+(x.id===f.id?' on':'')+(ser?' ser':''),type:'button',role:'listitem','data-id':x.id,'aria-label':(isVid(x)?'Video':'Foto')+', '+fdate(x.date),onclick:()=>{if(S.cur===x.id)return;S.cur=x.id;S.selFor=null;renderIn();}},timg(x,null),isVid(x)?h('span',{class:'sthv'},ico('play')):null);}));}
+  if(ivOn()){renderIv(box,f,inb,ctr,ctl,strip);return;}
   const pb=PP.size&&((lvl&&PP.has(lvl))||S.pers.length>1||S.pers.some(p=>p.ids.size||p.prof)||sel.some(id=>(fachById(id)||{}).pn))?persBar(PP):null;S.pbh=pb?54:0;
   box.replaceChildren(h('div',{class:'sortv'+(pb?' haspb':'')},buildRing(tiles,h('div',{class:'stage'},ctr,pillFor(inb)),box),pb,strip,ctl));
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
@@ -2981,20 +3046,161 @@ function delProf(pid){
   toast('„'+p.name+'“ gelöscht','Rückgängig',()=>{S.prof.splice(Math.min(i,S.prof.length),0,p);const fs=[];for(const [id,pp] of had){const f=S.files.get(id);if(f){f.people=pp;fs.push(f);}}saveMany(fs);saveFolders();render();});
 }
 
+/* ---------- Sortieren als Interview: eine Frage nach der anderen, gebaut aus deinen Ordnern ---------- */
+const IVP={mode:null,off:new Set()},IV={for:null,i:0,anim:0,lock:false,no:new Set()},IVYN=new Set(['ja','nein']);
+try{const o=JSON.parse(localStorage.getItem('ablage.iv')||'{}');if(o.mode==='iv'||o.mode==='ring')IVP.mode=o.mode;if(Array.isArray(o.off))IVP.off=new Set(o.off.filter(x=>typeof x==='string'));}catch(e){}
+const ivSave=()=>{try{localStorage.setItem('ablage.iv',JSON.stringify({mode:IVP.mode,off:[...IVP.off]}));}catch(e){}};
+/* worth asking only when there are folders inside folders */
+const ivTree=()=>S.faecher.some(fa=>!fa.auto&&hasKids(fa.id));
+const ivOn=()=>S.faecher.length>0&&(IVP.mode||(ivTree()?'iv':'ring'))==='iv';
+function ivMode(m){IVP.mode=m;ivSave();buzz();IV.for=null;S.lvl=null;renderIn();}
+function ivKind(X,opts,pi){if(opts.length===2&&opts.every(o=>IVYN.has(norm(o.name))))return 'yn';if(opts.some(o=>o.pn)||pi!=null||X.p)return 'one';return 'many';}
+const ivSet=pi=>pi!=null?S.pers[pi]:null;
+function ivHas(id,pi){const P=ivSet(pi),LN=lineage(),hit=x=>(LN.get(x)||[x]).includes(id);return [...(P?[...P.ids,...P.soft]:[...S.hard,...S.ais,...S.soft])].some(hit);}
+/* a folder with subfolders is asked as yes or no first, its details only after a yes */
+function ivWalk(X,qs,pi){
+  const kids=kidsOf(X.id).filter(fa=>!fa.auto);if(!kids.length)return;
+  const leaves=kids.filter(k=>!hasKids(k.id)&&!k.g),groups=kids.filter(k=>hasKids(k.id));
+  if(X.g){if(leaves.length)qs.push({key:X.id,title:X.name,kind:ivKind(X,leaves,pi),opts:leaves,pi});for(const G of groups)ivWalk(G,qs,pi);return;}
+  qs.push({key:X.id+':ob',title:X.name+'?',kind:'gate',opts:[X],gate:X,pi});
+  if(ivHas(X.id,pi)){if(leaves.length)qs.push({key:X.id,title:X.name+': was passt?',kind:'many',opts:leaves,pi});for(const G of groups)ivWalk(G,qs,pi);}
+}
+/* features (Aussehen, Alter) are asked for each person; a known performer needs no questions */
+function ivPersons(qs,ppT){
+  for(let i=0;i<S.pers.length;i++){
+    if(S.prof.length)qs.push({key:'~who',title:S.pers.length>1?'Wer ist Person '+(i+1)+'?':'Wer ist das?',kind:'who',pi:i,opts:[]});
+    const p=S.pers[i],pr=p.prof&&profById(p.prof);if(pr&&pr.attrs.length)continue;
+    for(const T of ppT)ivWalk(T,qs,i);
+  }
+}
+function ivQs(){
+  const qs=[],PP=ppSet(),top=kidsOf(null).filter(fa=>!fa.auto),plain=top.filter(fa=>!fa.g&&!hasKids(fa.id)),ppT=top.filter(fa=>PP.has(fa.id));let pd=false;
+  for(const T of top){if(plain.includes(T))continue;if(PP.has(T.id)){if(!pd){pd=true;ivPersons(qs,ppT);}continue;}ivWalk(T,qs,null);}
+  if(plain.length)qs.push({key:'~plain',title:ivTree()?'Passt noch einer dieser Ordner?':'Wohin damit?',kind:'many',opts:plain,pi:null});
+  return qs.filter(q=>!IVP.off.has(q.key));
+}
+/* what is chosen for a question, and what is only suggested (recognition, last picture, learned) */
+function ivSel(q){
+  const P=ivSet(q.pi),LN=lineage(),ids=new Set(q.opts.map(o=>o.id)),inQ=x=>ids.has(x)||(LN.get(x)||[]).some(a=>ids.has(a));
+  const chosen=[...(P?P.ids:S.hard)].filter(inQ);
+  const ai=[...S.ais,...(P?P.soft:[])].filter(x=>inQ(x)&&!chosen.includes(x));
+  const soft=[...S.soft].filter(x=>inQ(x)&&!chosen.includes(x)&&!ai.includes(x)&&(q.pi==null||q.pi===0));
+  return{chosen,ai,soft,sug:[...ai,...soft]};
+}
+function ivDrop(q){const P=ivSet(q.pi),ids=new Set(q.opts.map(o=>o.id)),LN=lineage(),inQ=x=>ids.has(x)||(LN.get(x)||[]).some(a=>ids.has(a));
+  for(const x of [...S.ais])if(inQ(x))S.ais.delete(x);if(P)for(const x of [...P.soft])if(inQ(x))P.soft.delete(x);if(q.pi==null||q.pi===0)for(const x of [...S.soft])if(inQ(x))S.soft.delete(x);}
+function ivAdv(d){if(IV.lock)return;IV.lock=true;renderIn();setTimeout(()=>{IV.lock=false;IV.i=Math.max(0,IV.i+(d||1));IV.anim=d||1;renderIn();},RM.matches?0:170);}
+function ivPick(q,o){
+  if(IV.lock)return;const P=ivSet(q.pi),H=P?P.ids:S.hard;buzz();
+  if(q.kind==='many'){if(H.has(o.id))H.delete(o.id);else{pickF(o.id,H);for(const x of [...S.ais])if(x===o.id)S.ais.delete(x);if(P)P.soft.delete(o.id);S.soft.delete(o.id);}renderIn();return;}
+  const was=H.has(o.id);for(const x of q.opts)H.delete(x.id);ivDrop(q);
+  if(was&&q.kind!=='yn'){renderIn();return;}
+  pickF(o.id,H);aiOver(o.id,P);if(o.pn)setCount(o.pn);ivAdv(1);
+}
+function ivGate(q,yes){
+  if(IV.lock)return;const P=ivSet(q.pi),H=P?P.ids:S.hard,X=q.gate,LN=lineage(),inX=x=>(LN.get(x)||[x]).includes(X.id);buzz();
+  if(yes){IV.no.delete(q.key+'|'+q.pi);if(![...H].some(inX))pickF(X.id,H);S.ais.delete(X.id);S.soft.delete(X.id);if(P)P.soft.delete(X.id);}
+  else{IV.no.add(q.key+'|'+q.pi);for(const x of [...H])if(inX(x))H.delete(x);for(const x of [...S.ais])if(inX(x))S.ais.delete(x);if(P)for(const x of [...P.soft])if(inX(x))P.soft.delete(x);for(const x of [...S.soft])if(inX(x))S.soft.delete(x);}
+  ivAdv(1);
+}
+function ivWho(i,x){
+  if(IV.lock)return;const p=S.pers[i];buzz();
+  if(x){const pa=x.attrs.filter(id=>fachById(id)),cat=id=>(fachById(id)||{}).p||id,cs=new Set(pa.map(cat));p.prof=x.id;p.ids=new Set([...pa,...[...p.ids].filter(id=>fachById(id)&&!cs.has(cat(id)))]);p.soft=new Set([...p.soft].filter(id=>fachById(id)&&!cs.has(cat(id))));}
+  else p.prof=null;
+  ivAdv(1);
+}
+function ivHide(q){IVP.off.add(q.key);ivSave();buzz();renderIn();toast('Diese Frage kommt nicht mehr','Rückgängig',()=>{IVP.off.delete(q.key);ivSave();renderIn();});}
+function ivHint(q,s){
+  const f=S.files.get(S.cur),a=f&&f.ai;
+  if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n&&(a.c||0)>=0.6)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+'.';
+  if(s.ai.length)return 'Vorschlag der Bilderkennung';
+  if(s.soft.length)return S.series&&S.series.ids.includes(S.cur)?'Wie beim Bild davor':'Vorschlag';
+  return '';
+}
+const ivBtn=(label,on,sug,fn,o)=>h('button',Object.assign({class:'ivo'+(on?' on':'')+(sug&&!on?' sug':''),type:'button','aria-pressed':on?'true':'false','aria-label':(typeof label==='string'?label:'')+(sug&&!on?', Vorschlag':''),onclick:fn},o||{}),
+  ...(Array.isArray(label)?label:[h('span',{class:'ivl',text:label})]),on?h('span',{class:'ivc'},ico('check')):sug?h('span',{class:'ivs'},ico('sparkle')):null);
+function ivCard(q,qs){
+  const s=ivSel(q),P=ivSet(q.pi),pr=P&&P.prof&&profById(P.prof),on=x=>s.chosen.some(c=>c===x||(lineage().get(c)||[]).includes(x)),sg=x=>s.sug.some(c=>c===x||(lineage().get(c)||[]).includes(x));
+  const who=q.pi!=null&&(S.pers.length>1||pr)?h('span',{class:'ivwho'},h('span',{class:'pav sm',text:pr?initials(pr.name):String(q.pi+1)}),pr?pr.name:'Person '+(q.pi+1)+' von '+S.pers.length):null;
+  const prog=h('div',{class:'ivp'},h('span',{class:'ivpb'},h('i',{style:'width:'+Math.round(IV.i/Math.max(1,qs.length)*100)+'%'})),h('small',{text:(IV.i+1)+' von '+qs.length}));
+  let ans;
+  if(q.kind==='who'){const nm=pr?pr.id:null;
+    ans=h('div',{class:'ivans'},...S.prof.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>ivBtn([h('span',{class:'pav sm',text:initials(x.name)}),h('span',{class:'ivl',text:x.name})],nm===x.id,false,()=>ivWho(q.pi,x),{'data-p':x.id,'aria-label':x.name})),
+      ivBtn('Jemand anderes',false,false,()=>ivWho(q.pi,null),{'data-p':'-'}));}
+  else if(q.kind==='gate'){const yes=ivHas(q.gate.id,q.pi),no=!yes&&IV.no.has(q.key+'|'+q.pi);
+    ans=h('div',{class:'ivans yn'},ivBtn([h('span',{class:'ivl',text:'Ja'})],yes&&s.chosen.length>0,yes&&!s.chosen.length,()=>ivGate(q,true),{'data-a':'ja','aria-label':'Ja'}),ivBtn([h('span',{class:'ivl',text:'Nein'})],no,false,()=>ivGate(q,false),{'data-a':'nein','aria-label':'Nein'}));}
+  else{const yn=q.kind==='yn',os=yn?q.opts.slice().sort((a,b)=>norm(a.name)==='ja'?-1:norm(b.name)==='ja'?1:0):q.opts;
+    ans=h('div',{class:'ivans'+(yn?' yn':'')+(q.kind==='many'?' many':'')},...os.map((o,k)=>ivBtn([o.emoji&&!yn?h('span',{class:'ive',text:o.emoji}):null,h('span',{class:'ivl',text:o.name}),h('kbd',{text:String(k+1)})].filter(Boolean),on(o.id),sg(o.id),()=>ivPick(q,o),{'data-f':o.id,'aria-label':o.name})));}
+  const hint=ivHint(q,s),any=s.chosen.length||s.sug.length||(q.kind==='gate'&&IV.no.has(q.key+'|'+q.pi));
+  const nav=h('div',{class:'ivnav'},
+    IV.i>0?h('button',{class:'btn sm',type:'button',id:'ivback','aria-label':'Vorige Frage',onclick:()=>{buzz();IV.i--;IV.anim=-1;renderIn();}},ico('back')):null,
+    h('button',{class:'ivoff',type:'button',id:'ivoff',onclick:()=>ivHide(q)},'Nicht mehr fragen'),h('span',{class:'sp'}),
+    q.kind==='many'||any?h('button',{class:'btn sm'+(any?' wh':''),type:'button',id:'ivnext',onclick:()=>{buzz();IV.i++;IV.anim=1;renderIn();}},any?'Weiter':'Überspringen'):h('button',{class:'btn sm',type:'button',id:'ivnext',onclick:()=>{buzz();IV.i++;IV.anim=1;renderIn();}},'Überspringen'));
+  return h('div',{class:'ivq',id:'ivq','data-key':q.key},prog,who,h('h2',{class:'ivt',text:q.title}),hint?h('p',{class:'ivh',text:hint}):null,ans,nav);
+}
+function ivSummary(qs){
+  const sel=selected(),PP=ppSet(),glob=minSel(sel.filter(id=>!PP.has(id))),loose=[...S.soft].filter(id=>PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)));
+  const per=S.pers.map((p,i)=>({p,i,ids:minSel([...p.ids,...p.soft,...(i===0?loose:[])].filter(id=>fachById(id)))})).filter(x=>x.ids.length||x.p.prof);
+  const row=(lab,txt,av)=>h('div',{class:'ivr'},av,h('span',{class:'ivrt'},h('b',{text:lab}),h('span',{text:txt})));
+  const out=[h('div',{class:'ivp'},h('span',{class:'ivpb'},h('i',{style:'width:100%'})),h('small',{text:'Fertig'})),h('h2',{class:'ivt',text:sel.length?'So wird es abgelegt':'Noch nichts ausgewählt'})];
+  if(sel.length)out.push(h('div',{class:'ivsl2'},...per.map(x=>{const pr=x.p.prof&&profById(x.p.prof);return row(pr?pr.name:S.pers.length>1?'Person '+(x.i+1):'Person',attrNames(x.ids)||'Keine Merkmale',h('span',{class:'pav sm',text:pr?initials(pr.name):String(x.i+1)}));}),
+    ...glob.map(id=>{const fa=fachById(id);return row(fa.p?fachById(fa.p).name:'Ordner',fa.name,h('span',{class:'ive',text:fa.emoji||'📁'}));})));
+  else out.push(h('p',{class:'ivh',text:'Geh zurück und beantworte ein paar Fragen, oder lege die Datei mit Später nach hinten.'}));
+  out.push(h('div',{class:'ivnav wrap'},h('button',{class:'btn sm',type:'button',id:'ivagain',onclick:()=>{buzz();IV.i=0;IV.anim=-1;renderIn();}},ico('restore'),'Von vorn'),
+    h('button',{class:'btn sm',type:'button',id:'ivset',onclick:openIvSet},ico('sliders'),'Fragen'),
+    ...per.filter(x=>!x.p.prof&&x.ids.length).slice(0,3).map(x=>h('button',{class:'btn sm',type:'button','data-save':String(x.i),onclick:()=>openPerson(x.i)},ico('people'),(S.pers.length>1?'Person '+(x.i+1):'Person')+' als Darsteller'))));
+  return h('div',{class:'ivq ivsum',id:'ivq'},...out);
+}
+function renderIv(box,f,inb,ctr,ctl,strip){
+  if(IV.for!==f.id){IV.for=f.id;IV.i=0;IV.anim=0;IV.no=new Set();}
+  const qs=ivQs();if(IV.i>qs.length)IV.i=qs.length;
+  const card=IV.i<qs.length?ivCard(qs[IV.i],qs):ivSummary(qs);
+  const ok=ctl.querySelector('#okb');if(ok&&IV.i>=qs.length&&!ok.disabled)ok.classList.add('ready');
+  box.replaceChildren(h('div',{class:'sortv iv'},h('div',{class:'ivm'},ctr,pillFor(inb)),card,strip,ctl));
+  if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
+  fitLayout();
+  if(IV.anim&&!RM.matches&&card.animate)card.animate([{opacity:0,transform:'translateX('+(IV.anim>0?26:-26)+'px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.8,.3,1)'});IV.anim=0;
+}
+function ivKey(e){
+  const qs=ivQs(),q=qs[IV.i];
+  if(!q){if(e.key==='Enter'&&selected().length){e.preventDefault();sortCur();return true;}if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();IV.i=Math.max(0,qs.length-1);IV.anim=-1;renderIn();return true;}return false;}
+  if(/^[1-9]$/.test(e.key)){const b=document.querySelectorAll('#ivq .ivans .ivo')[+e.key-1];if(b){e.preventDefault();b.click();}return true;}
+  if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();IV.i++;IV.anim=1;renderIn();return true;}
+  if((e.key==='ArrowLeft'||e.key==='Backspace')&&IV.i>0){e.preventDefault();IV.i--;IV.anim=-1;renderIn();return true;}
+  return false;
+}
+/* every question there can be, to switch them on and off */
+function ivAll(){
+  const out=[],seen=new Set(),add=(key,label)=>{if(!seen.has(key)){seen.add(key);out.push({key,label});}},PP=ppSet();
+  const walk=(X,per)=>{const kids=kidsOf(X.id).filter(fa=>!fa.auto);if(!kids.length)return;const pre=per?'Pro Person: ':'',leaves=kids.filter(k=>!hasKids(k.id)&&!k.g);
+    if(X.g){if(leaves.length)add(X.id,pre+X.name);}else{add(X.id+':ob',pre+X.name+'?');if(leaves.length)add(X.id,pre+X.name+': was passt?');}for(const G of kids.filter(k=>hasKids(k.id)))walk(G,per);};
+  for(const T of kidsOf(null).filter(fa=>!fa.auto)){if(!T.g&&!hasKids(T.id))continue;if(PP.has(T.id)&&S.prof.length)add('~who','Pro Person: Wer ist das?');walk(T,PP.has(T.id));}
+  if(kidsOf(null).some(fa=>!fa.auto&&!fa.g&&!hasKids(fa.id)))add('~plain','Weitere Ordner');
+  return out;
+}
+function openIvSet(){ivSetDraw();showSheet('ivs');}
+function ivSetDraw(){
+  const all=ivAll();
+  $('#iv-body').replaceChildren(h('p',{class:'muted',style:'margin:0 0 10px',text:'Ausgeschaltete Fragen kommen beim Sortieren nicht mehr. Fragen, die du nie brauchst, kannst du hier abschalten.'}),
+    h('div',{class:'ivsw'},...all.map(q=>{const on=!IVP.off.has(q.key);return h('button',{class:'ivsr',type:'button','data-k':q.key,role:'switch','aria-checked':on?'true':'false',onclick:()=>{on?IVP.off.add(q.key):IVP.off.delete(q.key);ivSave();buzz();ivSetDraw();if(S.view==='in')renderIn();}},h('span',{class:'ivsn',text:q.label}),h('span',{class:'tg'+(on?' on':'')}));})),
+    h('div',{class:'row',style:'margin-top:16px'},h('button',{class:'btn sm',type:'button',id:'ivring',onclick:()=>{hideSheet('ivs');ivMode(ivOn()?'ring':'iv');}},ico(ivOn()?'ring':'quiz'),ivOn()?'Lieber im Kreis sortieren':'Als Interview sortieren')));
+}
+
 /* ---------- Bilderkennung auf dem Gerät ---------- */
 /* counts people and guesses their hair colour; pictures stay on the device, only the recognition itself is downloaded once */
-const AIV=1,MPV='1.3.0',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV;
-const AIM={det:['https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/main/efficientdet_lite0_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite'],
+const AIV=2,MPV='1.3.0',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV;
+/* the larger detector sees people better; the small one only if it cannot be loaded */
+const AIM={det:['https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite2/resolve/main/efficientdet_lite2_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/int8/latest/efficientdet_lite2.tflite','https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/main/efficientdet_lite0_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite'],
   hair:['https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Hair/resolve/main/hair_segmenter.tflite','https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite']};
 const AI={on:false,st:'off',err:'',eng:null,load:null,busy:false,t:0,lastIn:0};
 try{AI.on=localStorage.getItem('ablage.ai')==='1';}catch(e){}
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),t:+a.t||0};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),t:+a.t||0};}
 /* hair colour from the middle of its brightness range, without shadows and shine */
 function hslOf(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let hu=0,s=0;if(d>1e-6){s=d/(1-Math.abs(2*l-1));hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu*=60;if(hu<0)hu+=360;}return [hu,Math.min(1,s),l];}
-function midColor(px){if(!px.length)return null;const L=p=>p[0]*.299+p[1]*.587+p[2]*.114,a=px.slice().sort((x,y)=>L(x)-L(y)),lo=Math.floor(a.length*.25),hi=Math.max(lo+1,Math.ceil(a.length*.85));let r=0,g=0,b=0;for(let i=lo;i<hi;i++){r+=a[i][0];g+=a[i][1];b+=a[i][2];}const n=hi-lo;return [r/n,g/n,b/n];}
+function midColor(px,a0,a1){if(!px.length)return null;const L=p=>p[0]*.299+p[1]*.587+p[2]*.114,a=px.slice().sort((x,y)=>L(x)-L(y)),lo=Math.floor(a.length*(a0||.25)),hi=Math.max(lo+1,Math.ceil(a.length*(a1||.85)));let r=0,g=0,b=0;for(let i=lo;i<hi;i++){r+=a[i][0];g+=a[i][1];b+=a[i][2];}const n=hi-lo;return [r/n,g/n,b/n];}
 function hairName(c){if(!c)return null;const [hu,s,l]=hslOf(c[0],c[1],c[2]);
   if(l<0.17)return 'Schwarz';
   if(s<0.1&&l>=0.45)return null;
@@ -3017,10 +3223,10 @@ function aiVidFrames(f){return new Promise(res=>{
     v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
     v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
     const fin=()=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(out);};
-    const t=setTimeout(fin,12000);
+    const t=setTimeout(fin,20000);
     const next=()=>{if(k>=ts.length){fin();return;}got=false;try{v.currentTime=ts[k];}catch(e){fin();}};
     const grab=()=>{if(done||got||v.readyState<2||!v.videoWidth)return;got=true;try{const c=aiCanvas(v,v.videoWidth,v.videoHeight);if(c)out.push(c);}catch(e){}k++;next();};
-    v.addEventListener('loadedmetadata',()=>{const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}ts=[d*0.33,d*0.66];try{v.pause();}catch(e){}next();});
+    v.addEventListener('loadedmetadata',()=>{const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}ts=[.12,.3,.5,.7,.88].map(k=>d*k);try{v.pause();}catch(e){}next();});
     v.addEventListener('seeked',()=>{try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab());setTimeout(grab,300);});
     v.addEventListener('error',fin);
     document.body.append(v);v.src=u;const p=v.play();if(p&&p.catch)p.catch(()=>{});
@@ -3028,31 +3234,42 @@ function aiVidFrames(f){return new Promise(res=>{
 });}
 const ovl=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return ix*iy/Math.max(1,Math.min(a.w*a.h,b.w*b.h));};
 /* one picture: people from left to right, and the hair inside each of them */
+const iou=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),i=ix*iy;return i/Math.max(1,a.w*a.h+b.w*b.h-i);};
 function aiFrame(eng,c){
-  const w=c.width,hh=c.height,A=w*hh,r=eng.det.detect(c)||{};
+  const w=c.width,hh=c.height,A=w*hh,px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,hh).data;
+  /* an almost even picture (black, fade, title card) says nothing about people */
+  let sm=0,sq=0,k0=0;for(let i=0;i<px.length;i+=64){const l=px[i]*.299+px[i+1]*.587+px[i+2]*.114;sm+=l;sq+=l*l;k0++;}const mean=sm/k0;if(Math.sqrt(Math.max(0,sq/k0-mean*mean))<14)return null;
+  const r=eng.det.detect(c)||{};
   let ps=(r.detections||[]).map(d=>{const bb=d.boundingBox||{},ct=(d.categories||[])[0]||{};return{x:+bb.originX||0,y:+bb.originY||0,w:+bb.width||0,h:+bb.height||0,s:+ct.score||0,c:String(ct.categoryName||'person')};})
-    .filter(p=>p.c==='person'&&p.s>=0.4&&p.w*p.h>=A*0.015).sort((a,b)=>b.s-a.s);
-  const keep=[];for(const p of ps)if(!keep.some(q=>ovl(p,q)>0.7))keep.push(p);
+    .filter(p=>p.c==='person'&&p.w>0&&p.h>0&&p.w*p.h>=A*0.02&&p.w/p.h<6&&p.h/p.w<8&&(p.s>=0.45||(p.s>=0.32&&p.w*p.h>=A*0.1))).sort((a,b)=>b.s-a.s);
+  /* two boxes on one person (overlapping, or a part inside the whole) count once */
+  const keep=[];for(const p of ps)if(!keep.some(q=>iou(p,q)>0.45||ovl(p,q)>0.8))keep.push(p);
   ps=keep.sort((a,b)=>(a.x+a.w/2)-(b.x+b.w/2));
   let m=null,mw=0,mh=0;const take=res=>{const k=res&&res.categoryMask;if(k&&!m){mw=k.width;mh=k.height;m=k.getAsUint8Array().slice();}};
   if(eng.seg)try{const ret=eng.seg.segment(c,take);if(ret){take(ret);if(ret.close)ret.close();}}catch(e){m=null;}
-  const px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,hh).data,box=ps.map(()=>[]),all=[];
+  const box=ps.map(()=>[]),all=[];
   if(m&&mw&&mh)for(let y=0;y<hh;y+=2){const row=Math.min(mh-1,Math.floor(y*mh/hh))*mw;for(let x=0;x<w;x+=2){if(!m[row+Math.min(mw-1,Math.floor(x*mw/w))])continue;
     const o=(y*w+x)*4,p=[px[o],px[o+1],px[o+2]];all.push(p);let bi=-1,ba=Infinity;
     for(let k=0;k<ps.length;k++){const q=ps[k];if(x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h&&q.w*q.h<ba){ba=q.w*q.h;bi=k;}}if(bi>=0)box[bi].push(p);}}
-  const need=Math.max(30,A/4*0.002);
-  if(!ps.length)return all.length>=A/4*0.03?{n:1,hair:[hairName(midColor(all))],hp:all.length}:{n:0,hair:[],hp:all.length};
-  return{n:ps.length,hair:box.map(b=>b.length>=need?hairName(midColor(b)):null),hp:all.length};
+  /* a colour only when the broad and the narrow middle of the hair agree */
+  const need=Math.max(30,A/4*0.002),hairOf=b=>{if(b.length<need)return null;const x=hairName(midColor(b)),y=hairName(midColor(b,.4,.7));return x&&x===y?x:null;};
+  if(!ps.length)return all.length>=A/4*0.03?{n:1,hair:[hairOf(all)],hp:all.length,s:0.5}:{n:0,hair:[],hp:all.length,s:1};
+  return{n:ps.length,hair:box.map(hairOf),hp:all.length,s:Math.min(...ps.map(p=>p.s))};
 }
 async function aiRun(eng,f){
-  const cs=[],t=await aiThumb(f);if(t)cs.push(t);
-  if(isVid(f))for(const c of await aiVidFrames(f))cs.push(c);
-  if(!cs.length)return{v:AIV,n:0,hair:[],t:Date.now()};
-  const rs=[];for(const c of cs){try{rs.push(aiFrame(eng,c));}catch(e){}await new Promise(r=>setTimeout(r,0));}
-  if(!rs.length)throw new Error('Erkennung lief nicht');
-  const ns=rs.map(r=>r.n).sort((a,b)=>a-b),n=ns[Math.floor(ns.length/2)];
-  const best=rs.filter(r=>r.n===n).sort((a,b)=>b.hp-a.hp)[0];
-  return{v:AIV,n,hair:best?best.hair.slice(0,12):[],t:Date.now()};
+  const cs=[];
+  if(isVid(f)){for(const c of await aiVidFrames(f))cs.push(c);if(cs.length<2){const t=await aiThumb(f);if(t)cs.push(t);}}
+  else{const t=await aiThumb(f);if(t)cs.push(t);}
+  if(!cs.length)return{v:AIV,n:0,c:0,hair:[],t:Date.now()};
+  const rs=[];let ran=0;for(const c of cs){try{const r=aiFrame(eng,c);ran++;if(r)rs.push(r);}catch(e){}await new Promise(r=>setTimeout(r,0));}
+  if(!ran)throw new Error('Erkennung lief nicht');
+  if(!rs.length)return{v:AIV,n:0,c:0,hair:[],t:Date.now()};
+  /* the count most moments agree on; how sure it is decides whether it becomes a suggestion */
+  const votes=new Map();for(const r of rs)votes.set(r.n,(votes.get(r.n)||0)+1);
+  let n=0,best=-1;for(const [k,v] of votes)if(v>best||(v===best&&k>n)){best=v;n=k;}
+  const fr=rs.filter(r=>r.n===n),c=rs.length>1?best/rs.length:(fr[0].s>=0.55?1:0.5);
+  const hair=[];for(let i=0;i<Math.min(n,12);i++){const hv=new Map();for(const r of fr){const x=r.hair[i];if(x)hv.set(x,(hv.get(x)||0)+1);}let hb=null,hc=0;for(const [k,v] of hv)if(v>hc){hc=v;hb=k;}hair.push(hb&&hc*2>=fr.length?hb:null);}
+  return{v:AIV,n,c:Math.round(c*100)/100,hair,t:Date.now()};
 }
 function aiEngine(){
   if(AI.eng)return Promise.resolve(AI.eng);
@@ -3083,7 +3300,7 @@ async function aiStep(){
 function aiSet(on){AI.on=on;try{localStorage.setItem('ablage.ai',on?'1':'0');}catch(e){}buzz();if(on){if(AI.st==='err')AI.st='off';AI.lastIn=0;aiKick(0);}else{clearTimeout(AI.t);AI.t=0;}aiDraw();}
 /* what was recognised becomes a suggestion: count of people, and a hair colour for each person */
 function aiSoft(f){
-  const a=f&&f.ai;if(!a||!a.n)return false;const PP=ppSet();if(!PP.size)return false;let did=false;
+  const a=f&&f.ai;if(!a||!a.n||a.v!==AIV||(a.c||0)<0.6)return false;const PP=ppSet();if(!PP.size)return false;let did=false;
   if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,fa=S.faecher.find(x=>x.pn===want);if(fa){S.ais.add(fa.id);did=true;}setCount(Math.min(12,a.n));}
   const hf=S.faecher.find(x=>PP.has(x.id)&&norm(x.name)===norm('Haarfarbe')),kids=hf?kidsOf(hf.id):[];
   (a.hair||[]).slice(0,S.pers.length).forEach((nm,i)=>{if(!nm)return;const k=kids.find(x=>norm(x.name)===norm(nm));if(k){S.pers[i].soft.add(k.id);did=true;}});
@@ -3100,7 +3317,7 @@ function aiPanelBody(){
   const inb=S.ready?inbox():[],done=inb.filter(f=>f.ai&&f.ai.v===AIV).length;
   const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!inb.length?'Gerade ist nichts unsortiert.':done>=inb.length?'Alle '+plural(inb.length,'unsortierte Datei ist','unsortierten Dateien sind')+' erkannt.':'Erkannt: '+done+' von '+plural(inb.length,'unsortierten Datei','unsortierten Dateien')+(AI.busy?' …':'');
   return [h('h3',{text:'Bilderkennung'}),
-    h('p',{text:'Zählt die Personen und schätzt ihre Haarfarbe. Beim Sortieren sind die passenden Ordner dann schon vorausgewählt. Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 20 MB.'}),
+    h('p',{text:'Zählt die Personen und schätzt ihre Haarfarbe. Beim Sortieren sind die passenden Ordner dann schon vorausgewählt. Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 25 MB.'}),
     st?h('p',{class:'aist',id:'aist',text:st}):null,
     h('div',{class:'row'},h('button',{class:'btn'+(AI.on?'':' wh'),type:'button',id:'aib',onclick:()=>aiSet(!AI.on)},ico(AI.on?'x':'face'),AI.on?'Ausschalten':'Einschalten'),
       AI.on&&AI.st==='err'?h('button',{class:'btn sm',type:'button',id:'aire',onclick:()=>{AI.st='off';AI.lastIn=0;aiKick(0);aiDraw();}},ico('restore'),'Nochmal'):null)];
@@ -3279,6 +3496,7 @@ document.addEventListener('keydown',e=>{
   if(typing||e.metaKey||e.ctrlKey||e.altKey||anySheet())return;
   if(F.on){if(e.key==='ArrowDown'||e.key==='j'||e.key==='PageDown'){e.preventDefault();feedStep(1);}else if(e.key==='ArrowUp'||e.key==='k'||e.key==='PageUp'){e.preventDefault();feedStep(-1);}else if(e.key===' '){e.preventDefault();singleTap();}else if(e.key==='l'||e.key==='f'){const f=curF();if(f)toggleFav(f);}return;}
   if(S.view==='in'){
+    if(S.cur&&ivOn()&&ivKey(e))return;
     if(/^[1-9]$/.test(e.key)){const fa=kidsOf(S.lvl).filter(x=>!x.auto)[+e.key-1];if(fa&&S.cur){e.preventDefault();tapHole(fa.id);}}
     else if(e.key==='Enter'&&selected().length){e.preventDefault();sortCur();}
     else if(e.key==='s'||e.key==='S')skip();
