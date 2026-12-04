@@ -1130,7 +1130,7 @@ function renderFolder(box){
   const items=listFor(id),ids=items.map(f=>f.id);
   const head=h('div',{class:'hd'},h('button',{class:'back',type:'button',onclick:closeFolder},ico('back'),'Ordner'),h('span',{class:'sp'}),
     BIG()&&items.length&&!S.selMode?h('button',{class:'btn sm',type:'button',id:'showb',onclick:()=>startShow(ids,0)},ico('film'),'Diashow'):null,
-    items.length&&!S.selMode?h('button',{class:'cb gls',type:'button','aria-label':'Alle ansehen',onclick:()=>openFeed(ids,0,'browse')},ico('play')):null,
+    items.length&&!S.selMode?h('button',{class:'cb gls',type:'button','aria-label':'Alle ansehen',onclick:()=>openFeed(mixIds(ids),0,'browse')},ico('play')):null,
     items.length?h('button',{class:'btn sm'+(S.selMode?' wh':''),type:'button',id:'selt',onclick:()=>{S.selMode=!S.selMode;S.selIds.clear();renderFach();}},S.selMode?'Fertig':'Auswählen'):null);
   const sub=h('small',{id:'fsub',text:selInfo(items.length)});
   const title=h('div',{class:'ft'},h('span',{class:'fce',style:fvars(fa)},femo(fa)),h('div',null,h('h1',{text:fa.name}),sub));
@@ -1608,7 +1608,7 @@ function renderFind(){
   if(!S.files.size||(!any&&!L.length))out.push(h('div',{class:'empty gls',style:'margin-top:16px'},h('p',{text:'Noch nichts zum Suchen. Füge erst Fotos oder Videos hinzu.'})));
   else{
     if(!any)out.push(h('div',{class:'sug'},h('span',{text:'Probier mal'}),...examples().map(s=>h('button',{class:'ut',type:'button',onclick:()=>{S.q=s;$('#q').value=s;renderFind();}},s))));
-    out.push(h('div',{class:'rh'},h('b',{text:any?(L.length?plural(L.length,'Treffer','Treffer'):'Nichts gefunden'):'Alle '+L.length}),L.length?h('button',{class:'btn sm',type:'button',id:'fplay',onclick:()=>openFeed(ids,0,'browse')},ico('play'),'Ansehen'):null));
+    out.push(h('div',{class:'rh'},h('b',{text:any?(L.length?plural(L.length,'Treffer','Treffer'):'Nichts gefunden'):'Alle '+L.length}),L.length?h('button',{class:'btn sm',type:'button',id:'fplay',onclick:()=>openFeed(mixIds(ids),0,'browse')},ico('play'),'Ansehen'):null));
     if(L.length&&folders.size>1)out.push(h('p',{class:'muted',id:'xsec',style:'margin:0 0 4px',text:'Nur Fotos, die in '+[...folders].map(id=>fachById(id)).filter(Boolean).map(fa=>fa.name).join(' und ')+' zugleich liegen.'}));
     if(L.length)out.push(...gridMonths(L,(f,i)=>openFeed(ids,i,'browse')));
     else out.push(h('p',{class:'muted',text:folders.size>1?'Keine Datei liegt in all diesen Ordnern zugleich. Tippe einen Ordner weg.':'Versuch es mit weniger Wörtern oder tippe einen Filter weg.'}));
@@ -1620,6 +1620,12 @@ function renderFind(){
 const F={on:false,ids:[],i:0,mode:'browse',vid:null,vurl:null,muted:false,zoom:null,st:0,raf:0,userPaused:false};
 try{F.muted=sessionStorage.getItem('ablage.muted')==='1';}catch(e){}
 const curF=()=>S.files.get(F.ids[F.i]);
+const SEEN={m:new Map(),dirty:false};
+function markSeen(id){SEEN.m.set(id,Date.now());SEEN.dirty=true;}
+function flushSeen(){if(!SEEN.dirty||!DBH)return;SEEN.dirty=false;const l=[];for(const [id,t] of SEEN.m){if(S.files.has(id))l.push([id,t]);else SEEN.m.delete(id);}tx(['meta'],t=>t.objectStore('meta').put({l},'seen')).catch(()=>{SEEN.dirty=true;});}
+/* mixed, but not purely at random: never seen first, then by how long ago it was seen, shuffled among what was seen at a
+   similar time (age counts between half and full); what you just looked at always comes last */
+function mixIds(ids){const now=Date.now();return ids.map(id=>{const t=SEEN.m.get(id)||0,r=Math.random();return[id,t?(now-t)*(1-r*.5):Infinity,r];}).sort((a,b)=>(b[1]-a[1])||(a[2]-b[2])).map(x=>x[0]);}
 function openFeed(ids,i,mode){
   ids=ids.filter(id=>S.files.has(id));if(!ids.length)return;
   F.on=true;sortVid();F.ids=ids.slice();F.i=Math.max(0,Math.min(i,ids.length-1));F.mode=mode;F.zoom=null;F.userPaused=false;
@@ -1633,7 +1639,7 @@ function openFeed(ids,i,mode){
 }
 function sortVid(){const v=document.querySelector('#ctr video');if(!v)return;if(S.view==='in'&&!F.on&&$('#lock').hidden&&document.visibilityState==='visible'){const p=v.play();if(p&&p.catch)p.catch(()=>{});}else v.pause();}
 function closeFeed(){
-  if(!F.on)return;stopVid();const sc=$('#fsc');for(const el of sc.children)clearSlide(el);sc.replaceChildren();
+  if(!F.on)return;stopVid();flushSeen();const sc=$('#fsc');for(const el of sc.children)clearSlide(el);sc.replaceChildren();
   const fe=$('#feed');fe.hidden=true;fe.style.transform='';fe.style.opacity='';F.on=false;F.zoom=null;
   document.body.classList.remove('feedon');if(!anySheet()&&$('#lock').hidden)document.body.classList.remove('noscroll');
   render();
@@ -1654,7 +1660,7 @@ function onScroll(){
   if(i!==F.i){F.i=i;fillAround(i);overlay();if(F.vid&&F.vid.dataset.k!==String(i))F.vid.pause();}
   clearTimeout(F.st);F.st=setTimeout(settle,120);
 }
-function settle(){if(!F.on)return;const f=curF();if(!f)return;if(isVid(f))playVid(f);else stopVid();}
+function settle(){if(!F.on)return;const f=curF();if(!f)return;markSeen(f.id);if(isVid(f))playVid(f);else stopVid();}
 async function playVid(f){
   const el=$('#fsc').children[F.i];if(!el)return;
   if(F.vid&&F.vid.dataset.id===f.id&&F.vid.parentNode===el){if(F.vid.paused&&!F.userPaused)tryPlay();return;}
@@ -1952,7 +1958,7 @@ function startShow(ids,i){
 async function showSlide(){
   clearTimeout(SH.tm);const st=$('#shst');if(!st||!SH.on)return;
   const f=S.files.get(SH.ids[SH.i]);if(!f){showGo(1);return;}
-  const tok=++SH.tok,pos=$('#shpos'),snd=$('#shsnd');if(pos)pos.textContent=(SH.i+1)+' / '+SH.ids.length;if(snd)snd.hidden=!isVid(f);
+  markSeen(f.id);const tok=++SH.tok,pos=$('#shpos'),snd=$('#shsnd');if(pos)pos.textContent=(SH.i+1)+' / '+SH.ids.length;if(snd)snd.hidden=!isVid(f);
   const vid=isVid(f),lay=h('div',{class:'shs'}),m=vid?h('video',{playsinline:true,preload:'auto'}):h('img',{alt:'',decoding:'async'});
   if(vid){m.muted=SH.muted;const pu=TU.get(f.id);if(pu)m.poster=pu;}
   lay.append(m);
@@ -1980,7 +1986,7 @@ function showUi(toggle){
   ui.classList.remove('hid');SH.ui=setTimeout(()=>{const u2=$('#shui');if(u2&&!SH.pause)u2.classList.add('hid');},2800);
 }
 function closeShow(){
-  if(!SH.on)return;SH.on=false;SH.tok++;clearTimeout(SH.tm);clearTimeout(SH.ui);
+  if(!SH.on)return;flushSeen();SH.on=false;SH.tok++;clearTimeout(SH.tm);clearTimeout(SH.ui);
   const el=$('#show');if(el){const v=el.querySelector('video');if(v)v.pause();el.remove();}
   document.body.classList.remove('showon');if(!F.on&&!anySheet()&&$('#lock').hidden)document.body.classList.remove('noscroll');
   showWake(false);sortVid();
@@ -2093,7 +2099,7 @@ $('#lk-del').addEventListener('click',delKey);
 let hidAt=0;
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){
-    hidAt=Date.now();flushSettings();flushPurge();if(F.vid)F.vid.pause();sortVid();
+    hidAt=Date.now();flushSettings();flushSeen();flushPurge();if(F.vid)F.vid.pause();sortVid();
     if(S.unlocked&&!(S.ext&&Date.now()-S.ext<180000)){S.unlocked=false;openLock('unlock');}
   }else{
     if(S.unlocked&&hidAt&&Date.now()-hidAt>180000){S.unlocked=false;openLock('unlock');}
@@ -2242,6 +2248,7 @@ async function boot(){
     const fc=await getOne('meta','face');if(fc&&typeof fc.id==='string')S.face=fc;
     const dv=await getOne('meta','dev');if(dv&&typeof dv.id==='string')S.dev=dv.id;else{S.dev=newId()+newId();try{await tx(['meta'],t=>t.objectStore('meta').put({id:S.dev},'dev'));}catch(e){}}
     S.sy=readSy(await getOne('meta','sync'));
+    const sn=await getOne('meta','seen');if(sn&&Array.isArray(sn.l))for(const e of sn.l)if(Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='number')SEEN.m.set(e[0],e[1]);
     const mig=[];for(const v of await getAll('files')){const f=cleanFile(v);S.files.set(f.id,f);if(!Array.isArray(v.folders))mig.push(f);}
     if(mig.length)await saveMany(mig);
     if(st&&(+st.v||1)<3){const used=new Set();for(const f of S.files.values())for(const id of f.folders)used.add(id);S.faecher=S.faecher.filter(fa=>!DEFIDS.has(fa.id)||used.has(fa.id));markSettings();}
