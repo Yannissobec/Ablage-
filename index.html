@@ -1825,7 +1825,17 @@ async function savePart(k){
   if(B.parts.every(y=>y.saved)){S.lastBackup=B.created;markSettings();hideSheet('bk');S.bk=null;toast('Sicherung komplett');render();}
   else drawBk();
 }
-function mergeMeta(meta){if(meta&&Array.isArray(meta.faecher)){for(const x of cleanF(meta.faecher)||[]){if(!fachById(x.id)&&S.faecher.length<MAXF)S.faecher.push(x);}if(meta.learn&&typeof meta.learn==='object')for(const t in meta.learn){const m=meta.learn[t];if(!m||typeof m!=='object')continue;const d=S.learn[t]||(S.learn[t]={});for(const k in m)if(typeof m[k]==='number')d[k]=(d[k]||0)+m[k];}markSettings();}}
+function mergeMeta(meta,map){
+  if(!meta||!Array.isArray(meta.faecher))return;
+  for(const x of cleanF(meta.faecher)||[]){
+    if(fachById(x.id))continue;
+    const same=S.faecher.find(fa=>norm(fa.name).trim()===norm(x.name).trim());
+    if(same){if(map)map.set(x.id,same.id);continue;}
+    if(S.faecher.length<MAXF)S.faecher.push(x);
+  }
+  if(meta.learn&&typeof meta.learn==='object')for(const t in meta.learn){const m=meta.learn[t];if(!m||typeof m!=='object')continue;const d=S.learn[t]||(S.learn[t]={});for(const k in m)if(typeof m[k]==='number'){const kk=(map&&map.get(k))||k;d[kk]=(d[kk]||0)+m[k];}}
+  markSettings();
+}
 async function importZips(files){
   files=[...(files||[])].filter(Boolean);if(!files.length)return;
   S.busy={i:0,n:1};drawMsg();
@@ -1833,7 +1843,8 @@ async function importZips(files){
     const Z=[];
     for(const file of files){const ents=await readZip(file);let meta=null;const me=ents.find(e=>e.name==='ablage.json');if(me){try{meta=JSON.parse(await (await zipBlob(file,me)).text());}catch(e){meta=null;}}Z.push({file,ents,meta});}
     Z.sort((a,b)=>((a.meta&&+a.meta.created)||0)-((b.meta&&+b.meta.created)||0));
-    for(const z of Z.slice().reverse())mergeMeta(z.meta);
+    const fmap=new Map(),fids=a=>[...new Set((Array.isArray(a)?a:[]).filter(x=>typeof x==='string').map(x=>fmap.get(x)||x))].filter(x=>fachById(x));
+    for(const z of Z.slice().reverse())mergeMeta(z.meta,fmap);
     const newest=Z.slice().reverse().find(z=>z.meta&&z.meta.v>=3&&Array.isArray(z.meta.files)),keep=newest?new Set(newest.meta.files.map(m=>m.id)):null;
     const seen=new Set([...S.files.values()].map(f=>f.name+'|'+f.size)),mine=new Set(),total=Z.reduce((a,z)=>a+z.ents.length,0);let ok=0,dup=0,k=0;
     for(const z of Z){
@@ -1849,11 +1860,11 @@ async function importZips(files){
         const fl=new File([blob],name,{type:MIME[extOf(name)]||'',lastModified:m&&+m.date||Date.now()});
         const dir=e.name.includes('/')?e.name.slice(0,e.name.lastIndexOf('/')):'';
         let extra={path:dir};
-        if(m){const fo=(Array.isArray(m.folders)?m.folders:(typeof m.fach==='string'&&m.fach?[m.fach]:[])).filter(x=>typeof x==='string'&&fachById(x));extra={folders:fo,date:+m.date||fl.lastModified,dsrc:typeof m.dsrc==='string'?m.dsrc:'',sorted:m.sorted||null,path:m.path||'',fav:!!m.fav,kept:+m.kept||0,simok:!!m.simok};if(mid)extra.id=mid;if(v3)extra.bk=+z.meta.created||Date.now();}
+        if(m){const fo=fids(Array.isArray(m.folders)?m.folders:(typeof m.fach==='string'&&m.fach?[m.fach]:[]));extra={folders:fo,date:+m.date||fl.lastModified,dsrc:typeof m.dsrc==='string'?m.dsrc:'',sorted:m.sorted||null,path:m.path||'',fav:!!m.fav,kept:+m.kept||0,simok:!!m.simok};if(mid)extra.id=mid;if(v3)extra.bk=+z.meta.created||Date.now();}
         const f=await storeOne(fl,extra);S.files.set(f.id,f);seen.add(name+'|'+blob.size);mine.add(f.id);ok++;
       }
     }
-    if(newest){const ch=[];for(const m of newest.meta.files){const f=S.files.get(m.id);if(!f||!mine.has(f.id))continue;f.folders=(Array.isArray(m.folders)?m.folders:[]).filter(x=>typeof x==='string'&&fachById(x));f.fav=!!m.fav;f.sorted=m.sorted||f.sorted;f.kept=+m.kept||0;ch.push(f);}if(ch.length)saveMany(ch);}
+    if(newest){const ch=[];for(const m of newest.meta.files){const f=S.files.get(m.id);if(!f||!mine.has(f.id))continue;f.folders=fids(m.folders);f.fav=!!m.fav;f.sorted=m.sorted||f.sorted;f.kept=+m.kept||0;ch.push(f);}if(ch.length)saveMany(ch);}
     if(newest&&+newest.meta.created>S.lastBackup){S.lastBackup=+newest.meta.created;markSettings();}
     S.busy=null;tell('files');toast(plural(ok,'Datei','Dateien')+' geladen'+(dup?', '+dup+' schon da':''));
   }catch(e){S.busy=null;S.note='Die Sicherung konnte nicht geladen werden: '+(e&&e.message||'Fehler');}
