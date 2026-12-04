@@ -213,6 +213,11 @@ svg{display:block;flex:none}
 .simt .ex svg{width:16px;height:16px}
 .simf{display:flex;justify-content:center;align-items:center;gap:12px;margin:0 0 14px}
 .simg.sq .simt{aspect-ratio:1}
+.dupc{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px 12px;max-width:520px;margin:14px auto 0;padding:12px 12px 12px 14px;border-radius:20px}
+.dupc>svg{width:24px;height:24px;color:#ffd60a}
+.dupt b{display:block;font:700 16px/1.2 var(--tx)}
+.dupt span{display:block;font:500 13px/1.25 var(--tx);color:var(--mut)}
+@media(max-width:380px){.dupc{grid-template-columns:auto minmax(0,1fr)}.dupc .btn{grid-column:1/-1;width:100%}}
 .tgl{width:51px;height:31px;border-radius:16px;background:rgba(255,255,255,.22);position:relative;flex:none;transition:background .2s}
 .tgl::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 4px rgba(0,0,0,.3)}
 .tgl.on{background:var(--ok)}
@@ -786,18 +791,18 @@ async function storeOne(file,extra){return commitOne(file,await prepOne(file,ext
 const PHN=new WeakMap();
 function phn(f){let x=PHN.get(f);if(!x||x[2]!==f.ph){x=[parseInt(f.ph.slice(0,8),16)>>>0,parseInt(f.ph.slice(8),16)>>>0,f.ph];PHN.set(f,x);}return x;}
 const rgb=f=>/^[0-9a-f]{6}$/.test(f.pc||'')?[parseInt(f.pc.slice(0,2),16),parseInt(f.pc.slice(2,4),16),parseInt(f.pc.slice(4),16)]:null;
-function findDup(f){
-  const fh=f.kind==='bild'&&hashed(f)?phn(f):null;
-  for(const g of S.files.values()){
-    if(g.kind!==f.kind||S.pp.has(g.id))continue;
-    if(g.name===f.name&&g.size===f.size)return g;
-    if(fh){if(!hashed(g))continue;const gh=phn(g),d=popc(fh[0]^gh[0])+popc(fh[1]^gh[1]);if(d>2)continue;
-      const a=rgb(f),b=rgb(g);if(a&&b&&(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2>300)continue;
-      if((d===0&&g.size===f.size)||(f.dsrc==='exif'&&g.dsrc==='exif'&&f.date===g.date&&f.date%1000!==0))return g;}
-    else if(f.kind==='video'&&f.dsrc==='mov'&&g.dsrc==='mov'&&f.date===g.date&&Math.abs((g.dur||0)-(f.dur||0))<0.15&&Math.abs(g.size-f.size)<=f.size*0.02)return g;
-  }
-  return null;
+/* strict on import (nothing gets skipped by mistake), a little looser when showing copies that are already here:
+   older files got their fingerprint from the small preview, newer ones from the photo itself */
+function isDup(f,g,loose){
+  if(f===g||f.kind!==g.kind)return false;
+  if(f.name===g.name&&f.size===g.size)return true;
+  if(f.kind==='video')return Math.abs((g.dur||0)-(f.dur||0))<0.15&&(g.size===f.size||(f.dsrc==='mov'&&g.dsrc==='mov'&&f.date===g.date&&Math.abs(g.size-f.size)<=f.size*0.02));
+  if(!hashed(f)||!hashed(g))return false;
+  const x=phn(f),y=phn(g),d=popc(x[0]^y[0])+popc(x[1]^y[1]);if(d>(loose?6:2))return false;
+  const a=rgb(f),b=rgb(g);if(a&&b&&(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2>300)return false;
+  return (g.size===f.size&&d<=(loose?6:0))||(f.dsrc==='exif'&&g.dsrc==='exif'&&f.date===g.date&&f.date%1000!==0&&d<=(loose?4:2));
 }
+function findDup(f){for(const g of S.files.values())if(!S.pp.has(g.id)&&isDup(f,g))return g;return null;}
 async function addFiles(list){
   const all=[...(list||[])].filter(f=>f&&f.size>0&&!/^\./.test(f.name));
   const arr=all.filter(f=>kindOf(f.name,f.type));
@@ -1296,14 +1301,29 @@ function simPairs(){
     P.push(i,j);}}
   SIMP={v:S.pv,L,P};return SIMP;
 }
+function unite(n,pairs,idx){
+  const par=new Int32Array(n);for(let i=0;i<n;i++)par[i]=i;
+  const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
+  for(let k=0;k<pairs.length;k+=2){const a=find(pairs[k]),b=find(pairs[k+1]);if(a!==b)par[b]=a;}
+  const m=new Map();for(const i of idx){const r=find(i);if(!m.has(r))m.set(r,[]);m.get(r).push(i);}
+  return [...m.values()].filter(x=>x.length>1);
+}
 function simGroups(){
   if(SIMC.v===S.ver)return SIMC.g;
-  const {L,P}=simPairs(),n=L.length,par=new Int32Array(n),ok=L.map(f=>live(f)&&!f.simok&&S.files.get(f.id)===f);
-  for(let i=0;i<n;i++)par[i]=i;
-  const find=i=>{while(par[i]!==i){par[i]=par[par[i]];i=par[i];}return i;};
-  for(let k=0;k<P.length;k+=2){const i=P[k],j=P[k+1];if(!ok[i]||!ok[j])continue;const a=find(i),b=find(j);if(a!==b)par[b]=a;}
-  const m=new Map();for(let i=0;i<n;i++){if(!ok[i])continue;const r=find(i);if(!m.has(r))m.set(r,[]);m.get(r).push(L[i]);}
-  const g=[...m.values()].filter(x=>x.length>1).map(x=>({fs:x,last:Math.max(...x.map(f=>f.date))})).sort((a,b)=>b.last-a.last).map(x=>x.fs);
+  const {L,P}=simPairs(),n=L.length,ali=L.map(f=>live(f)&&S.files.get(f.id)===f),idx=[];
+  for(let i=0;i<n;i++)if(ali[i])idx.push(i);
+  const dp=[];for(let k=0;k<P.length;k+=2){const i=P[k],j=P[k+1];if(ali[i]&&ali[j]&&isDup(L[i],L[j],true))dp.push(i,j);}
+  let dups=unite(n,dp,idx).map(x=>x.map(i=>L[i]));
+  const vs=new Map();for(const f of S.files.values()){if(!isVid(f)||!live(f))continue;if(!vs.has(f.size))vs.set(f.size,[]);vs.get(f.size).push(f);}
+  for(const xs of vs.values()){if(xs.length<2)continue;const vp=[];for(let i=0;i<xs.length;i++)for(let j=i+1;j<xs.length;j++)if(isDup(xs[i],xs[j],true))vp.push(i,j);dups.push(...unite(xs.length,vp,xs.map((x,i)=>i)).map(x=>x.map(i=>xs[i])));}
+  dups=dups.filter(x=>x.some(f=>!f.simok));
+  const inDup=new Set();for(const x of dups)for(const f of x)inDup.add(f.id);
+  const ok=L.map((f,i)=>ali[i]&&!f.simok&&!inDup.has(f.id)),sp=[];
+  for(let k=0;k<P.length;k+=2){const i=P[k],j=P[k+1];if(ok[i]&&ok[j])sp.push(i,j);}
+  const sims=unite(n,sp,idx.filter(i=>ok[i])).map(x=>x.map(i=>L[i]));
+  const last=x=>Math.max(...x.map(f=>f.date));
+  dups.sort((a,b)=>last(b)-last(a)).forEach(x=>{x.sort((a,b)=>a.date-b.date||a.added-b.added);x.dup=true;});
+  const g=[...dups,...sims.sort((a,b)=>last(b)-last(a))];
   SIMC={v:S.ver,g};return g;
 }
 const simCount=()=>simTodo().length?0:simGroups().length;
@@ -1326,23 +1346,39 @@ function renderSim(box,head,src){
   }
   const gs=simGroups();
   if(!gs.length){setAmb(null);box.replaceChildren(head,src,h('div',{class:'empty gls',style:'margin-top:16px'},h('h3',{text:'Keine ähnlichen Fotos'}),h('p',{text:'Sobald du mehrere fast gleiche Fotos hast, zeigt die App sie hier nebeneinander.'})));return;}
-  const g=gs[0].slice().sort((a,b)=>a.date-b.date),best=g.reduce((a,b)=>b.sh>a.sh||(b.sh===a.sh&&b.size>a.size)?b:a),ids=g.map(f=>f.id);
+  const dup=!!gs[0].dup,dg=gs.filter(x=>x.dup),extra=dg.reduce((n,x)=>n+x.length-1,0);
+  const g=gs[0].slice().sort((a,b)=>a.date-b.date||a.added-b.added),best=dup?dupKeep(g):g.reduce((a,b)=>b.sh>a.sh||(b.sh===a.sh&&b.size>a.size)?b:a),ids=g.map(f=>f.id);
+  const fl=f=>{const v=valid(f).map(fachById).filter(Boolean);return v.length?v.map(x=>x.emoji||'📁').join(' '):'Unsortiert';};
   setAmb(best);
   const tm=f=>{const d=new Date(f.date);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds());};
   const grid=h('div',{class:'simg'},...g.map((f,i)=>h('div',{class:'simt'+(f===best?' best':''),'data-id':f.id},
-    h('button',{class:'simk',type:'button','aria-label':'Dieses Foto behalten, die anderen in den Papierkorb'+(f===best?'. Am schärfsten':''),onclick:()=>keepOnly(g,f.id)},timg(f,'blr'),timg(f,'fit'),h('span',{class:'bl'},...(f===best?[ico('focus'),'Am schärfsten']:[tm(f)]))),
+    h('button',{class:'simk',type:'button','aria-label':(dup?'Dieses behalten, die Kopien in den Papierkorb':'Dieses Foto behalten, die anderen in den Papierkorb'+(f===best?'. Am schärfsten':'')),onclick:()=>keepOnly(g,f.id)},timg(f,'blr'),timg(f,'fit'),h('span',{class:'bl'},...(dup?[f.fav?ico('heartf'):null,fl(f)]:f===best?[ico('focus'),'Am schärfsten']:[tm(f)]))),
     h('button',{class:'ex gls',type:'button','aria-label':'Groß ansehen',onclick:()=>openFeed(ids,i,'deck')},ico('expand')))));
   if(g.length>2)grid.classList.add('sq');
-  box.replaceChildren(head,src,h('p',{class:'simh',text:'Tippe das beste Foto an. Die anderen kommen in den Papierkorb.'}),
+  const card=dg.length?h('div',{class:'dupc gls'},ico('stack'),h('div',{class:'dupt'},h('b',{text:plural(extra,'Duplikat','Duplikate')}),h('span',{text:'Gleiche Dateien, mehrmals da'})),h('button',{class:'btn sm wh',type:'button',id:'dupall',onclick:()=>mergeAll(dg)},'Je eins behalten')):null;
+  box.replaceChildren(head,src,...(card?[card]:[]),h('p',{class:'simh',text:dup?'Dasselbe '+(isVid(g[0])?'Video':'Foto')+' ist '+g.length+'× da. Tippe das an, das bleiben soll.':'Tippe das beste Foto an. Die anderen kommen in den Papierkorb.'}),
     h('div',{class:'simf'},h('button',{class:'btn sm',type:'button',id:'simall',onclick:()=>keepAll(g)},'Alle behalten'),gs.length>1?h('span',{class:'muted',text:'Noch '+(gs.length-1)+(gs.length===2?' Gruppe':' Gruppen')}):null),grid);
+}
+const dupKeep=g=>g.slice().sort((a,b)=>(valid(b).length-valid(a).length)||((b.fav?1:0)-(a.fav?1:0))||((b.dsrc==='exif'?1:0)-(a.dsrc==='exif'?1:0))||(b.size-a.size)||(a.added-b.added))[0];
+function absorb(keep,others){
+  const have=new Set(keep.folders);
+  for(const f of others)for(const id of f.folders)if(!have.has(id)&&fachById(id)){have.add(id);keep.folders.push(id);learnF(keep,id,1);}
+  if(others.some(f=>f.fav))keep.fav=true;
+  if(keep.folders.length&&!keep.sorted)keep.sorted=Date.now();
+}
+function mergeAll(gs){
+  const all=[],sn=[],now=Date.now();let n=0;
+  for(const g of gs){if(!g.every(f=>S.files.get(f.id)===f&&live(f)))continue;const keep=dupKeep(g),others=g.filter(f=>f!==keep);sn.push(...g.map(snap));for(const f of others){f.trash=now;f.kept=0;}absorb(keep,others);all.push(...g);n+=others.length;}
+  if(!n)return;buzz();saveMany(all);renderBin();updBadges();
+  toast(plural(n,'Duplikat','Duplikate')+' im Papierkorb','Rückgängig',()=>{saveMany(sn.map(restoreSnap).filter(Boolean));renderBin();updBadges();});
 }
 function keepOnly(g,keepId){
   const keep=g.find(f=>f.id===keepId);if(!keep||!g.every(f=>S.files.has(f.id)))return;buzz();
-  const others=g.filter(f=>f!==keep),sn=g.map(snap),now=Date.now();
-  for(const f of others){f.trash=now;f.kept=0;}keep.simok=true;saveMany(g);
+  const others=g.filter(f=>f!==keep),sn=g.map(snap),now=Date.now(),dup=!!g.dup||g.every(f=>f===keep||isDup(keep,f,true));
+  for(const f of others){f.trash=now;f.kept=0;}absorb(keep,others);if(!dup)keep.simok=true;saveMany(g);
   document.querySelectorAll('.simt').forEach(el=>el.classList.add(el.dataset.id===keepId?'keep':'gone'));
   setTimeout(()=>{if(S.view==='bin'&&!F.on)renderBin();updBadges();},RM.matches?0:280);
-  toast(plural(others.length,'Foto','Fotos')+' im Papierkorb','Rückgängig',()=>{saveMany(sn.map(restoreSnap).filter(Boolean));renderBin();});
+  toast(dup?plural(others.length,'Duplikat','Duplikate')+' im Papierkorb':plural(others.length,'Foto','Fotos')+' im Papierkorb','Rückgängig',()=>{saveMany(sn.map(restoreSnap).filter(Boolean));renderBin();});
 }
 function keepAll(g){buzz();const sn=g.map(snap);for(const f of g)f.simok=true;saveMany(g);renderBin();toast('Alle behalten','Rückgängig',()=>{saveMany(sn.map(restoreSnap).filter(Boolean));renderBin();});}
 
