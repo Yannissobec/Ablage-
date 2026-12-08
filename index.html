@@ -159,7 +159,7 @@ body.rdon{-webkit-user-select:none;user-select:none}
 .pill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pill b{font-weight:800}
 .pill .pe{font-size:17px;flex:none}
-.stage .pill{position:absolute;z-index:2;top:10px;left:50%;transform:translateX(-50%);width:auto;max-width:calc(100% - 20px);min-height:36px;padding:0 14px;gap:7px;border-radius:18px;font-size:14px;background:rgba(18,18,20,.5)}
+.stage .pill{position:absolute;z-index:3;top:10px;left:50%;transform:translateX(-50%);width:auto;max-width:calc(100% - 20px);min-height:36px;padding:0 14px;gap:7px;border-radius:18px;font-size:14px;background:rgba(18,18,20,.5)}
 .stage .pill:active{transform:translateX(-50%) scale(.97)}
 .stage .pill svg{width:16px;height:16px}
 .stage .pill .pe{font-size:15px}
@@ -611,6 +611,62 @@ body.selm .toast{bottom:calc(var(--dockb) + 64px)}
 .rsv svg{width:11px;height:11px}
 .rsall{flex:0 1 auto;min-height:0;overflow-y:auto;margin:-3px;padding:3px;overscroll-behavior:contain}
 .rsall .mxs:first-child{margin-top:0}
+.ivm{touch-action:none}
+.ivo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+button.ivr{width:100%;border:0;color:#fff;text-align:left;font:inherit;cursor:pointer}
+button.ivr .ivrt{flex:1}
+button.ivr .chev{flex:none;width:16px;height:16px;opacity:.5}
+.ivr .ivs{flex:none;width:20px;height:20px;display:grid;place-items:center}
+.ivr .ivs svg{width:16px;height:16px}
+.ivskip{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 4px}
+.ivskip .ivoff{padding:0;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:#fff}
+.ivq{position:relative}
+.ivex{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:24px;background:#1c1c1e;pointer-events:none}
+.ivlinks{flex:none;display:flex;flex-wrap:wrap;gap:2px 16px;margin:-2px 0 -4px}
+.ivlinks .ivoff{padding:6px 0}
+.ivexh{display:flex;align-items:center;gap:10px}
+.ivexh .ive{font-size:22px}
+.ivexh>span:last-child{display:grid}
+.ivexh b{font:750 18px var(--rd)}
+.ivexh small{font:500 13px var(--tx);color:var(--mut)}
+.ivexg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+.ivext{position:relative;min-height:0;border-radius:12px;overflow:hidden;background:#2c2c2e}
+.ivext>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vst{position:absolute;z-index:2;left:8px;right:48px;bottom:46px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;opacity:0;transition:opacity .25s;pointer-events:none}
+.vst.ok{opacity:1;pointer-events:auto}
+.vsf{aspect-ratio:16/10;min-width:0;border:0;padding:0;border-radius:6px;background:#1c1c1e center/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.vsf.on{box-shadow:0 0 0 2px #fff}
+.vsg{display:none}
+.vst.sheet{inset:0;right:0;bottom:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;border-radius:26px;overflow:hidden;background:#000}
+.vst.sheet .vsf{aspect-ratio:auto;height:100%;border-radius:0;box-shadow:none}
+.vst.sheet.play{inset:auto;left:8px;top:8px;right:auto;bottom:auto;display:block;background:none;border-radius:0;overflow:visible}
+.vst.sheet.play .vsf{display:none}
+.vst.sheet.play .vsg{display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff}
+.vst.sheet.play .vsg svg{width:17px;height:17px}
+.edp svg{color:#fff!important}
+.hist{display:flex;gap:6px;overflow-x:auto;margin:10px -2px 2px;padding:0 2px 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.hist .rsc{flex:none;width:72px;scroll-snap-align:start}
+.wdl{display:grid;gap:8px}
+.wdr{display:flex;gap:12px;padding:10px;border-radius:20px;align-items:flex-start}
+.wdth{position:relative;flex:none;width:76px;height:76px;border:0;padding:0;border-radius:14px;overflow:hidden;background:#1c1c1e}
+.wdth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wdx{display:grid;gap:8px;min-width:0}
+.wdx p{margin:0;font:600 15px/1.35 var(--tx)}
+.wdb{display:flex;flex-wrap:wrap;gap:6px}
+.wdok{opacity:.8}
+.gapl{display:grid;gap:6px;margin-top:6px}
+.gapr{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;text-align:left}
+.gapr .ive{flex:none;width:24px;text-align:center;font-size:19px}
+.gapt{flex:1;min-width:0;display:grid}
+.gapt b{font:650 15.5px var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gapt small{font:500 12.5px var(--tx);color:var(--mut)}
+.gapn{flex:none;font:600 14px var(--tx);color:var(--mut)}
+.gapr .chev{flex:none;width:16px;height:16px;opacity:.5}
+.gapg .rsc{opacity:.45;transition:opacity .15s}
+.gapg .rsc.on{opacity:1;box-shadow:0 0 0 3px #fff inset}
+.gapk{position:absolute;right:5px;top:5px;width:22px;height:22px;border-radius:50%;display:none;place-items:center;background:#fff;color:#000}
+.gapk svg{width:14px;height:14px}
+.gapg .rsc.on .gapk{display:grid}
 .rsctl{flex:none;display:flex}
 .rsctl .btn{flex:1;height:52px;justify-content:center}
 .rsdone{text-align:left}
@@ -1506,14 +1562,29 @@ function fitLayout(){
 {let ft=0,lw=0,lh=0,ls=false;const ff=()=>{cancelAnimationFrame(ft);ft=requestAnimationFrame(()=>{const w=innerWidth,hh=innerHeight;if(S.view==='in'&&S.ready&&(w!==lw||Math.abs(hh-lh)>40)){lw=w;lh=hh;renderIn();}else if(S.view==='fach'&&S.ready&&SIDE()!==ls){ls=SIDE();renderFach();}else fitLayout();});};window.addEventListener('resize',ff);if(window.visualViewport)visualViewport.addEventListener('resize',ff);window.addEventListener('orientationchange',ff);}
 
 /* ---------- Ansicht: Sortieren ---------- */
-function pickCur(inb){if(S.cur&&inb.some(f=>f.id===S.cur))return;let n=inb.find(f=>!S.skip.has(f.id));if(!n){S.skip.clear();n=inb[0];}S.cur=n?n.id:null;}
+/* next comes what looks most like the file just done, so its answers fit again; otherwise the oldest */
+function pickCur(inb){
+  if(S.cur&&inb.some(f=>f.id===S.cur))return;const free=inb.filter(f=>!S.skip.has(f.id));let n=null;
+  if(S.series)n=free.find(f=>S.series.ids.includes(f.id))||null;
+  const me=!n&&S.last&&EM.get(S.last);if(me){let bs=.6;for(const f of free){const o=EM.get(f.id);if(!o)continue;const x=emSim(me,o);if(x>bs){bs=x;n=f;}}}
+  if(!n)n=free[0];if(!n){S.skip.clear();n=inb[0];}S.cur=n?n.id:null;
+}
 function selected(){return [...new Set([...S.soft,...(S.ais||[]),...S.hard,...(S.pers||[]).flatMap(p=>[...p.ids,...(p.soft||[])])])].filter(id=>fachById(id));}
 function prepSel(f){
   if(S.selFor===f.id)return;
-  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.lvl=null;S.pers=[newPer()];S.pi=0;
-  if(S.series&&S.series.ids.includes(f.id)){const PP=S.series.people?ppSet():new Set();S.series.folders.forEach(id=>{if(fachById(id)&&!PP.has(id))S.soft.add(id);});if(S.series.people)S.pers=S.series.people.map(p=>({ids:new Set(p.ids.filter(x=>fachById(x))),soft:new Set(),prof:p.prof||null}));}
-  else{const sg=suggest(f);if(sg&&sg.sure)S.soft.add(sg.id);aiSoft(f);}
+  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.why=new Map();S.lvl=null;S.pers=[newPer()];S.pi=0;
+  if(S.edit&&S.edit.id===f.id){editLoad(f);return;}
+  if(S.series&&S.series.ids.includes(f.id)){const PP=S.series.people?ppSet():new Set();S.series.folders.forEach(id=>{if(fachById(id)&&!PP.has(id)){S.soft.add(id);S.why.set(id,{src:'series',c:.92});}});if(S.series.people)S.pers=S.series.people.map(p=>({ids:new Set(p.ids.filter(x=>fachById(x))),soft:new Set(),prof:p.prof||null}));}
+  else{const sg=suggest(f);if(sg&&sg.sure){S.soft.add(sg.id);S.why.set(sg.id,{src:'name',c:.7});}aiSoft(f);}
+  habFill();
 }
+/* correcting a file that is already sorted: its folders and people are the starting answers */
+function editLoad(f){const PP=ppSet(),man=manualOf(f);S.hard=new Set(minSel(man.filter(id=>!PP.has(id))));
+  S.pers=f.people&&f.people.length?f.people.map(p=>({ids:new Set((p.ids||[]).filter(x=>fachById(x))),soft:new Set(),prof:p.prof||null})):[{ids:new Set(minSel(man.filter(id=>PP.has(id)))),soft:new Set(),prof:null}];
+  /* a feature filed without a person still belongs to the first one, so saving keeps it */
+  for(const id of man)if(PP.has(id)&&!S.pers.some(p=>p.ids.has(id)||[...p.ids].some(x=>(lineage().get(x)||[]).includes(id))))S.pers[0].ids.add(id);}
+function editStart(id){const f=S.files.get(id);if(!f||!live(f))return;S.edit={id,from:RS.on?'rs':'in',back:S.cur,v:RS.v};RS.on=false;S.cur=id;S.selFor=null;IV.for=null;S.lvl=null;buzz();if(S.view!=='in')setView('in');else{window.scrollTo(0,0);renderIn();}}
+function editEnd(){const E=S.edit;if(!E)return;S.edit=null;S.cur=E.back&&S.files.get(E.back)&&isIn(S.files.get(E.back))?E.back:null;S.selFor=null;IV.for=null;S.lvl=null;if(E.from==='rs'){RS.on=true;RS.v=E.v==='wd'?'wd':'home';}renderIn();}
 /* a folder with subfolders opens them; choosing one at the end of the tree goes back to the top, so more can be chosen */
 function tapHole(id,self){
   const now=Date.now();if(now-(S.navT||0)<320||now-RD.just<600)return;
@@ -1567,8 +1638,8 @@ function renderIn(){
     hd.classList.toggle('ivx',x>0);hd.classList.toggle('x2',x>1);cnt0.textContent=x&&innerWidth<=360?String(inb.length):inb.length+' übrig';if(show){const on=ivOn();mb.replaceChildren(ico(on?'ring':'quiz'));mb.setAttribute('aria-label',on?'Im Kreis sortieren':'Als Interview sortieren');mb.onclick=()=>ivMode(on?'ring':'iv');}}
   if(!S.ready){box.replaceChildren(h('div',{class:'empty gls'},h('p',{text:'Lädt …'})));return;}
   if(RS.on){renderRs(box);return;}
-  if(!inb.length){setAmb(null);box.replaceChildren(emptySort());return;}
-  pickCur(inb);
+  if(S.edit){const e=S.files.get(S.edit.id);if(!e||!live(e)){S.edit=null;S.cur=null;S.selFor=null;}else S.cur=e.id;}
+  if(!S.edit){if(!inb.length){setAmb(null);box.replaceChildren(emptySort());return;}pickCur(inb);}
   const f=S.files.get(S.cur);prepSel(f);setAmb(f);if(AI.on&&!AI.busy)aiKick();
   if(!S.faecher.length){box.replaceChildren(h('div',{class:'empty gls nfc'},h('h3',{text:'Leg deine Ordner an'}),h('p',{text:'Schreib einen Namen oder tippe einen Vorschlag an. Danach geht’s ans Sortieren.'}),nfPanel(renderIn)));return;}
   const sel=selected(),lvl=S.lvl&&fachById(S.lvl)?S.lvl:(S.lvl=null),list=kidsOf(lvl).filter(fa=>!fa.auto).slice(0,MAXF),LN=lineage(),PP=ppSet(),PS=S.pers[S.pi].ids,PSS=S.pers[S.pi].soft,HS=x=>(PP.has(x)?PS:S.hard).has(x),SS=x=>S.soft.has(x)||S.ais.has(x)||(PP.has(x)&&PSS.has(x));
@@ -1586,30 +1657,31 @@ function renderIn(){
   if(kidsOf(lvl).length<MAXF&&S.faecher.length<MAXT)tiles.push(h('button',{class:'hole add',type:'button','aria-label':lvl?'Neuer Ordner in '+fachById(lvl).name:'Neuer Ordner',onclick:openNF},h('span',{class:'he'},ico('plus')),h('span',{class:'hl',text:'Neu'})));
   const oc=$('#ctr');let ctr;
   if(oc&&oc.dataset.id===f.id)ctr=oc;
-  else{ctr=h('button',{class:'ctr',id:'ctr',type:'button','data-id':f.id,'aria-label':'Groß ansehen',onclick:()=>openFeed([f.id],0,'sort')},
+  else{ctr=h('button',{class:'ctr',id:'ctr',type:'button','data-id':f.id,'aria-label':'Groß ansehen',onclick:()=>{if(Date.now()-(S.swiped||0)<450)return;openFeed([f.id],0,S.edit?'browse':'sort');}},
     timg(f,'blr'),timg(f,'fit'),h('span',{class:'cdate'+(isVid(f)?' vd':'')},isVid(f)?[ico('play'),f.dur?fdur(f.dur):'']:null,h('span',{class:'dlg',text:fdate(f.date)}),h('span',{class:'dsh',text:(d=>d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2))(new Date(f.date))})),h('span',{class:'cbig'},ico('expand')));
     if(isVid(f))fullURL(f.id).then(u=>{if(!u||!ctr.isConnected)return;const old=ctr.querySelector('img.fit'),v=h('video',{class:'fit',playsinline:true,loop:true,muted:true,preload:'auto','aria-hidden':'true'});
       v.muted=true;v.defaultMuted=true;if(old&&old.src)v.poster=old.src;v.src=u;if(old)old.replaceWith(v);else ctr.insertBefore(v,ctr.querySelector('.cdate'));
       if(S.view==='in'&&!F.on){const p=v.play();if(p&&p.catch)p.catch(()=>{});}}).catch(()=>{});
     else fullURL(f.id).then(u=>{if(!u||!ctr.isConnected)return;const im=new Image();im.decoding='async';im.onload=()=>{const fit=ctr.querySelector('img.fit');if(fit&&ctr.isConnected){fit.src=u;ctr.dataset.sharp='1';}};im.src=u;}).catch(()=>{});}
-  const ctl=h('div',{class:'ctl'},
-    h('button',{class:'rb gls',type:'button','aria-label':'Rückgängig',disabled:!S.undo.length,onclick:undo},ico('undo')),
+  const E=!!S.edit,ctl=h('div',{class:'ctl'},
+    h('button',{class:'rb gls',type:'button','aria-label':'Rückgängig',disabled:E||!S.undo.length,onclick:undo},ico('undo')),
     h('button',{class:'rb gls no',type:'button','aria-label':'Weg, in den Papierkorb',onclick:trashCur},ico('x')),
-    h('button',{class:'go',id:'okb',type:'button',disabled:!sel.length,'aria-label':sel.length?'Ablegen in '+minSel(sel).map(pathName).join(' und '):'Ablegen, erst Ordner antippen',onclick:sortCur},ico('check'),h('span',{text:'Ablegen'})),
-    h('button',{class:'rb gls',type:'button','aria-label':'Später sortieren',disabled:inb.length<2,onclick:skip},ico('skip')));
+    h('button',{class:'go',id:'okb',type:'button',disabled:!sel.length,'aria-label':sel.length?(E?'Speichern: ':'Ablegen in ')+minSel(sel).map(pathName).join(' und '):'Ablegen, erst Ordner antippen',onclick:sortCur},ico('check'),h('span',{text:E?'Speichern':'Ablegen'})),
+    E?h('button',{class:'rb gls',type:'button',id:'edx','aria-label':'Korrigieren abbrechen',onclick:editEnd},ico('back')):h('button',{class:'rb gls',type:'button','aria-label':'Später sortieren',disabled:inb.length<2,onclick:skip},ico('skip')));
   let strip=null;
-  if(BIG()){const ci=Math.max(0,inb.findIndex(x=>x.id===f.id)),xs=inb.slice(Math.max(0,ci-2),ci+22);
+  if(BIG()&&!E){const ci=Math.max(0,inb.findIndex(x=>x.id===f.id)),xs=inb.slice(Math.max(0,ci-2),ci+22);
     strip=h('div',{class:'strip',role:'list','aria-label':'Als Nächstes'},...xs.map((x,k)=>{const pr=xs[k-1],ser=!!pr&&reliable(pr)&&reliable(x)&&Math.abs(x.date-pr.date)<=GAP;
       return h('button',{class:'sth'+(x.id===f.id?' on':'')+(ser?' ser':''),type:'button',role:'listitem','data-id':x.id,'aria-label':(isVid(x)?'Video':'Foto')+', '+fdate(x.date),onclick:()=>{if(S.cur===x.id)return;S.cur=x.id;S.selFor=null;renderIn();}},timg(x,null),isVid(x)?h('span',{class:'sthv'},ico('play')):null);}));}
   if(ivOn()){renderIv(box,f,inb,ctr,ctl,strip);return;}
   const pb=PP.size&&((lvl&&PP.has(lvl))||S.pers.length>1||S.pers.some(p=>p.ids.size||p.prof)||sel.some(id=>(fachById(id)||{}).pn))?persBar(PP):null;S.pbh=pb?54:0;
-  box.replaceChildren(h('div',{class:'sortv'+(pb?' haspb':'')},buildRing(tiles,h('div',{class:'stage'},ctr,pillFor(inb)),box),pb,strip,ctl));
+  box.replaceChildren(h('div',{class:'sortv'+(pb?' haspb':'')},buildRing(tiles,h('div',{class:'stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null),box),pb,strip,ctl));
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
-  fitLayout();
+  fitLayout();vFit();
 }
 let SUGC={k:'',n:0};
 function sureCount(inb){const k=S.ver+':'+S.lv+':'+S.faecher.map(fa=>fa.id+'='+(fa.keys||[]).join(',')).join('|');if(SUGC.k===k)return SUGC.n;let n=0;for(const x of inb){const s=suggest(x);if(s&&s.sure)n++;}SUGC={k,n};return n;}
 function pillFor(inb){
+  if(S.edit)return h('button',{class:'pill gls edp',type:'button',id:'edp','aria-label':'Korrigieren, abbrechen',onclick:editEnd},ico('pencil'),h('span',{text:'Korrigieren'}));
   if(S.series){
     const rest=S.series.ids.filter(id=>{const x=S.files.get(id);return x&&isIn(x);}),fs=S.series.folders.map(fachById).filter(Boolean);
     if(rest.length>=2&&fs.length)return h('button',{class:'pill gls',type:'button',id:'serb','aria-label':'Ganze Serie ablegen, '+rest.length+' Dateien',onclick:fileSeries},ico('bolt'),h('span',null,h('span',{class:'lng',text:'Ganze Serie ablegen '}),h('span',{class:'sht',text:'Serie '}),h('b',{text:'('+rest.length+')'})),h('span',{class:'pe',text:fs.map(x=>x.emoji).join(' ')}));
@@ -1632,7 +1704,7 @@ function restoreSnap(s){const f=S.files.get(s.id);if(!f)return null;
   for(const id of s.folders)if(!f.folders.includes(id))learnF(f,id,1);
   f.folders=s.folders.slice();f.sorted=s.sorted;f.trash=s.trash;f.kept=s.kept;f.fav=s.fav;f.simok=!!s.simok;if(s.people)f.people=s.people;else delete f.people;return f;}
 function sortCur(){
-  const f=S.files.get(S.cur);if(!f||!isIn(f))return;
+  const f=S.files.get(S.cur);if(!f)return;if(S.edit){editSave(f);return;}if(!isIn(f))return;S.last=f.id;
   const PP=ppSet();for(const id of S.soft)if(PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)))S.pers[0].ids.add(id);
   const sel=minSel(selected());if(!sel.length)return;
   const people=normPeople(S.pers.map(p=>({ids:minSel([...p.ids,...p.soft].filter(id=>fachById(id))),prof:p.prof||undefined})));
@@ -1642,8 +1714,15 @@ function sortCur(){
   const ids=seriesAfter(f);S.series=ids.length?{ids,folders:sel.slice(),people}:null;
   S.cur=null;S.selFor=null;render();pulse(sel);
 }
+function editSave(f){
+  const sel=minSel(selected());if(!sel.length)return;const PP=ppSet();for(const id of S.soft)if(PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)))S.pers[0].ids.add(id);
+  const people=normPeople(S.pers.map(p=>({ids:minSel([...p.ids,...p.soft].filter(id=>fachById(id))),prof:p.prof||undefined}))),before=snap(f),auto=f.folders.filter(id=>(fachById(id)||{}).auto);
+  for(const id of manualOf(f))if(!sel.includes(id))learnF(f,id,-1);for(const id of sel)if(!f.folders.includes(id))learnF(f,id,1);
+  f.folders=[...sel,...auto.filter(id=>!sel.includes(id))];if(people)f.people=people;else delete f.people;autoAdd(f);saveFile(f);buzz();
+  editEnd();toast('Gespeichert','Rückgängig',()=>{const g=restoreSnap(before);if(g){saveFile(g);render();}});
+}
 function trashCur(){
-  const f=S.files.get(S.cur);if(!f)return;buzz();
+  const f=S.files.get(S.cur);if(!f)return;buzz();if(S.edit){const before=snap(f);f.trash=Date.now();f.kept=0;saveFile(f);editEnd();toast('Im Papierkorb','Rückgängig',()=>{const g=restoreSnap(before);if(g){saveFile(g);render();}});return;}S.last=f.id;
   flyFrom($('#ctr'),[document.querySelector('.tab[data-v=bin]')]);
   const u=[snap(f)];u.series=S.series?{ids:S.series.ids.slice(),folders:S.series.folders.slice()}:null;S.undo.push(u);f.trash=Date.now();f.kept=0;saveFile(f);
   if(S.series)S.series.ids=S.series.ids.filter(id=>id!==f.id);
@@ -1651,13 +1730,13 @@ function trashCur(){
 }
 function fileSeries(){
   const sr=S.series;if(!sr)return;const fs=sr.folders.filter(id=>fachById(id));const items=sr.ids.map(id=>S.files.get(id)).filter(x=>x&&isIn(x));if(!items.length||!fs.length)return;
-  buzz();flyFrom($('#ctr'),fs.map(holeOf));
+  buzz();flyFrom($('#ctr'),fs.map(holeOf));S.last=items[items.length-1].id;
   const u=[];u.series=sr;for(const f of items){u.push(snap(f));f.folders=fs.slice();if(sr.people)f.people=JSON.parse(JSON.stringify(sr.people));else delete f.people;f.sorted=Date.now();fs.forEach(id=>learnF(f,id,1));autoAdd(f);}saveMany(items);
   S.undo.push(u);S.series=null;S.cur=null;S.selFor=null;render();pulse(fs);toast(plural(items.length,'Datei','Dateien')+' abgelegt','Rückgängig',undo);
 }
 function acceptAll(){const items=[];for(const f of inbox()){const s=suggest(f);if(s&&s.sure)items.push([f,s.id]);}if(!items.length)return;buzz();const u=[];u.series=S.series;for(const [f,id] of items){u.push(snap(f));learnF(f,id,1);f.folders=[id];f.sorted=Date.now();autoAdd(f);}saveMany(items.map(x=>x[0]));S.undo.push(u);S.series=null;S.cur=null;S.selFor=null;render();toast(plural(items.length,'Datei','Dateien')+' einsortiert','Rückgängig',undo);}
 function undo(){const u=S.undo.pop();if(!u)return;const fs=[];for(const s of u){const f=restoreSnap(s);if(f)fs.push(f);S.skip.delete(s.id);}saveMany(fs);const first=fs.find(isIn);if(first)S.cur=first.id;S.selFor=null;S.series=u.series||null;hideToast();setView('in');}
-function skip(){if(!S.cur)return;S.skip.add(S.cur);S.cur=null;S.selFor=null;renderIn();}
+function skip(){if(S.edit){editEnd();return;}if(!S.cur)return;S.skip.add(S.cur);S.cur=null;S.selFor=null;renderIn();}
 function flyFrom(el,targets){if(!el||RM.matches)return;let a=el.getBoundingClientRect();const vv=el.querySelector('video.fit'),img=el.querySelector('img.fit')||(vv&&vv.poster?{src:vv.poster,naturalWidth:vv.videoWidth,naturalHeight:vv.videoHeight}:null);if(img&&img.naturalWidth){const k=Math.min(a.width/img.naturalWidth,a.height/img.naturalHeight),w=img.naturalWidth*k,hh=img.naturalHeight*k;a={left:a.left+(a.width-w)/2,top:a.top+(a.height-hh)/2,width:w,height:hh};}targets.filter(Boolean).slice(0,3).forEach(t=>{const b=t.getBoundingClientRect();const g=h('div',{class:'flyer'});if(img&&img.src)g.append(h('img',{src:img.src,alt:''}));Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});document.body.append(g);const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2);const an=g.animate([{transform:'none',opacity:1},{transform:'translate('+dx+'px,'+dy+'px) scale(.16) rotate(8deg)',opacity:.35}],{duration:330,easing:'cubic-bezier(.45,.05,.4,1)'});an.onfinish=()=>g.remove();setTimeout(()=>g.remove(),700);});}
 function pulse(ids){if(RM.matches)return;for(const id of ids){const t=holeOf(id);if(t&&t.animate)t.animate([{transform:'scale(1)'},{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:260,delay:200});}}
 
@@ -1864,7 +1943,7 @@ function restoreIds(ids){const fs=ids.map(id=>S.files.get(id)).filter(f=>f&&f.tr
 async function purgeNow(ids){
   if(!ids.length)return true;
   const mirr=new Set(ids.filter(id=>{const f=S.files.get(id);return f&&f.st&&f.trash===f.st;}));
-  try{await tx(['files','blobs','thumbs'],t=>{for(const id of ids){t.objectStore('files').delete(id);t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id);}});}catch(e){toast('Löschen ging nicht: '+errMsg(e));return false;}
+  try{await tx(['files','blobs','thumbs','meta'],t=>{for(const id of ids){t.objectStore('files').delete(id);t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id);t.objectStore('meta').delete('e:'+id);}});for(const id of ids){EM.delete(id);EA.delete(id);}}catch(e){toast('Löschen ging nicht: '+errMsg(e));return false;}
   for(const id of ids){S.files.delete(id);dropURLs(id);S.skip.delete(id);S.selIds.delete(id);S.pp.delete(id);}
   S.undo=S.undo.map(u=>u.filter(x=>S.files.has(x.id))).filter(u=>u.length);S.deckHist=S.deckHist.filter(x=>S.files.has(x.id));
   if(S.sy){for(const id of ids)if(!mirr.has(id))S.sy.gone.add(id);saveSy();}
@@ -3490,7 +3569,7 @@ const attrNames=(ids,n)=>ids.map(fachById).filter(Boolean).slice(0,n||99).map(at
 function peopleText(f){if(!f.people)return '';return f.people.map((p,i)=>{const pr=p.prof&&profById(p.prof),ns=attrNames(p.ids);return (pr?pr.name:'Person '+(i+1))+(ns?': '+ns:'');}).join(' · ');}
 const peopleNames=f=>(f.people||[]).map(p=>p.prof&&profById(p.prof)).filter(Boolean).map(p=>p.name);
 /* choosing Duo or Trio sets how many people there are */
-function setCount(n){n=Math.max(1,Math.min(12,n));while(S.pers.length<n)S.pers.push(newPer());while(S.pers.length>n){const l=S.pers[S.pers.length-1];if(l.ids.size||l.prof)break;S.pers.pop();}if(S.pi>=S.pers.length)S.pi=S.pers.length-1;}
+function setCount(n){n=Math.max(1,Math.min(12,n));const more=S.pers.length<n;while(S.pers.length<n)S.pers.push(newPer());if(more&&S.why)habFill();while(S.pers.length>n){const l=S.pers[S.pers.length-1];if(l.ids.size||l.prof)break;S.pers.pop();}if(S.pi>=S.pers.length)S.pi=S.pers.length-1;}
 /* the template marks which folders describe a person and how many people a choice means */
 function tplFlags(){
   let ch=false;const top=n=>kidsOf(null).find(fa=>norm(fa.name)===norm(n));
@@ -3560,7 +3639,7 @@ function delProf(pid){
 }
 
 /* ---------- Sortieren als Interview: eine Frage nach der anderen, gebaut aus deinen Ordnern ---------- */
-const IVP={mode:null,off:new Set()},IV={for:null,i:0,anim:0,lock:false,no:new Set()},IVYN=new Set(['ja','nein']);
+const IVP={mode:null,off:new Set()},IV={for:null,i:0,anim:0,lock:false,no:new Set(),sure:new Set(),touch:false,sumT:0},IVYN=new Set(['ja','nein']);
 try{const o=JSON.parse(localStorage.getItem('ablage.iv')||'{}');if(o.mode==='iv'||o.mode==='ring')IVP.mode=o.mode;if(Array.isArray(o.off))IVP.off=new Set(o.off.filter(x=>typeof x==='string'));}catch(e){}
 const ivSave=()=>{try{localStorage.setItem('ablage.iv',JSON.stringify({mode:IVP.mode,off:[...IVP.off]}));}catch(e){}};
 /* worth asking only when there are folders inside folders */
@@ -3605,7 +3684,7 @@ function ivDrop(q){const P=ivSet(q.pi),ids=new Set(q.opts.map(o=>o.id)),LN=linea
   for(const x of [...S.ais])if(inQ(x))S.ais.delete(x);if(P)for(const x of [...P.soft])if(inQ(x))P.soft.delete(x);if(q.pi==null||q.pi===0)for(const x of [...S.soft])if(inQ(x))S.soft.delete(x);}
 /* a tap ticks or unticks; nothing jumps on by itself, the big Weiter does that */
 function ivPick(q,o){
-  const P=ivSet(q.pi),H=P?P.ids:S.hard,LN=lineage();buzz();
+  const P=ivSet(q.pi),H=P?P.ids:S.hard,LN=lineage();buzz();IV.touch=true;
   if(q.kind==='yn'){const was=H.has(o.id);for(const x of q.opts)H.delete(x.id);ivDrop(q);if(!was)pickF(o.id,H);renderIn();return;}
   if(H.has(o.id))H.delete(o.id);
   else{const sug=ivSel(q).sug.some(c=>c===o.id||(LN.get(c)||[]).includes(o.id));
@@ -3615,27 +3694,27 @@ function ivPick(q,o){
   renderIn();
 }
 function ivGate(q,yes){
-  const P=ivSet(q.pi),H=P?P.ids:S.hard,X=q.gate,LN=lineage(),inX=x=>(LN.get(x)||[x]).includes(X.id),nk=q.key+'|'+q.pi;buzz();
+  const P=ivSet(q.pi),H=P?P.ids:S.hard,X=q.gate,LN=lineage(),inX=x=>(LN.get(x)||[x]).includes(X.id),nk=q.key+'|'+q.pi;buzz();IV.touch=true;
   if(yes){IV.no.delete(nk);if(![...H].some(inX))pickF(X.id,H);S.ais.delete(X.id);S.soft.delete(X.id);if(P)P.soft.delete(X.id);}
   else if(IV.no.has(nk))IV.no.delete(nk);
   else{IV.no.add(nk);for(const x of [...H])if(inX(x))H.delete(x);for(const x of [...S.ais])if(inX(x))S.ais.delete(x);if(P)for(const x of [...P.soft])if(inX(x))P.soft.delete(x);for(const x of [...S.soft])if(inX(x))S.soft.delete(x);}
   renderIn();
 }
 function ivWho(i,x){
-  const p=S.pers[i],nk='~who|'+i;buzz();
+  const p=S.pers[i],nk='~who|'+i;buzz();IV.touch=true;
   if(x){const pa=x.attrs.filter(id=>fachById(id)),cat=id=>(fachById(id)||{}).p||id,cs=new Set(pa.map(cat));p.prof=x.id;p.ids=new Set([...pa,...[...p.ids].filter(id=>fachById(id)&&!cs.has(cat(id)))]);p.soft=new Set([...p.soft].filter(id=>fachById(id)&&!cs.has(cat(id))));IV.no.delete(nk);}
   else{p.prof=null;IV.no.add(nk);}
   renderIn();
 }
 function ivHide(q){IVP.off.add(q.key);ivSave();buzz();renderIn();toast('Diese Frage kommt nicht mehr','Rückgängig',()=>{IVP.off.delete(q.key);ivSave();renderIn();});}
 function ivHint(q,s){
-  const f=S.files.get(S.cur),a=f&&f.ai;
+  const f=S.files.get(S.cur),a=f&&(EA.get(f.id)||f.ai);
   if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n&&(a.c||0)>=0.6)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+'.';
-  if(s.ai.length)return 'Vorschlag der Bilderkennung';
-  if(s.soft.length)return S.series&&S.series.ids.includes(S.cur)?'Wie beim Bild davor':'Vorschlag';
-  return '';
+  if(!s.sug.length)return '';const src=s.sug.map(id=>srcOf(id,q.pi)).find(Boolean)||'';
+  return src==='series'||src==='prev'?'Wie beim Bild davor':src==='knn'?'Wie bei ähnlichen Bildern von dir':src==='ai'?'Vorschlag der Bilderkennung':src==='hab'?'Wählst du fast immer':'Vorschlag';
 }
-const ivBtn=(label,on,sug,fn,o)=>h('button',Object.assign({class:'ivo'+(on?' on':'')+(sug&&!on?' sug':''),type:'button','aria-pressed':on?'true':'false','aria-label':(typeof label==='string'?label:'')+(sug&&!on?', Vorschlag':''),onclick:fn},o||{}),
+const LP={eat:false,t:0,x:0,y:0,on:false};
+const ivBtn=(label,on,sug,fn,o)=>h('button',Object.assign({class:'ivo'+(on?' on':'')+(sug&&!on?' sug':''),type:'button','aria-pressed':on?'true':'false','aria-label':(typeof label==='string'?label:'')+(sug&&!on?', Vorschlag':''),onclick:e=>{if(LP.eat){LP.eat=false;return;}fn(e);}},o||{}),
   ...(Array.isArray(label)?label:[h('span',{class:'ivl',text:label})]),on?h('span',{class:'ivc'},ico('check')):sug?h('span',{class:'ivs'},ico('sparkle')):null);
 function ivCard(q,qs){
   const s=ivSel(q),P=ivSet(q.pi),pr=P&&P.prof&&profById(P.prof),on=x=>s.chosen.some(c=>c===x||(lineage().get(c)||[]).includes(x)),sg=x=>s.sug.some(c=>c===x||(lineage().get(c)||[]).includes(x));
@@ -3651,41 +3730,120 @@ function ivCard(q,qs){
     ans=h('div',{class:'ivans'+(yn?' yn':'')+(q.kind==='many'?' many':'')},...os.map((o,k)=>ivBtn([o.emoji&&!yn?h('span',{class:'ive',text:o.emoji}):null,h('span',{class:'ivl',text:o.name}),h('kbd',{text:String(k+1)})].filter(Boolean),on(o.id),sg(o.id),()=>ivPick(q,o),{'data-f':o.id,'aria-label':o.name})));}
   const hint=ivHint(q,s),any=s.chosen.length||s.sug.length||(q.kind==='gate'&&IV.no.has(q.key+'|'+q.pi))||(q.kind==='who'&&(pr||IV.no.has('~who|'+q.pi)));
   const nav=h('div',{class:'ivnav ivnav2'},h('button',{class:'ivoff',type:'button',id:'ivoff',onclick:()=>ivHide(q)},'Nicht mehr fragen'));
-  const go=h('div',{class:'ivgo2'},IV.i>0?h('button',{class:'btn',type:'button',id:'ivback','aria-label':'Vorige Frage',onclick:()=>{buzz();IV.i--;IV.anim=-1;renderIn();}},ico('back')):null,
-    h('button',{class:'btn ivgo'+(any?' wh':''),type:'button',id:'ivnext',onclick:()=>{buzz();IV.i++;IV.anim=1;renderIn();}},'Weiter'));
+  const go=h('div',{class:'ivgo2'},IV.i>0?h('button',{class:'btn',type:'button',id:'ivback','aria-label':'Vorige Frage',onclick:ivPrev},ico('back')):null,
+    h('button',{class:'btn ivgo'+(any?' wh':''),type:'button',id:'ivnext',onclick:ivFwd},'Weiter'));
   return h('div',{class:'ivq',id:'ivq','data-key':q.key},prog,h('h2',{class:'ivt',text:q.title}),hint?h('p',{class:'ivh',text:hint}):null,ans,nav,go);
 }
+function ivPrev(){if(IV.i<=0)return;buzz();IV.touch=true;IV.i--;IV.anim=-1;renderIn();}
+function ivFwd(){const qs=ivList();if(IV.i>=qs.length){if(selected().length&&Date.now()-IV.sumT>350)sortCur();return;}buzz();IV.touch=true;IV.i++;IV.anim=1;renderIn();}
+/* a skipped question comes back when you open its line in the summary; for a person, all of theirs */
+function ivJump(pred){const all=ivQs(),q=all.find(pred);if(!q)return;for(const x of all)if(x===q||(q.pi!=null&&x.pi===q.pi))IV.sure.delete(qk(x));const i=ivList().findIndex(x=>qk(x)===qk(q));IV.i=Math.max(0,i);IV.anim=-1;IV.touch=true;buzz();renderIn();}
 function ivSummary(qs){
-  const sel=selected(),PP=ppSet(),glob=minSel(sel.filter(id=>!PP.has(id))),loose=[...S.soft].filter(id=>PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)));
+  const sel=selected(),PP=ppSet(),LN=lineage(),glob=minSel(sel.filter(id=>!PP.has(id))),loose=[...S.soft].filter(id=>PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)));
   const per=S.pers.map((p,i)=>({p,i,ids:minSel([...p.ids,...p.soft,...(i===0?loose:[])].filter(id=>fachById(id)))})).filter(x=>x.ids.length||x.p.prof);
-  const row=(lab,txt,av)=>h('div',{class:'ivr'},av,h('span',{class:'ivrt'},h('b',{text:lab}),h('span',{text:txt})));
-  const out=[h('div',{class:'ivp'},h('span',{class:'ivpb'},h('i',{style:'width:100%'})),h('small',{text:'Fertig'})),h('h2',{class:'ivt',text:sel.length?'So wird es abgelegt':'Noch nichts ausgewählt'})];
-  if(sel.length)out.push(h('div',{class:'ivsl2'},...per.map(x=>{const pr=x.p.prof&&profById(x.p.prof);return row(pr?pr.name:S.pers.length>1?'Person '+(x.i+1):'Person',attrNames(x.ids)||'Keine Merkmale',h('span',{class:'pav sm',text:pr?initials(pr.name):String(x.i+1)}));}),
-    ...glob.map(id=>{const fa=fachById(id);return row(fa.p?fachById(fa.p).name:'Ordner',fa.name,h('span',{class:'ive',text:fa.emoji||'📁'}));})));
+  const guess=(ids,pi)=>ids.length>0&&ids.every(id=>!(pi==null?S.hard:S.pers[pi].ids).has(id));
+  const row=(lab,txt,av,go,g)=>h('button',{class:'ivr',type:'button',onclick:go,'aria-label':lab+': '+txt+(g?', Vorschlag':'')+'. Ändern'},av,h('span',{class:'ivrt'},h('b',{text:lab}),h('span',{text:txt})),g?h('span',{class:'ivs'},ico('sparkle')):null,ico('chev','chev'));
+  const skipped=S.edit?0:ivQs().filter(q=>IV.sure.has(qk(q))).length;
+  const out=[h('div',{class:'ivp'},h('span',{class:'ivpb'},h('i',{style:'width:100%'})),h('small',{text:'Fertig'})),h('h2',{class:'ivt',text:S.edit?'So liegt es jetzt':sel.length?'So wird es abgelegt':'Noch nichts ausgewählt'})];
+  if(S.edit)out.push(h('p',{class:'ivh',text:'Tippe eine Zeile an, um sie zu ändern.'}));
+  else if(skipped)out.push(h('p',{class:'ivh ivskip'},h('span',{text:plural(skipped,'sichere Antwort','sichere Antworten')+' übersprungen. '}),h('button',{class:'ivoff',type:'button',id:'ivshow',onclick:()=>{IV.sure.clear();IV.i=0;IV.anim=-1;IV.touch=true;buzz();renderIn();}},'Alle Fragen zeigen')));
+  if(sel.length)out.push(h('div',{class:'ivsl2'},...per.map(x=>{const pr=x.p.prof&&profById(x.p.prof);return row(pr?pr.name:S.pers.length>1?'Person '+(x.i+1):'Person',attrNames(x.ids)||'Keine Merkmale',h('span',{class:'pav sm',text:pr?initials(pr.name):String(x.i+1)}),()=>ivJump(q=>q.pi===x.i),guess(x.ids,x.i));}),
+    ...glob.map(id=>{const fa=fachById(id);return row(fa.p?fachById(fa.p).name:'Ordner',fa.name,h('span',{class:'ive',text:fa.emoji||'📁'}),()=>ivJump(q=>q.pi==null&&q.opts.some(o=>o.id===id||(LN.get(id)||[]).includes(o.id))),guess([id],null));})));
   else out.push(h('p',{class:'ivh',text:'Geh zurück und beantworte ein paar Fragen, oder lege die Datei mit Später nach hinten.'}));
-  out.push(h('div',{class:'ivnav wrap'},h('button',{class:'btn sm',type:'button',id:'ivagain',onclick:()=>{buzz();IV.i=0;IV.anim=-1;renderIn();}},ico('restore'),'Von vorn'),
-    h('button',{class:'btn sm',type:'button',id:'ivset',onclick:openIvSet},ico('sliders'),'Fragen'),
-    ...per.filter(x=>!x.p.prof&&x.ids.length).slice(0,3).map(x=>h('button',{class:'btn sm',type:'button','data-save':String(x.i),onclick:()=>openPerson(x.i)},ico('people'),(S.pers.length>1?'Person '+(x.i+1):'Person')+' als Darsteller'))));
+  /* small links, so the lines and the big button keep their room */
+  out.push(h('div',{class:'ivlinks'},h('button',{class:'ivoff',type:'button',id:'ivagain',onclick:()=>{buzz();IV.sure.clear();IV.i=0;IV.anim=-1;IV.touch=true;renderIn();}},'Von vorn'),
+    h('button',{class:'ivoff',type:'button',id:'ivset',onclick:openIvSet},'Fragen'),
+    ...per.filter(x=>!x.p.prof&&x.ids.length).slice(0,3).map(x=>h('button',{class:'ivoff',type:'button','data-save':String(x.i),onclick:()=>openPerson(x.i)},(S.pers.length>1?'Person '+(x.i+1):'Person')+' als Darsteller'))));
+  if(sel.length)out.push(h('div',{class:'ivgo2'},qs.length?h('button',{class:'btn',type:'button',id:'ivback','aria-label':'Vorige Frage',onclick:ivPrev},ico('back')):null,h('button',{class:'btn ivgo wh',type:'button',id:'ivok',onclick:ivFwd},S.edit?'Speichern':'Passt, ablegen')));
   return h('div',{class:'ivq ivsum',id:'ivq'},...out);
 }
+const qk=q=>q.key+'|'+q.pi;
+/* sure: answered already (same moment, a performer, or when correcting), or every suggestion in it comes from a sure source */
+function ivSure(q){const s=ivSel(q),P=ivSet(q.pi);if(q.kind==='who')return !!(P&&P.prof);if(s.chosen.length)return true;return s.sug.length>0&&s.sug.every(id=>confOf(id,q.pi)>=.85);}
+function ivList(){const all=ivQs();return IV.sure&&IV.sure.size?all.filter(q=>!IV.sure.has(qk(q))):all;}
 function renderIv(box,f,inb,ctr,ctl,strip){
-  if(IV.for!==f.id){IV.for=f.id;IV.i=0;IV.anim=0;IV.no=new Set();}
-  const qs=ivQs();if(IV.i>qs.length)IV.i=qs.length;
-  const card=IV.i<qs.length?ivCard(qs[IV.i],qs):ivSummary(qs);
-  const ok=ctl.querySelector('#okb');if(ok&&IV.i>=qs.length&&!ok.disabled)ok.classList.add('ready');
-  box.replaceChildren(h('div',{class:'sortv iv'},h('div',{class:'ivm stage'},ctr,pillFor(inb)),card,strip,ctl));
+  if(IV.for!==f.id){IV.for=f.id;IV.i=S.edit?1e9:0;IV.anim=0;IV.no=new Set();IV.touch=false;IV.sumT=0;IV.sure=new Set(ivQs().filter(ivSure).map(qk));}
+  const qs=ivList();if(IV.i>qs.length)IV.i=qs.length;
+  const sum=IV.i>=qs.length;if(!sum)IV.sumT=0;else if(!IV.sumT)IV.sumT=Date.now();
+  const card=sum?ivSummary(qs):ivCard(qs[IV.i],qs);
+  const ok=ctl.querySelector('#okb');if(ok&&sum&&!ok.disabled)ok.classList.add('ready');
+  const stage=h('div',{class:'ivm stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null);
+  box.replaceChildren(h('div',{class:'sortv iv'},stage,card,strip,ctl));ivSwipe(stage);ivLong(card);
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
-  fitLayout();
+  fitLayout();vFit();
   if(IV.anim&&!RM.matches&&card.animate)card.animate([{opacity:0,transform:'translateX('+(IV.anim>0?26:-26)+'px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.8,.3,1)'});IV.anim=0;
 }
 function ivKey(e){
-  const qs=ivQs(),q=qs[IV.i];
+  const qs=ivList(),q=qs[IV.i];
   if(!q){if(e.key==='Enter'&&selected().length){e.preventDefault();sortCur();return true;}if(e.key==='ArrowLeft'||e.key==='Backspace'){e.preventDefault();IV.i=Math.max(0,qs.length-1);IV.anim=-1;renderIn();return true;}return false;}
   if(/^[1-9]$/.test(e.key)){const b=document.querySelectorAll('#ivq .ivans .ivo')[+e.key-1];if(b){e.preventDefault();b.click();}return true;}
-  if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();IV.i++;IV.anim=1;renderIn();return true;}
-  if((e.key==='ArrowLeft'||e.key==='Backspace')&&IV.i>0){e.preventDefault();IV.i--;IV.anim=-1;renderIn();return true;}
+  if(e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();ivFwd();return true;}
+  if((e.key==='ArrowLeft'||e.key==='Backspace')&&IV.i>0){e.preventDefault();ivPrev();return true;}
   return false;
 }
+/* ---------- Wischen, Beispiele, Video auf einen Blick ---------- */
+/* on the picture: to the left is Weiter, to the right back, down is later */
+function ivSwipe(el){
+  const ctr=el.querySelector('#ctr');
+  el.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button>0||e.clientX<18||e.target.closest('.pill,.vsg'))return;const id=e.pointerId,x0=e.clientX,y0=e.clientY;let mv=false;
+    /* the finger may leave the picture on the way, so the rest of the gesture is followed on the whole window */
+    const move=ev=>{if(ev.pointerId!==id)return;const dx=ev.clientX-x0,dy=ev.clientY-y0;if(!mv&&Math.hypot(dx,dy)>12)mv=true;if(mv&&ctr&&!RM.matches)ctr.style.transform='translate('+(dx*.3)+'px,'+(Math.max(0,dy)*.3)+'px)';};
+    const end=ev=>{if(ev.pointerId!==id)return;removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+      const dx=ev.clientX-x0,dy=ev.clientY-y0;if(ctr&&ctr.style.transform){ctr.style.transition='transform .2s';ctr.style.transform='';setTimeout(()=>{ctr.style.transition='';},220);}
+      if(!mv||ev.type==='pointercancel')return;S.swiped=Date.now();
+      if(Math.abs(dx)>56&&Math.abs(dx)>Math.abs(dy)*1.4){if(dx<0)ivFwd();else ivPrev();}
+      else if(dy>64&&dy>Math.abs(dx)*1.4)skip();};
+    addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',end);addEventListener('pointercancel',end);
+  });
+}
+/* hold an answer: six of your own pictures from that folder, the most typical first */
+function exPick(fid){
+  const LN=lineage(),fs=allLive().filter(f=>!isIn(f)&&inTree(f,fid,LN));if(!fs.length)return [];
+  const em=fs.map(f=>EM.get(f.id)).filter(Boolean);
+  if(em.length>=3){const d=em[0].q.length,c=new Float32Array(d);for(const o of em)for(let i=0;i<d;i++)c[i]+=o.q[i]/o.n;let n=0;for(let i=0;i<d;i++)n+=c[i]*c[i];n=Math.sqrt(n)||1;
+    const sc=f=>{const o=EM.get(f.id);if(!o)return -2;let s=0;for(let i=0;i<d;i++)s+=c[i]*o.q[i];return s/(n*o.n);};return fs.map(f=>[f,sc(f)]).sort((a,b)=>b[1]-a[1]).slice(0,6).map(x=>x[0]);}
+  return fs.sort((a,b)=>(b.sorted||0)-(a.sorted||0)).slice(0,6);
+}
+function exShow(fid,card){
+  exHide(true);const fa=fachById(fid);if(!fa||!card.isConnected)return;const fs=exPick(fid),sub=featSub(fid);buzz();
+  const el=h('div',{class:'ivex',id:'ivex',role:'dialog','aria-label':'Beispiele für '+fa.name},
+    h('div',{class:'ivexh'},h('span',{class:'ive',text:fa.emoji||'📁'}),h('span',null,h('b',{text:featLabel(fid)||fa.name}),sub?h('small',{text:sub}):null)),
+    fs.length?h('div',{class:'ivexg'},...fs.map(f=>h('span',{class:'ivext'},timg(f,null),isVid(f)?h('span',{class:'duv'},ico('film')):null))):h('p',{class:'ivh',text:'Noch keine Bilder in diesem Ordner.'}));
+  card.append(el);if(!RM.matches&&el.animate)el.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:140,easing:'ease-out'});
+}
+function exHide(now){const el=$('#ivex');if(!el)return;if(now||RM.matches||!el.animate){el.remove();return;}el.animate([{opacity:1},{opacity:0}],{duration:120}).onfinish=()=>el.remove();}
+function ivLong(card){
+  const stop=()=>{clearTimeout(LP.t);LP.on=false;};
+  card.addEventListener('pointerdown',e=>{const b=e.target.closest('.ivo[data-f]');if(!b||e.button>0)return;LP.x=e.clientX;LP.y=e.clientY;LP.on=true;clearTimeout(LP.t);LP.t=setTimeout(()=>{if(!LP.on)return;LP.eat=true;exShow(b.dataset.f,card);},430);});
+  card.addEventListener('pointermove',e=>{if(LP.on&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10)stop();});
+  const up=()=>{stop();if($('#ivex')){exHide();setTimeout(()=>{LP.eat=false;},400);}};
+  card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);card.addEventListener('pointerleave',up);
+  card.addEventListener('contextmenu',e=>{if(e.target.closest('.ivo'))e.preventDefault();});
+}
+/* six moments of a video, so it can be judged without watching; a tap there jumps the video to that moment */
+const VF=new Map();
+function vFrames(f){
+  if(VF.has(f.id))return VF.get(f.id);
+  const p=vidGrab(f,[.08,.25,.42,.58,.75,.92],200).then(cs=>cs.map(c=>{try{return{t:c.t,u:c.toDataURL('image/jpeg',.72)};}catch(e){return null;}}).filter(Boolean)).catch(()=>[]);
+  VF.set(f.id,p);if(VF.size>40)VF.delete(VF.keys().next().value);return p;
+}
+const VSP=new Set();
+function vStrip(f){
+  const el=h('div',{class:'vst'+(VSP.has(f.id)?' play':''),role:'group','aria-label':'Video auf einen Blick','data-id':f.id},...Array.from({length:6},(_,i)=>h('button',{class:'vsf',type:'button','aria-label':'Zur Stelle '+(i+1)+' von 6',onclick:e=>{e.stopPropagation();vSeek(el,i);}})),
+    h('button',{class:'vsg',type:'button','aria-label':'Sechs Stellen zeigen',onclick:e=>{e.stopPropagation();VSP.delete(f.id);el.classList.remove('play');buzz();}},ico('grid')));
+  vFrames(f).then(fr=>{if(!fr.length){el.remove();return;}fr.forEach((x,i)=>{const b=el.children[i];if(b){b.dataset.t=String(x.t);b.style.backgroundImage='url('+x.u+')';}});el.classList.add('ok');});
+  return el;
+}
+function vSeek(el,i){
+  if(Date.now()-(S.swiped||0)<450)return;const b=el.children[i],v=el.parentNode&&el.parentNode.querySelector('#ctr video.fit');if(!b||!b.dataset.t)return;buzz();
+  el.querySelectorAll('.vsf').forEach((x,k)=>x.classList.toggle('on',k===i));
+  if(el.classList.contains('sheet')){el.classList.add('play');VSP.add(el.dataset.id);}
+  if(v){try{v.currentTime=+b.dataset.t;const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+}
+/* a row along the bottom when there is room; on a small picture the six fill it, until one is tapped */
+function vFit(){const el=document.querySelector('#in-body .vst');if(!el)return;const st=el.parentNode,hh=st?st.clientHeight:0;el.classList.toggle('sheet',hh>0&&hh<170);}
+
 /* every question there can be, to switch them on and off */
 function ivAll(){
   const out=[],seen=new Set(),add=(key,label)=>{if(!seen.has(key)){seen.add(key);out.push({key,label});}},PP=ppSet();
@@ -3732,12 +3890,121 @@ function rsMedia(f){
   else fullURL(f.id).then(u=>{if(!u||!el.isConnected)return;const im=new Image();im.decoding='async';im.onload=()=>{const fit=el.querySelector('img.fit');if(fit&&el.isConnected)fit.src=u;};im.src=u;}).catch(()=>{});
   return el;
 }
+/* ---------- Ähnliche Bilder unter den sortierten: Lücken füllen, Widersprüche finden ---------- */
+/* for each recently sorted file its most similar ones, found fast through a short version of the numbers and then checked exactly */
+const NB={k:'',m:new Map(),busy:false,done:0,tot:0,at:0};
+let PRJ=null;
+function prj(o){if(o.p)return o.p;const d=o.q.length;if(!PRJ||PRJ.d!==d){let x=0x9e3779b9;const r=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return (x>>>0)&1?1:-1;};PRJ={d,m:new Int8Array(96*d)};for(let i=0;i<PRJ.m.length;i++)PRJ.m[i]=r();}
+  const p=new Float32Array(96);for(let j=0;j<96;j++){let s=0;const off=j*d;for(let i=0;i<d;i++)s+=PRJ.m[off+i]*o.q[i];p[j]=s;}let n=0;for(let j=0;j<96;j++)n+=p[j]*p[j];n=Math.sqrt(n)||1;for(let j=0;j<96;j++)p[j]/=n;o.p=p;return p;}
+async function nbBuild(){
+  if(NB.busy)return;let pool=sortedPool(),k=EM.size+':'+pool.length;if(NB.k===k||pool.length<4)return;NB.busy=true;NB.done=0;
+  /* never inside the drawing that asked for it: the result draws the page again when it is there */
+  await new Promise(r=>setTimeout(r,30));pool=sortedPool();k=EM.size+':'+pool.length;
+  const P=pool.map(f=>[f,prj(EM.get(f.id))]),todo=pool.slice().sort((a,b)=>(b.sorted||0)-(a.sorted||0)).slice(0,900),m=new Map();NB.tot=todo.length;
+  for(let i=0;i<todo.length;i++){
+    const f=todo[i],me=EM.get(f.id),mp=prj(me),top=[];
+    for(const [g,gp] of P){if(g.id===f.id)continue;let s=0;for(let j=0;j<96;j++)s+=mp[j]*gp[j];if(top.length<24||s>top[top.length-1][1]){top.push([g,s]);top.sort((a,b)=>b[1]-a[1]);if(top.length>24)top.pop();}}
+    m.set(f.id,top.map(([g])=>[g.id,emSim(me,EM.get(g.id))]).filter(x=>x[1]>=.45).sort((a,b)=>b[1]-a[1]).slice(0,10));
+    if(i%30===29){NB.done=i+1;await new Promise(r=>setTimeout(r,0));}
+  }
+  NB.m=m;NB.k=k;NB.busy=false;NB.done=NB.tot;NB.at=Date.now();if(RS.on&&S.view==='in')renderIn();
+}
+const nbOf=(id,byId)=>(NB.m.get(id)||[]).map(([g,s])=>[byId.get(g),s]).filter(x=>x[0]);
+/* among the look-alikes that answered a question at all: how they answered it */
+function catVotes(nb,LN){const cats=new Map();
+  for(const [g,s] of nb){const w=Math.pow(Math.max(0,s-.4)/.6,2);if(!w)continue;const by=new Map();for(const id of valid(g)){const fa=fachById(id);if(!fa||!fa.p||fa.auto||hasKids(id))continue;if(!by.has(fa.p))by.set(fa.p,new Set());by.get(fa.p).add(id);}
+    for(const [cid,ls] of by){if(!cats.has(cid))cats.set(cid,{W:0,n:0,l:new Map()});const C=cats.get(cid);C.W+=w;C.n++;for(const l of ls){const x=C.l.get(l)||{w:0,n:0};x.w+=w;x.n++;C.l.set(l,x);}}}
+  return cats;}
+/* files where a question is still open, while their look-alikes agree on one answer */
+function gapFind(){
+  const byId=new Map(sortedFiles().map(f=>[f.id,f])),LN=lineage(),OK=guessable(),res=new Map();
+  const PP=ppSet();
+  for(const id of NB.m.keys()){const f=byId.get(id);if(!f)continue;const nb=nbOf(id,byId);if(nb.length<3)continue;const has=upIds(f,LN),multi=!!(f.people&&f.people.length>1);
+    for(const [cid,C] of catVotes(nb,LN)){if(C.n<3||C.W<.6||!OK.has(cid)||(multi&&PP.has(cid))||kidsOf(cid).some(x=>has.has(x.id)))continue;
+      for(const [lid,x] of C.l){const r=x.w/C.W;if(r<.8||x.n<3||!OK.has(lid))continue;if(!res.has(lid))res.set(lid,[]);res.get(lid).push([id,r*Math.min(1,C.W)]);}}}
+  return [...res].map(([lid,xs])=>({lid,ids:xs.sort((a,b)=>b[1]-a[1]).map(x=>x[0])})).filter(x=>x.ids.length>=2).sort((a,b)=>b.ids.length-a.ids.length).slice(0,10);
+}
+/* what does not fit together: yes and no at once, two counts, a count against the people in it or against what was recognised, and an answer all look-alikes see differently */
+const WD={dis:new Set()};
+try{const a=JSON.parse(localStorage.getItem('ablage.wd')||'[]');if(Array.isArray(a))WD.dis=new Set(a.filter(x=>typeof x==='string').slice(-3000));}catch(e){}
+const wdSave=()=>{try{localStorage.setItem('ablage.wd',JSON.stringify([...WD.dis].slice(-3000)));}catch(e){}};
+const cntFor=n=>S.faecher.find(x=>x.pn===(n>=6?6:n>=4?4:n));
+function wdFind(){
+  const out=[],LN=lineage(),PP=ppSet(),OK=guessable(),cnt=S.faecher.filter(x=>x.pn),yn=S.faecher.filter(fa=>{if(fa.auto)return false;const k=kidsOf(fa.id);return k.length===2&&k.every(x=>IVYN.has(norm(x.name)));}),files=sortedFiles(),byId=new Map(files.map(f=>[f.id,f]));
+  for(const f of files){
+    const has=new Set(valid(f)),add=(key,text,fixes)=>{const k=f.id+'|'+key;if(!WD.dis.has(k))out.push({f,k,text,fixes});};
+    for(const X of yn){const [a,b]=kidsOf(X.id);if(has.has(a.id)&&has.has(b.id))add('yn:'+X.id,featLabel(X.id)+': Ja und Nein zugleich',[a,b].map(k=>({label:k.name,fn:()=>wdSwap(f,[a.id,b.id],k.id)})));}
+    const cs=cnt.filter(x=>has.has(x.id)),a=EA.get(f.id),pl=(f.people||[]).length;
+    if(cs.length>=2)add('cnt',cs.map(x=>x.name).join(' und ')+' zugleich',cs.map(x=>({label:x.name,fn:()=>wdSwap(f,cs.map(c=>c.id),x.id)})));
+    else if(cs.length===1){const c=cs[0];
+      if(pl>1&&c.pn<pl&&c.pn<4){const w=cntFor(pl);if(w&&w.id!==c.id)add('cntp',c.name+', aber '+pl+' Personen mit Merkmalen',[{label:w.name,fn:()=>wdSwap(f,[c.id],w.id)}]);}
+      else if(a&&a.v===AIV&&a.n&&a.c>=.85){const w=cntFor(a.n);if(w&&w.pn!==c.pn)add('cnta',c.name+', die Bilderkennung sieht aber '+plural(a.n,'Person','Personen'),[{label:w.name,fn:()=>wdSwap(f,[c.id],w.id)}]);}}
+  }
+  /* look-alikes: at least four of them answer the same question, and none the way this file does */
+  for(const id of NB.m.keys()){const f=byId.get(id);if(!f)continue;const nb=nbOf(id,byId);if(nb.length<4)continue;const has=new Set(valid(f)),multi=!!(f.people&&f.people.length>1);
+    for(const [cid,C] of catVotes(nb,LN)){if(C.n<4||!OK.has(cid)||(multi&&PP.has(cid)))continue;const mine=kidsOf(cid).filter(x=>has.has(x.id));if(!mine.length||mine.some(x=>C.l.has(x.id)))continue;
+      let bid=null,br=0;for(const [lid,x] of C.l){const r=x.w/C.W;if(r>br&&x.n>=4){br=r;bid=lid;}}if(!bid||br<.85||!OK.has(bid))continue;
+      const key='knn:'+cid+':'+bid;if(WD.dis.has(f.id+'|'+key))continue;
+      out.push({f,k:f.id+'|'+key,text:mine.map(x=>x.name).join(', ')+', ähnliche Bilder sind aber '+featLabel(bid),fixes:[{label:featLabel(bid),fn:()=>wdSwap(f,mine.map(x=>x.id),bid)},{label:'Beides',fn:()=>wdSwap(f,[],bid)}]});}}
+  return out;
+}
+/* one answer instead of the others; people keep it too */
+function wdSwap(f,out,id){
+  const before=snap(f),PP=ppSet();for(const x of out)if(x!==id&&f.folders.includes(x)){f.folders=f.folders.filter(y=>y!==x);learnF(f,x,-1);}
+  if(!f.folders.includes(id)){f.folders.push(id);learnF(f,id,1);}
+  if(f.people&&PP.has(id)){for(const p of f.people)p.ids=p.ids.filter(y=>!out.includes(y)||y===id);if(!f.people.some(p=>p.ids.includes(id)))f.people[0].ids.push(id);}
+  autoAdd(f);saveFile(f);buzz();renderIn();toast('Geändert','Rückgängig',()=>{const g=restoreSnap(before);if(g){saveFile(g);renderIn();}});
+}
+function wdOk(it){WD.dis.add(it.k);wdSave();buzz();renderIn();toast('Bleibt so','Rückgängig',()=>{WD.dis.delete(it.k);wdSave();renderIn();});}
+const rsTop=(t,back)=>h('div',{class:'rshd'},h('button',{class:'back',type:'button',id:'rsup',onclick:back||(()=>{RS.v='home';buzz();renderIn();})},ico('back'),back?'Sortieren':'Nachsortieren'),h('h2',{text:t}));
+function rsWd(box){
+  const L=wdFind().slice(0,80);
+  box.replaceChildren(h('div',{class:'rsh'},rsTop('Widersprüche'),
+    L.length?h('div',{class:'wdl'},...L.map(it=>h('div',{class:'wdr gls','data-id':it.f.id},
+      h('button',{class:'wdth',type:'button','aria-label':'Korrigieren',onclick:()=>editStart(it.f.id)},lazyImg(it.f),isVid(it.f)?h('span',{class:'rsv'},ico('play')):null),
+      h('div',{class:'wdx'},h('p',{text:it.text}),h('div',{class:'wdb'},...it.fixes.map(x=>h('button',{class:'chip mxc',type:'button',onclick:x.fn},x.label)),h('button',{class:'chip mxc wdok',type:'button',onclick:()=>wdOk(it)},'Stimmt so')))))):
+      h('div',{class:'panel gls tplp rsp'},h('h3',{text:'Alles stimmig'}),h('p',{text:'Gerade passt nichts gegeneinander. Mit eingeschalteter Bilderkennung prüft die App auch, ob ähnliche Bilder anders sortiert sind.'}))));
+  setAmb(L[0]?L[0].f:null);
+}
+/* a grid of files that could go into one folder: everything is ticked, tap what does not fit */
+function rsGap(box){
+  const G=RS.gap,fa=G&&fachById(G.lid);if(!fa){RS.v='home';return rsHome(box);}
+  const ids=G.ids.filter(id=>{const f=S.files.get(id);return f&&live(f)&&!f.folders.includes(fa.id);}),on=ids.filter(id=>!G.off.has(id)),sub=featSub(fa.id);
+  const grid=h('div',{class:'rsg gapg'},...ids.map(id=>{const f=S.files.get(id),sel=!G.off.has(id);return h('button',{class:'rsc'+(sel?' on':''),type:'button','data-id':id,'aria-pressed':sel?'true':'false','aria-label':sel?'Passt, antippen zum Abwählen':'Passt nicht, antippen zum Auswählen',onclick:e=>{if(G.off.has(id))G.off.delete(id);else G.off.add(id);buzz();const b=e.currentTarget,s2=!G.off.has(id);b.classList.toggle('on',s2);b.setAttribute('aria-pressed',s2?'true':'false');const n=ids.filter(x=>!G.off.has(x)).length,go=$('#gapgo');if(go){go.disabled=!n;go.lastChild.textContent=plural(n,'Datei','Dateien')+' zu '+(featLabel(fa.id)||fa.name);}}},
+    lazyImg(f),isVid(f)?h('span',{class:'rsv'},ico('play')):null,h('span',{class:'gapk'},ico('check')));}));
+  box.replaceChildren(h('div',{class:'rsh'},rsTop((fa.emoji?fa.emoji+' ':'')+(featLabel(fa.id)||fa.name)),
+    h('div',{class:'panel gls tplp rsp'},h('p',{text:'Ähnliche Bilder von dir liegen in '+(featLabel(fa.id)||fa.name)+(sub?' ('+sub+')':'')+'. Tippe weg, was nicht passt.'}),grid),
+    h('div',{class:'rsctl'},h('button',{class:'btn wh',type:'button',id:'gapgo',disabled:!on.length,onclick:()=>{const fs=ids.filter(x=>!G.off.has(x)).map(x=>S.files.get(x)).filter(Boolean);if(!fs.length)return;const before=fs.map(snap);setFolder(fs,fa.id,true);RS.v='home';renderIn();toast(plural(fs.length,'Datei','Dateien')+' zu '+(featLabel(fa.id)||fa.name),'Rückgängig',()=>{const gs=before.map(restoreSnap).filter(Boolean);saveMany(gs);renderIn();});}},ico('check'),h('span',{text:plural(on.length,'Datei','Dateien')+' zu '+(featLabel(fa.id)||fa.name)})))));
+  setAmb(S.files.get(ids[0])||null);
+}
+/* the three new parts at the top of Nachsortieren */
+function rsNew(){
+  const last=sortedFiles().filter(f=>f.sorted).sort((a,b)=>(b.sorted||0)-(a.sorted||0)).slice(0,50),ready=NB.m.size>0,on=AI.on,out=[];
+  if(last.length)out.push(h('div',{class:'panel gls tplp rsp'},h('h3',{text:'Zuletzt abgelegt'}),h('p',{text:'Tippe eins an, um es zu korrigieren.'}),
+    h('div',{class:'hist',role:'list'},...last.map(f=>h('button',{class:'rsc',type:'button',role:'listitem','data-id':f.id,'aria-label':(isVid(f)?'Video':'Foto')+' korrigieren',onclick:()=>editStart(f.id)},lazyImg(f),isVid(f)?h('span',{class:'rsv'},ico('play')):null)))));
+  /* while the recognition still works through the files, the last result stays and is renewed now and then */
+  if(on&&!NB.busy&&NB.k!==EM.size+':'+sortedPool().length&&(!ready||Date.now()-NB.at>20000)&&sortedPool().length>=4)nbBuild();
+  const W=wdFind(),gaps=ready?gapFind():[];
+  out.push(h('div',{class:'panel gls tplp rsp'},h('h3',{text:'Widersprüche'}),
+    h('p',{text:W.length?plural(W.length,'Datei passt','Dateien passen')+' nicht zusammen'+(on&&!ready?'. Die Suche nach ähnlichen Bildern läuft noch.':'.'):on&&!ready?'Die Suche nach ähnlichen Bildern läuft noch …':'Nichts gefunden, alles passt zusammen.'}),
+    W.length?h('div',{class:'row'},h('button',{class:'btn wh',type:'button',id:'wdgo',onclick:()=>{RS.v='wd';buzz();window.scrollTo(0,0);renderIn();}},ico('check'),'Ansehen')):null));
+  out.push(h('div',{class:'panel gls tplp rsp'},h('h3',{text:'Könnte passen'}),
+    !on?h('p',{text:'Schalte die Bilderkennung ein. Dann findet die App hier Bilder, die zu einem Ordner passen könnten, weil ähnliche Bilder von dir dort liegen.'}):
+    !ready?h('p',{text:NB.busy&&NB.tot?'Suche ähnliche Bilder … '+Math.round(NB.done/NB.tot*100)+' %':'Sobald die Bilderkennung ein paar sortierte Dateien kennt, steht hier, was wohin passen könnte.'}):
+    gaps.length?h('div',{class:'gapl'},...gaps.map(g=>{const fa=fachById(g.lid),sub=featSub(g.lid);return h('button',{class:'gapr',type:'button','data-f':g.lid,onclick:()=>{RS.gap={lid:g.lid,ids:g.ids,off:new Set()};RS.v='gap';buzz();window.scrollTo(0,0);renderIn();}},
+      h('span',{class:'ive',text:fa.emoji||'📁'}),h('span',{class:'gapt'},h('b',{text:featLabel(g.lid)||fa.name}),sub?h('small',{text:sub}):null),h('span',{class:'gapn',text:plural(g.ids.length,'Datei','Dateien')}),ico('chev','chev'));})):
+    h('p',{text:'Gerade nichts. Hier tauchen Ordner auf, sobald ähnliche Bilder dort liegen und andere noch nicht beantwortet sind.'}),
+    !on?h('div',{class:'row'},h('button',{class:'btn wh',type:'button',id:'aion2',onclick:()=>{aiSet(true);renderIn();}},ico('face'),'Bilderkennung einschalten')):null));
+  return out;
+}
+
 function rsHome(box){
   const T=rsTargets(),least=rsLeast(),LN=lineage();
   const chip=t=>h('button',{class:'chip mxc',type:'button','data-f':t.fa.id,disabled:!t.n,'aria-label':t.fa.name+(t.n?', '+plural(t.n,'Datei','Dateien')+' noch nicht drin':', alle schon drin'),onclick:()=>rsStart(t.fa.id,t.kind)},(t.fa.emoji?t.fa.emoji+' ':'')+(t.kind==='leaf'&&t.fa.p?pathName(t.fa.id):t.fa.name),h('small',{text:t.n?String(t.n):'✓'}));
   const grid=least.slice(0,BIG()?24:12).map(f=>{const n=rsN(f);return h('button',{class:'rsc',type:'button','aria-label':plural(n,'Ordner','Ordner')+'. Ergänzen',onclick:()=>rsStart(null,'all',f.id)},lazyImg(f),h('span',{class:'rsb2',text:String(n)}),isVid(f)?h('span',{class:'rsv'},ico('play')):null);});
   box.replaceChildren(h('div',{class:'rsh'},
     h('div',{class:'rshd'},h('button',{class:'back',type:'button',id:'rsx',onclick:rsToggle},ico('back'),'Sortieren'),h('h2',{text:'Nachsortieren'})),
+    ...rsNew(),
     h('div',{class:'panel gls tplp rsp'},h('h3',{text:'Am wenigsten einsortiert'}),
       least.length?h('p',{text:'Diese Dateien liegen in den wenigsten Ordnern. Die Zahl zeigt, in wie vielen. Tipp eine an, um Ordner zu ergänzen.'}):h('p',{text:'Noch nichts sortiert.'}),
       least.length?h('div',{class:'rsg'},...grid):null,
@@ -3780,6 +4047,8 @@ function rsEnd(box){
 }
 function renderRs(box){
   if(RS.v==='home')return rsHome(box);
+  if(RS.v==='wd')return rsWd(box);
+  if(RS.v==='gap')return rsGap(box);
   if(RS.v==='end')return rsEnd(box);
   const f=S.files.get(RS.ids[RS.i]);if(!f){RS.ids.splice(RS.i,1);if(RS.i>=RS.ids.length)RS.v='end';return renderRs(box);}
   setAmb(f);const card=rsCard(f);
@@ -3797,17 +4066,27 @@ function rsKey(e){
 }
 
 /* ---------- Bilderkennung auf dem Gerät ---------- */
-/* counts people and guesses their hair colour; pictures stay on the device, only the recognition itself is downloaded once */
-const AIV=2,MPV='1.3.0',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV;
-/* the larger detector sees people better; the small one only if it cannot be loaded */
+/* counts people by their bodies and faces, guesses hair colour, and turns every picture into numbers that can be compared with the ones you already sorted; pictures stay on the device, only the recognition itself is downloaded once */
+const AIV=3,MPV='1.3.0',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV;
+/* the larger models see more; the smaller ones only if those cannot be loaded */
 const AIM={det:['https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite2/resolve/main/efficientdet_lite2_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/int8/latest/efficientdet_lite2.tflite','https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/main/efficientdet_lite0_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite'],
-  hair:['https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Hair/resolve/main/hair_segmenter.tflite','https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite']};
-const AI={on:false,st:'off',err:'',eng:null,load:null,busy:false,t:0,lastIn:0};
+  hair:['https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Hair/resolve/main/hair_segmenter.tflite','https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite'],
+  face:['https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite','https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite'],
+  emb:['https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_large/float32/1/mobilenet_v3_large.tflite','https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_large/float32/latest/mobilenet_v3_large.tflite','https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite']};
+const AI={on:false,st:'off',err:'',eng:null,load:null,busy:false,t:0,lastIn:0,noEm:new Set()};
 try{AI.on=localStorage.getItem('ablage.ai')==='1';}catch(e){}
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),t:+a.t||0};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0};}
+/* what was recognised, and the picture as numbers: kept beside the file, so sorted files themselves stay untouched */
+const EM=new Map(),EA=new Map();
+function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
+function emSim(a,b){const A=a.q,B=b.q,n=Math.min(A.length,B.length);let s=0;for(let i=0;i<n;i++)s+=A[i]*B[i];return s/(a.n*b.n);}
+function emQuant(vs){const d=vs[0].length,m=new Float32Array(d);for(const v of vs)for(let i=0;i<d&&i<v.length;i++)m[i]+=v[i];let mx=0;for(let i=0;i<d;i++)mx=Math.max(mx,Math.abs(m[i]));const q=new Int8Array(d);if(mx>0)for(let i=0;i<d;i++)q[i]=Math.round(m[i]/mx*127);return q;}
+async function emLoad(){if(!DBH)return;try{const st=DBH.transaction('meta').objectStore('meta'),R=IDBKeyRange.bound('e:','e:\uffff');const [ks,vs]=await Promise.all([reqP(st.getAllKeys(R)),reqP(st.getAll(R))]);
+  for(let i=0;i<ks.length;i++){const v=vs[i],id=String(ks[i]).slice(2);if(!v||typeof v!=='object')continue;if(v.q&&v.q.length)emPut(id,v.q instanceof Int8Array?v.q:new Int8Array(v.q));const a=cleanAI(v.a);if(a)EA.set(id,a);}}catch(e){}}
+function emSave(id,q,a){return tx(['meta'],t=>t.objectStore('meta').put({q:q||null,a},'e:'+id)).catch(()=>{});}
 /* hair colour from the middle of its brightness range, without shadows and shine */
 function hslOf(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let hu=0,s=0;if(d>1e-6){s=d/(1-Math.abs(2*l-1));hu=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hu*=60;if(hu<0)hu+=360;}return [hu,Math.min(1,s),l];}
 function midColor(px,a0,a1){if(!px.length)return null;const L=p=>p[0]*.299+p[1]*.587+p[2]*.114,a=px.slice().sort((x,y)=>L(x)-L(y)),lo=Math.floor(a.length*(a0||.25)),hi=Math.max(lo+1,Math.ceil(a.length*(a1||.85)));let r=0,g=0,b=0;for(let i=lo;i<hi;i++){r+=a[i][0];g+=a[i][1];b+=a[i][2];}const n=hi-lo;return [r/n,g/n,b/n];}
@@ -3825,8 +4104,8 @@ async function aiThumb(f){
   try{const bm=await createImageBitmap(b);const c=aiCanvas(bm,bm.width,bm.height);if(bm.close)bm.close();return c;}catch(e){}
   const u=URL.createObjectURL(b);try{const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});return im?aiCanvas(im,im.naturalWidth,im.naturalHeight):null;}finally{URL.revokeObjectURL(u);}
 }
-/* two more moments from a video, at a third and at two thirds */
-function aiVidFrames(f){return new Promise(res=>{
+/* moments from a video: for the recognition five larger ones, for the strip while sorting six small ones */
+function vidGrab(f,fr,side){return new Promise(res=>{
   getOne('blobs',f.id).then(b=>{
     if(!b){res([]);return;}
     const v=document.createElement('video'),u=URL.createObjectURL(b),out=[];let done=false,k=0,ts=[],got=false;
@@ -3835,67 +4114,91 @@ function aiVidFrames(f){return new Promise(res=>{
     const fin=()=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(out);};
     const t=setTimeout(fin,20000);
     const next=()=>{if(k>=ts.length){fin();return;}got=false;try{v.currentTime=ts[k];}catch(e){fin();}};
-    const grab=()=>{if(done||got||v.readyState<2||!v.videoWidth)return;got=true;try{const c=aiCanvas(v,v.videoWidth,v.videoHeight);if(c)out.push(c);}catch(e){}k++;next();};
-    v.addEventListener('loadedmetadata',()=>{const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}ts=[.12,.3,.5,.7,.88].map(k=>d*k);try{v.pause();}catch(e){}next();});
+    const grab=()=>{if(done||got||v.readyState<2||!v.videoWidth)return;got=true;try{const s=Math.min(1,side/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);c.t=ts[k];out.push(c);}catch(e){}k++;next();};
+    v.addEventListener('loadedmetadata',()=>{const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}ts=fr.map(k=>d*k);try{v.pause();}catch(e){}next();});
     v.addEventListener('seeked',()=>{try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab());setTimeout(grab,300);});
     v.addEventListener('error',fin);
     document.body.append(v);v.src=u;const p=v.play();if(p&&p.catch)p.catch(()=>{});
   }).catch(()=>res([]));
 });}
+const aiVidFrames=f=>vidGrab(f,[.12,.3,.5,.7,.88],512);
 const ovl=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return ix*iy/Math.max(1,Math.min(a.w*a.h,b.w*b.h));};
-/* one picture: people from left to right, and the hair inside each of them */
 const iou=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),i=ix*iy;return i/Math.max(1,a.w*a.h+b.w*b.h-i);};
+const boxOf=d=>{const bb=d.boundingBox||{},ct=(d.categories||[])[0]||{};return{x:+bb.originX||0,y:+bb.originY||0,w:+bb.width||0,h:+bb.height||0,s:+ct.score||0,c:String(ct.categoryName||'person')};};
+/* one picture: people from left to right, and the hair that belongs to each of them */
 function aiFrame(eng,c){
   const w=c.width,hh=c.height,A=w*hh,px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,hh).data;
   /* an almost even picture (black, fade, title card) says nothing about people */
   let sm=0,sq=0,k0=0;for(let i=0;i<px.length;i+=64){const l=px[i]*.299+px[i+1]*.587+px[i+2]*.114;sm+=l;sq+=l*l;k0++;}const mean=sm/k0;if(Math.sqrt(Math.max(0,sq/k0-mean*mean))<14)return null;
   const r=eng.det.detect(c)||{};
-  let ps=(r.detections||[]).map(d=>{const bb=d.boundingBox||{},ct=(d.categories||[])[0]||{};return{x:+bb.originX||0,y:+bb.originY||0,w:+bb.width||0,h:+bb.height||0,s:+ct.score||0,c:String(ct.categoryName||'person')};})
-    .filter(p=>p.c==='person'&&p.w>0&&p.h>0&&p.w*p.h>=A*0.02&&p.w/p.h<6&&p.h/p.w<8&&(p.s>=0.45||(p.s>=0.32&&p.w*p.h>=A*0.1))).sort((a,b)=>b.s-a.s);
+  let ps=(r.detections||[]).map(boxOf).filter(p=>p.c==='person'&&p.w>0&&p.h>0&&p.w*p.h>=A*0.02&&p.w/p.h<6&&p.h/p.w<8&&(p.s>=0.45||(p.s>=0.32&&p.w*p.h>=A*0.1))).sort((a,b)=>b.s-a.s);
   /* two boxes on one person (overlapping, or a part inside the whole) count once */
-  const keep=[];for(const p of ps)if(!keep.some(q=>iou(p,q)>0.45||ovl(p,q)>0.8))keep.push(p);
-  ps=keep.sort((a,b)=>(a.x+a.w/2)-(b.x+b.w/2));
+  const keep=[];for(const p of ps)if(!keep.some(q=>iou(p,q)>0.45||ovl(p,q)>0.8))keep.push(p);ps=keep;
+  /* faces are a second look: two faces in one body box are two people, a face without a body is a person too */
+  let fs=[];if(eng.face)try{const fr=eng.face.detect(c)||{};fs=(fr.detections||[]).map(boxOf).filter(q=>q.w>0&&q.h>0&&q.s>=0.6&&q.w*q.h>=A*0.003).sort((a,b)=>b.s-a.s);}catch(e){fs=[];}
+  const fk=[];for(const q of fs)if(!fk.some(p=>iou(p,q)>0.25||ovl(p,q)>0.7))fk.push(q);
+  const own=ps.map(()=>[]),extra=[];
+  for(const q of fk){const cx=q.x+q.w/2,cy=q.y+q.h/2;let bi=-1,ba=Infinity;for(let k=0;k<ps.length;k++){const p=ps[k];if(cx>=p.x&&cx<p.x+p.w&&cy>=p.y&&cy<p.y+p.h&&p.w*p.h<ba){ba=p.w*p.h;bi=k;}}if(bi>=0)own[bi].push(q);else extra.push(q);}
+  const pe=[];ps.forEach((p,k)=>{const F=own[k];if(F.length>=2)for(const q of F)pe.push({face:q,s:p.s,x:q.x+q.w/2});else pe.push({body:p,face:F[0]||null,s:p.s,x:F[0]?F[0].x+F[0].w/2:p.x+p.w/2});});
+  for(const q of extra)pe.push({face:q,s:q.s,x:q.x+q.w/2});
+  pe.sort((a,b)=>a.x-b.x);
+  /* where each person's hair can be: around the face, or the upper part of the body */
+  const Z=pe.map(p=>{if(p.face){const q=p.face;return{x0:q.x-q.w*.8,x1:q.x+q.w*1.8,y0:q.y-q.h*.9,y1:q.y+q.h*2.6,cx:q.x+q.w/2,cy:q.y+q.h*.35,sc:Math.max(q.w,q.h)};}const b=p.body;return{x0:b.x,x1:b.x+b.w,y0:b.y,y1:b.y+b.h*.55,cx:b.x+b.w/2,cy:b.y+b.h*.15,sc:Math.max(b.w,b.h*.5)};});
   let m=null,mw=0,mh=0;const take=res=>{const k=res&&res.categoryMask;if(k&&!m){mw=k.width;mh=k.height;m=k.getAsUint8Array().slice();}};
   if(eng.seg)try{const ret=eng.seg.segment(c,take);if(ret){take(ret);if(ret.close)ret.close();}}catch(e){m=null;}
-  const box=ps.map(()=>[]),all=[];
+  const box=pe.map(()=>[]),all=[];
   if(m&&mw&&mh)for(let y=0;y<hh;y+=2){const row=Math.min(mh-1,Math.floor(y*mh/hh))*mw;for(let x=0;x<w;x+=2){if(!m[row+Math.min(mw-1,Math.floor(x*mw/w))])continue;
-    const o=(y*w+x)*4,p=[px[o],px[o+1],px[o+2]];all.push(p);let bi=-1,ba=Infinity;
-    for(let k=0;k<ps.length;k++){const q=ps[k];if(x>=q.x&&x<q.x+q.w&&y>=q.y&&y<q.y+q.h&&q.w*q.h<ba){ba=q.w*q.h;bi=k;}}if(bi>=0)box[bi].push(p);}}
-  /* a colour only when the broad and the narrow middle of the hair agree */
-  const need=Math.max(30,A/4*0.002),hairOf=b=>{if(b.length<need)return null;const x=hairName(midColor(b)),y=hairName(midColor(b,.4,.7));return x&&x===y?x:null;};
-  if(!ps.length)return all.length>=A/4*0.03?{n:1,hair:[hairOf(all)],hp:all.length,s:0.5}:{n:0,hair:[],hp:all.length,s:1};
-  return{n:ps.length,hair:box.map(hairOf),hp:all.length,s:Math.min(...ps.map(p=>p.s))};
+    const o=(y*w+x)*4,p=[px[o],px[o+1],px[o+2]];all.push(p);let bi=-1,bd=Infinity;
+    for(let k=0;k<Z.length;k++){const z=Z[k];if(x<z.x0||x>z.x1||y<z.y0||y>z.y1)continue;const d=((x-z.cx)**2+(y-z.cy)**2)/(z.sc*z.sc);if(d<bd){bd=d;bi=k;}}if(bi>=0)box[bi].push(p);}}
+  /* a colour only when the broad and the narrow middle of the hair agree, and most single hairs do too */
+  const need=Math.max(30,A/4*0.002),hairOf=b=>{if(b.length<need)return null;const x=hairName(midColor(b)),y=hairName(midColor(b,.4,.7));if(!x||x!==y)return null;
+    let ag=0,tot=0;const st=Math.max(1,b.length>>9);for(let i=0;i<b.length;i+=st){const nm=hairName(b[i]);if(!nm)continue;tot++;if(nm===x)ag++;}return tot<8||ag/tot>=.45?x:null;};
+  if(!pe.length)return all.length>=A/4*0.03?{n:1,hair:[hairOf(all)],hp:all.length,s:0.5,nb:0,nf:0}:{n:0,hair:[],hp:all.length,s:1,nb:0,nf:0};
+  return{n:pe.length,hair:box.map(hairOf),hp:all.length,s:Math.min(...pe.map(p=>p.s)),nb:ps.length,nf:fk.length};
 }
+/* how sure one moment is: a clear body helps, faces that agree with the count help more */
+const frameC=r=>{if(!r.n)return r.s>=1?.7:.4;let c=r.s>=.6?.72:r.s>=.45?.6:.45;if(r.nf&&r.nf===r.n)c+=.2;else if(r.nf>r.nb)c+=.08;return Math.min(1,c);};
 async function aiRun(eng,f){
   const cs=[];
   if(isVid(f)){for(const c of await aiVidFrames(f))cs.push(c);if(cs.length<2){const t=await aiThumb(f);if(t)cs.push(t);}}
   else{const t=await aiThumb(f);if(t)cs.push(t);}
-  if(!cs.length)return{v:AIV,n:0,c:0,hair:[],t:Date.now()};
+  /* the picture as numbers: for a video the average over its moments */
+  let q=null;if(eng.emb&&cs.length){const vs=[];for(const c of cs){try{const r=eng.emb.embed(c),e=r&&r.embeddings&&r.embeddings[0],v=e&&(e.floatEmbedding||e.float_embedding);if(v&&v.length)vs.push(v);}catch(e){}await new Promise(r=>setTimeout(r,0));}if(vs.length)q=emQuant(vs);}
+  const none={v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now()};
+  if(!cs.length)return{a:none,q};
   const rs=[];let ran=0;for(const c of cs){try{const r=aiFrame(eng,c);ran++;if(r)rs.push(r);}catch(e){}await new Promise(r=>setTimeout(r,0));}
   if(!ran)throw new Error('Erkennung lief nicht');
-  if(!rs.length)return{v:AIV,n:0,c:0,hair:[],t:Date.now()};
+  if(!rs.length)return{a:none,q};
   /* the count most moments agree on; how sure it is decides whether it becomes a suggestion */
   const votes=new Map();for(const r of rs)votes.set(r.n,(votes.get(r.n)||0)+1);
   let n=0,best=-1;for(const [k,v] of votes)if(v>best||(v===best&&k>n)){best=v;n=k;}
-  const fr=rs.filter(r=>r.n===n),c=rs.length>1?best/rs.length:(fr[0].s>=0.55?1:0.5);
+  const fr=rs.filter(r=>r.n===n),cf=fr.reduce((s,r)=>s+frameC(r),0)/fr.length,c=rs.length>1?Math.min(1,best/rs.length*cf/.8):cf;
   const hair=[];for(let i=0;i<Math.min(n,12);i++){const hv=new Map();for(const r of fr){const x=r.hair[i];if(x)hv.set(x,(hv.get(x)||0)+1);}let hb=null,hc=0;for(const [k,v] of hv)if(v>hc){hc=v;hb=k;}hair.push(hb&&hc*2>=fr.length?hb:null);}
-  return{v:AIV,n,c:Math.round(c*100)/100,hair,t:Date.now()};
+  const avg=k=>Math.round(fr.reduce((s,r)=>s+(r[k]||0),0)/fr.length);
+  return{a:{v:AIV,n,c:Math.round(c*100)/100,hair,nb:avg('nb'),nf:avg('nf'),t:Date.now()},q};
 }
 function aiEngine(){
   if(AI.eng)return Promise.resolve(AI.eng);
   if(!AI.load){AI.st='load';aiDraw();AI.load=(async()=>{
     const mp=await import(MPB+'/vision_bundle.mjs');
     const fs=await mp.FilesetResolver.forVisionTasks(MPB+'/wasm');
-    const make=async(C,urls,o)=>{let err;for(const u of urls){try{return await C.createFromOptions(fs,Object.assign({baseOptions:{modelAssetPath:u,delegate:'CPU'}},o));}catch(e){err=e;}}throw err;};
+    const make=async(C,urls,o)=>{if(!C)throw new Error('fehlt');let err;for(const u of urls){try{return await C.createFromOptions(fs,Object.assign({baseOptions:{modelAssetPath:u,delegate:'CPU'}},o));}catch(e){err=e;}}throw err;};
     const det=await make(mp.ObjectDetector,AIM.det,{runningMode:'IMAGE',scoreThreshold:0.35,maxResults:12,categoryAllowlist:['person']});
-    let seg=null;try{seg=await make(mp.ImageSegmenter,AIM.hair,{runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});}catch(e){}/* without it, people are still counted */
-    AI.eng={det,seg};AI.st='ready';aiDraw();return AI.eng;
+    /* without these, people are still counted */
+    let seg=null,face=null,emb=null;
+    try{seg=await make(mp.ImageSegmenter,AIM.hair,{runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});}catch(e){}
+    try{face=await make(mp.FaceDetector,AIM.face,{runningMode:'IMAGE',minDetectionConfidence:0.55,minSuppressionThreshold:0.3});}catch(e){}
+    try{emb=await make(mp.ImageEmbedder,AIM.emb,{runningMode:'IMAGE',l2Normalize:true});}catch(e){}
+    AI.eng={det,seg,face,emb};AI.st='ready';aiDraw();return AI.eng;
   })().catch(e=>{AI.load=null;AI.st='err';AI.err=String(e&&e.message||e).slice(0,160);aiDraw();throw e;});}
   return AI.load;
 }
-/* works through the unsorted files when you pause, never while a video feed or film is open */
-const aiWant=f=>!!f&&isIn(f)&&!(f.ai&&f.ai.v===AIV);
-function aiNext(){const c=S.cur&&S.files.get(S.cur);if(aiWant(c))return c;const inb=inbox(),i=Math.max(0,inb.findIndex(f=>f.id===S.cur));for(let k=0;k<inb.length;k++){const f=inb[(i+k)%inb.length];if(aiWant(f))return f;}return null;}
+/* first what waits in Sortieren, then everything already sorted, newest first; never while a video feed or film is open */
+const aiWant=f=>!!f&&live(f)&&(!EA.has(f.id)||EA.get(f.id).v!==AIV||(!!AI.eng&&!!AI.eng.emb&&!EM.has(f.id)&&!AI.noEm.has(f.id)));
+function aiNext(){
+  const c=S.cur&&S.files.get(S.cur);if(aiWant(c))return c;const inb=inbox(),i=Math.max(0,inb.findIndex(f=>f.id===S.cur));for(let k=0;k<inb.length;k++){const f=inb[(i+k)%inb.length];if(aiWant(f))return f;}
+  let best=null;for(const f of S.files.values())if(!isIn(f)&&aiWant(f)&&(!best||(f.sorted||0)>(best.sorted||0)))best=f;return best;
+}
 function aiKick(ms){clearTimeout(AI.t);AI.t=0;if(AI.on&&!AI.busy&&AI.st!=='err')AI.t=setTimeout(aiStep,ms==null?1300:ms);}
 async function aiStep(){
   AI.t=0;if(!AI.on||AI.busy)return;
@@ -3903,31 +4206,80 @@ async function aiStep(){
   const quiet=Date.now()-AI.lastIn;if(quiet<1200){aiKick(1250-quiet);return;}
   const f=aiNext();if(!f){aiDraw();return;}
   AI.busy=true;let go=true;
-  try{const eng=await aiEngine();const r=await aiRun(eng,f);const g=S.files.get(f.id);if(g){g.ai=r;await saveFile(g);if(g.id===S.cur)aiApplyCur();}}
-  catch(e){go=AI.st!=='err';if(go){const g=S.files.get(f.id);if(g){g.ai={v:AIV,n:0,hair:[],t:Date.now()};saveFile(g);}}}
+  try{const eng=await aiEngine(),{a,q}=await aiRun(eng,f),g=S.files.get(f.id);
+    if(g){EA.set(g.id,a);if(q)emPut(g.id,q);else if(eng.emb)AI.noEm.add(g.id);await emSave(g.id,q,a);if(isIn(g)){g.ai=a;await saveFile(g);}if(g.id===S.cur)aiApplyCur();}}
+  catch(e){go=AI.st!=='err';if(go){const g=S.files.get(f.id);if(g){const a={v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now()};EA.set(g.id,a);AI.noEm.add(g.id);emSave(g.id,null,a);}}}
   AI.busy=false;aiDraw();if(go)aiKick(60);
 }
 function aiSet(on){AI.on=on;try{localStorage.setItem('ablage.ai',on?'1':'0');}catch(e){}buzz();if(on){if(AI.st==='err')AI.st='off';AI.lastIn=0;aiKick(0);}else{clearTimeout(AI.t);AI.t=0;}aiDraw();}
-/* what was recognised becomes a suggestion: count of people, and a hair colour for each person */
+
+/* ---------- Vorschläge aus deinen eigenen Ablagen ---------- */
+/* never guessed from pictures: age, and anything about who the performers are */
+const NOGUESS=/^(alter|darsteller)/;
+function guessable(){const o=new Set(),LN=lineage();for(const fa of S.faecher){if(fa.auto)continue;if(!(LN.get(fa.id)||[fa.id]).some(x=>{const g=fachById(x);return g&&NOGUESS.test(norm(g.name));}))o.add(fa.id);}return o;}
+const sortedPool=()=>allLive().filter(f=>!isIn(f)&&EM.has(f.id));
+/* the sorted files that look most like this one */
+function knn(id,pool,k,min){const me=EM.get(id);if(!me)return [];const out=[];for(const f of pool){if(f.id===id)continue;const o=EM.get(f.id);if(!o)continue;const s=emSim(me,o);if(s>=(min||.45))out.push([f,s]);}out.sort((a,b)=>b[1]-a[1]);return out.slice(0,k||10);}
+/* what most of them have in common; folders for one person only when there is one person */
+function knnVote(nb,one,OK){
+  const PP=ppSet(),LN=lineage(),sc=new Map(),sup=new Map();OK=OK||guessable();let W=0;
+  for(const [f,s] of nb){const w=Math.pow(Math.max(0,s-.4)/.6,2);if(!w)continue;W+=w;const ids=new Set();for(const id of valid(f))for(const a of LN.get(id)||[id])ids.add(a);for(const id of ids){sc.set(id,(sc.get(id)||0)+w);sup.set(id,(sup.get(id)||0)+1);}}
+  const out=new Map();if(W<.05)return out;
+  for(const [id,v] of sc){const fa=fachById(id);if(!fa||fa.auto||fa.g||!OK.has(id))continue;if(PP.has(id)&&!one)continue;const r=v/W,c=r*Math.min(1,W/1.2);if(r>=.6&&sup.get(id)>=2)out.set(id,{r,c,sup:sup.get(id)});}
+  return out;
+}
+/* everything recognised becomes a suggestion; for each kind of folder (and each person) the surer source decides */
 function aiSoft(f){
-  const a=f&&f.ai;if(!a||!a.n||a.v!==AIV||(a.c||0)<0.6)return false;const PP=ppSet();if(!PP.size)return false;let did=false;
-  if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,fa=S.faecher.find(x=>x.pn===want);if(fa){S.ais.add(fa.id);did=true;}setCount(Math.min(12,a.n));}
-  const hf=S.faecher.find(x=>PP.has(x.id)&&norm(x.name)===norm('Haarfarbe')),kids=hf?kidsOf(hf.id):[];
-  (a.hair||[]).slice(0,S.pers.length).forEach((nm,i)=>{if(!nm)return;const k=kids.find(x=>norm(x.name)===norm(nm));if(k){S.pers[i].soft.add(k.id);did=true;}});
+  if(!f)return false;const PP=ppSet(),a=EA.get(f.id)||(f.ai&&f.ai.v===AIV?cleanAI(f.ai):null),cand=[];
+  if(a&&a.n&&(a.c||0)>=0.6&&PP.size){
+    if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,cf=S.faecher.find(x=>x.pn===want);if(cf)cand.push([cf.id,Math.min(1,a.c+.1),'ai',null]);setCount(Math.min(12,a.n));}
+    const hf=S.faecher.find(x=>PP.has(x.id)&&norm(x.name)===norm('Haarfarbe')),kids=hf?kidsOf(hf.id):[];
+    (a.hair||[]).slice(0,S.pers.length).forEach((nm,i)=>{if(!nm)return;const k=kids.find(x=>norm(x.name)===norm(nm));if(k)cand.push([k.id,a.c*.9,'ai',i]);});
+  }
+  const one=S.pers.length===1&&!(a&&a.n>=2&&(a.c||0)>=0.6),nb=knn(f.id,sortedPool(),10);
+  if(nb.length>=2){const prev=nb[0][0].id===S.last&&nb[0][1]>=.8;for(const [id,v] of knnVote(nb,one))cand.push([id,v.c,prev?'prev':'knn',PP.has(id)?0:null]);}
+  const grp=new Map();for(const x of cand){const fa=fachById(x[0]);if(!fa)continue;const k=(fa.p||'~')+'|'+(x[3]==null?'':x[3]);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x);}
+  let did=false;
+  for(const xs of grp.values()){const top=new Map();for(const x of xs)top.set(x[2],Math.max(top.get(x[2])||0,x[1]));let bs=null,bv=-1;for(const [s,v] of top)if(v>bv){bv=v;bs=s;}
+    for(const [id,c,src,pi] of xs){if(src!==bs||c<.35)continue;if(pi==null){S.ais.add(id);S.why.set(id,{src,c});}else{const P=S.pers[pi];if(!P)continue;P.soft.add(id);(P.why||(P.why=new Map())).set(id,{src,c});}did=true;}}
   return did;
 }
 function aiApplyCur(){
-  const f=S.files.get(S.cur);if(!f||S.selFor!==f.id)return;
-  if(S.hard.size||S.ais.size||S.pers.length>1||S.pers.some(p=>p.ids.size||p.soft.size||p.prof))return;
-  if(aiSoft(f)&&S.view==='in'&&!F.on&&!anySheet())renderIn();
+  const f=S.files.get(S.cur);if(!f||S.selFor!==f.id||S.edit)return;
+  if(S.hard.size||S.ais.size||S.pers.length>1||S.pers.some(p=>p.ids.size||p.prof)||IV.touch)return;
+  if(aiSoft(f)){habFill();IV.for=null;if(S.view==='in'&&!F.on&&!anySheet())renderIn();}
 }
 /* your own tap wins over what was recognised for the same kind of folder */
 function aiOver(id,P){const cat=x=>(fachById(x)||{}).p||null,c=cat(id);for(const x of [...S.ais])if(x===id||cat(x)===c)S.ais.delete(x);if(P)for(const x of [...P.soft])if(x===id||cat(x)===c)P.soft.delete(x);}
+/* what you answer almost always is chosen in advance: only where a question gets an answer most of the time, and never for age */
+function habits(){
+  const m=new Map(),PP=ppSet(),OK=guessable(),LN=lineage(),cats=new Map(),samples=[];
+  for(const fa of S.faecher){if(fa.auto||fa.g||hasKids(fa.id)||!fa.p||!OK.has(fa.id))continue;if(!cats.has(fa.p))cats.set(fa.p,[]);cats.get(fa.p).push(fa.id);}
+  for(const f of allLive()){if(isIn(f))continue;const per=(f.people||[]).filter(p=>p.ids&&p.ids.length);samples.push({g:new Set(f.folders),per:per.map(p=>new Set(p.ids))});}
+  for(const [cid,leaves] of cats){
+    /* a question inside a yes or no counts only where that was yes */
+    const C=fachById(cid),gate=C&&!C.g?cid:(LN.get(cid)||[]).slice(1).find(x=>{const g=fachById(x);return g&&!g.g;}),isP=PP.has(cid),cnt=new Map();let n=0,ap=0;
+    const look=s=>{if(gate&&![...s].some(x=>(LN.get(x)||[x]).includes(gate)))return;ap++;const hit=leaves.filter(x=>s.has(x));if(!hit.length)return;n++;for(const x of hit)cnt.set(x,(cnt.get(x)||0)+1);};
+    for(const s of samples){if(isP&&s.per.length)s.per.forEach(look);else look(s.g);}
+    if(n<10||n/Math.max(1,ap)<.6)continue;const top=[...cnt].filter(([,c])=>c/n>=.85).map(([x])=>x);if(top.length)m.set(cid,{ids:top,gate});
+  }
+  return m;
+}
+function habFill(){
+  const H=habits();if(!H.size)return;const LN=lineage(),PP=ppSet();
+  /* never through a yes-or-no that is still open: a habit for Bart must not answer Mann */
+  for(const [cid,{ids,gate}] of H){const inC=x=>(LN.get(x)||[]).includes(cid)&&x!==cid,inG=xs=>!gate||xs.some(x=>(LN.get(x)||[x]).includes(gate));
+    if(PP.has(cid)){S.pers.forEach(P=>{const pr=P.prof&&profById(P.prof),xs=[...P.ids,...P.soft];if((pr&&pr.attrs.length)||xs.some(inC)||!inG(xs))return;for(const id of ids){P.soft.add(id);(P.why||(P.why=new Map())).set(id,{src:'hab',c:.5});}});}
+    else{const xs=[...S.hard,...S.soft,...S.ais];if(xs.some(inC)||!inG(xs))continue;for(const id of ids){S.soft.add(id);S.why.set(id,{src:'hab',c:.5});}}}
+}
+/* how sure a suggestion is, from where it came */
+function confOf(id,pi){const W=pi==null?S.why:(S.pers[pi]&&S.pers[pi].why);const w=W&&W.get(id);return w?w.c:S.soft.has(id)?.5:0;}
+function srcOf(id,pi){const W=pi==null?S.why:(S.pers[pi]&&S.pers[pi].why);const w=W&&W.get(id);return w?w.src:'';}
 function aiPanelBody(){
-  const inb=S.ready?inbox():[],done=inb.filter(f=>f.ai&&f.ai.v===AIV).length;
-  const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!inb.length?'Gerade ist nichts unsortiert.':done>=inb.length?'Alle '+plural(inb.length,'unsortierte Datei ist','unsortierten Dateien sind')+' erkannt.':'Erkannt: '+done+' von '+plural(inb.length,'unsortierten Datei','unsortierten Dateien')+(AI.busy?' …':'');
+  const L=S.ready?allLive():[],inb=L.filter(isIn),ok=f=>{const a=EA.get(f.id);return !!a&&a.v===AIV;},done=L.filter(ok).length,di=inb.filter(ok).length;
+  const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!L.length?'Noch keine Dateien.':done>=L.length?'Alle '+plural(L.length,'Datei ist','Dateien sind')+' erkannt.':di<inb.length?'Unsortierte zuerst: '+di+' von '+inb.length+' erkannt'+(AI.busy?' …':''):'Erkannt: '+done+' von '+plural(L.length,'Datei','Dateien')+(AI.busy?' …':'');
   return [h('h3',{text:'Bilderkennung'}),
-    h('p',{text:'Zählt die Personen und schätzt ihre Haarfarbe. Beim Sortieren sind die passenden Ordner dann schon vorausgewählt. Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 25 MB.'}),
+    h('p',{text:'Zählt die Personen an Körpern und Gesichtern, schätzt ihre Haarfarbe und vergleicht jedes Bild mit deinen schon sortierten. Beim Sortieren ist dann vorausgewählt, was dazu passt, und sichere Fragen werden übersprungen. Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 45 MB.'}),
     st?h('p',{class:'aist',id:'aist',text:st}):null,
     h('div',{class:'row'},h('button',{class:'btn'+(AI.on?'':' wh'),type:'button',id:'aib',onclick:()=>aiSet(!AI.on)},ico(AI.on?'x':'face'),AI.on?'Ausschalten':'Einschalten'),
       AI.on&&AI.st==='err'?h('button',{class:'btn sm',type:'button',id:'aire',onclick:()=>{AI.st='off';AI.lastIn=0;aiKick(0);aiDraw();}},ico('restore'),'Nochmal'):null)];
@@ -4138,6 +4490,7 @@ async function boot(){
     const fc=await getOne('meta','face');if(fc&&typeof fc.id==='string')S.face=fc;
     const dv=await getOne('meta','dev');if(dv&&typeof dv.id==='string')S.dev=dv.id;else{S.dev=newId()+newId();try{await tx(['meta'],t=>t.objectStore('meta').put({id:S.dev},'dev'));}catch(e){}}
     S.sy=readSy(await getOne('meta','sync'));
+    await emLoad();
     const el0=await getOne('meta','elo');if(el0&&Array.isArray(el0.l)){for(const e of el0.l)if(Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='number')ELO.m.set(e[0],[e[1],Math.max(0,+e[2]||0),Math.max(0,+e[3]||0)]);ELO.best=Math.max(0,+el0.best||0);}
     const dw0=await getOne('meta','dwell');if(dw0&&Array.isArray(dw0.l))for(const e of dw0.l)if(Array.isArray(e)&&typeof e[0]==='string')DW.m.set(e[0],[1,2,3,4,5].map(i=>Math.max(0,+e[i]||0)));
     const sn=await getOne('meta','seen');if(sn&&Array.isArray(sn.l)){for(const e of sn.l)if(Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='number')SEEN.m.set(e[0],[e[1],typeof e[2]==='number'&&e[2]>0?e[2]:1]);SEEN.since=+sn.since||[...SEEN.m.values()].reduce((x,o)=>Math.min(x,o[0]),Date.now());}
@@ -4151,7 +4504,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto};
+if(window.__ab===1)window.__ab={S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
