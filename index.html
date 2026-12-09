@@ -2207,7 +2207,7 @@ img.bqin{animation:bqSharp .48s var(--out)}
 .srvf{display:flex;gap:8px;margin:0 0 12px}
 .srvin{flex:1;min-width:0;height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.09);padding:0 12px;font:500 15px ui-monospace,monospace;color:#fff;outline:none}
 .srvin:focus-visible{box-shadow:0 0 0 2px #0a84ff}
-#srvtog>span:nth-child(2){flex:1}.ivsrc.lv-g{color:#30d158}.ivsrc.lv-y{color:#ffd60a}.ivsrc.lv-r{color:#ff6961}.ivsrc .lvd{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+#srvtog>span:nth-child(2){flex:1}.tplnew{color:#ffd60a!important;font-weight:600}.ivsrc.lv-g{color:#30d158}.ivsrc.lv-y{color:#ffd60a}.ivsrc.lv-r{color:#ff6961}.ivsrc .lvd{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 #srvtog>.tgl{flex:0 0 51px;width:51px}
 .srvst{margin:10px 0 12px;font:500 14.5px/1.4 var(--tx);color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -5852,8 +5852,8 @@ function ivHint(q,s){
   const f=S.files.get(S.cur),a=f&&(EA.get(f.id)||f.ai);
   if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n>=2&&(a.c||0)>=SUG_TIP)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+((a.c||0)>=SUG_PRE?'.':', ist sich aber nicht sicher.')+(womenRoot()?' Wie viele davon sind Frauen?':'');
   const tk=new Set(s.sug.map(sugSrc).filter(Boolean).map(k=>k==='series'?'prev':k)),tp=new Set(s.hint.map(sugSrc).filter(Boolean)),out=[];
-  if(tk.has('ai'))out.push('„Erkannt“ hat die Bilderkennung im Bild gesehen.');
-  if(tp.has('ai'))out.push('Bei „Unsicher erkannt“ ist sie sich nicht sicher: nur ein Tipp, nicht angekreuzt.');
+  if(tk.has('ai'))out.push('Grün: Die Bilderkennung ist sich sicher und hat angekreuzt.');
+  if(tp.has('ai'))out.push('Gelb heißt vielleicht, Rot unsicher: nur ein Tipp, nicht angekreuzt.');
   if(tk.has('learn'))out.push('„Gelernt“: so ähnliche Dateien hast du fast immer dort abgelegt.');
   if(tp.has('learn'))out.push('„Unsicher gelernt“: so ähnliche liegen oft dort, nur ein Tipp.');
   if(tk.has('prev'))out.push('„Wie davor“ kommt vom Bild davor.');
@@ -6247,7 +6247,7 @@ const AISKIP=new Set();try{for(const x of JSON.parse(localStorage.getItem('ablag
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{}),...(a.zs&&typeof a.zs==='object'?{zs:Object.fromEntries(Object.entries(a.zs).filter(([k,v])=>typeof k==='string'&&k.length<60&&k.includes('|')&&isFinite(v)&&v>0&&v<=1).slice(0,80).map(([k,v])=>[k,+v]))}:{}),...(+a.zsv>0?{zsv:+a.zsv}:{})};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{}),...(a.zs&&typeof a.zs==='object'?{zs:Object.fromEntries(Object.entries(a.zs).filter(([k,v])=>typeof k==='string'&&k.length<60&&k.includes('|')&&isFinite(v)&&v>0&&v<=1).slice(0,160).map(([k,v])=>[k,+v]))}:{}),...(+a.zsv>0?{zsv:+a.zsv}:{})};}
 /* what was recognised, and the picture as numbers: kept beside the file, so sorted files themselves stay untouched */
 const EM=new Map(),EA=new Map();
 function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
@@ -6580,6 +6580,7 @@ function aiCands(f,noLearn){
   }
   if(a)aiObjCand(a,cand);
   if(a)aiZsCand(a,cand);
+  aiPixCand(f,a,cand);
   if(!noLearn)for(const [id,c] of learnCand(f))cand.push([id,c,'learn']);
   return cand;
 }
@@ -7811,17 +7812,32 @@ const TPLW=[
     ['Brustgröße','🍒',[['Klein','🔹'],['Mittel','🔷'],['Groß','🟦'],['Sehr groß','💎']]],
     ['Natürlich / Operiert','🌿',[['Natürlich','🌿'],['Operiert','🩺']]],
     ['Intimrasur','🌸',[['Rasiert','🪒'],['Gestutzt','✂️'],['Behaart','🌿']]],
-    ['Po-Form','🍑',[['Klein','🔹'],['Rund','🟠'],['Groß','🟦']]]]],
+    ['Po-Form','🍑',[['Klein','🔹'],['Rund','🟠'],['Groß','🟦']]],
+    ['Haut','💧',[['Nass','💦'],['Geölt','✨']]]]],
   ['Figur & Merkmale','🧍',[
     ['Figur','🏃',[['Schlank','🧍'],['Sportlich','🏃'],['Kurvig','⏳'],['Muskulös','💪'],['Kräftig','🏋️']]],
     ['Körpergröße','📏',[['Klein','🔹'],['Mittel','🔷'],['Groß','🟦']]],
-    ['Tattoos','🖋️',YN],['Piercings','💍',YN],['Brille','👓',YN]]],
+    ['Tattoos','🖋️',YN],['Piercings','💍',YN],['Brille','👓',YN],
+    ['Schmuck','💎',YN]]],
+  ['Pose & Gesicht','🤸',[
+    ['Pose','🤸',[['Stehend','🧍'],['Sitzend','🪑'],['Liegend','🛌'],['Kniend','🧎'],['Auf allen Vieren','🐾'],['Hockend','⬇️']]],
+    ['Gesicht zu sehen','🙂',YN],
+    ['Ausdruck','😊',[['Lächelt','😊'],['Lacht','😄'],['Ernst','😐'],['Verführerisch','😏'],['Mund offen','😮'],['Augen zu','😌']]],
+    ['Blick','👀',[['In die Kamera','📷'],['Woanders hin','↗️']]],
+    ['Make-up','💄',[['Natürlich','🌿'],['Dezent','💄'],['Kräftig','💋']]],
+    ['Sommersprossen','🌟',YN]]],
   ['Outfit & Ansicht','👙',[
-    ['Outfit','👙',[['Nackt','✨'],['Unterwäsche','🩲'],['Dessous','🎀'],['Bikini','👙'],['Angezogen','👗'],['Kostüm','🎭']]],
-    ['Ansicht','📷',[['Von vorne','⬆️'],['Von hinten','⬇️'],['Von der Seite','↔️'],['Von oben','🔝'],['Nahaufnahme','🔍'],['Spiegel-Selfie','🤳']]]]],
-  ['Ort','📍',[['Bett','🛏️'],['Sofa','🛋️'],['Bad','🛁'],['Küche','🍳'],['Auto','🚗'],['Draußen','🌳']]],
+    ['Outfit','👙',[['Nackt','✨'],['Unterwäsche','🩲'],['Dessous','🎀'],['Bikini','👙'],['Angezogen','👕'],['Kostüm','🎭'],['Kleid','👗'],['Sportkleidung','🏃'],['Nachtwäsche','🌙'],['Handtuch','🧖'],['Uniform','🪖']]],
+    ['Ansicht','📷',[['Von vorne','⬆️'],['Von hinten','⬇️'],['Von der Seite','↔️'],['Von oben','🔝'],['Nahaufnahme','🔍'],['Ganzkörper','🧍'],['Spiegel-Selfie','🤳'],['Selfie','📱']]],
+    ['Strümpfe','🧦',[['Halterlose','🦵'],['Netzstrümpfe','🕸️'],['Strumpfhose','🧦'],['Kniestrümpfe','🧦']]],
+    ['Schuhe','👠',[['High Heels','👠'],['Stiefel','👢'],['Sneaker','👟'],['Barfuß','🦶']]],
+    ['Stoff','🧵',[['Spitze','🕸️'],['Latex & Leder','🖤'],['Netz','🔳'],['Durchsichtig','🫧'],['Satin','✨']]],
+    ['Outfit-Farbe','🎨',[['Schwarz','⬛'],['Weiß','⬜'],['Rot','🟥'],['Pink','🩷'],['Blau','🟦'],['Bunt','🌈']]]]],
+  ['Ort','📍',[['Bett','🛏️'],['Sofa','🛋️'],['Bad','🛁'],['Küche','🍳'],['Auto','🚗'],['Draußen','🌳'],['Pool','🏊'],['Strand','🏖️'],['Natur','🌲'],['Büro','💼'],['Fitnessstudio','🏋️']]],
+  ['Licht','💡',[['Tageslicht','☀️'],['Kunstlicht','💡'],['Dunkel','🌑'],['Neon','🌈'],['Schwarz-Weiß','⚫']]],
   ['Sex & Aktivitäten','🔥',[
-    ['Was passiert','🔥',[['Posieren','📸'],['Selbstbefriedigung','✋'],['Oral','👄'],['Sex','❤️‍🔥'],['Anal','🍑'],['Spielzeug','🧸'],['Frau mit Frau','👭']]],
+    ['Was passiert','🔥',[['Posieren','📸'],['Selbstbefriedigung','✋'],['Oral','👄'],['Sex','❤️‍🔥'],['Anal','🍑'],['Spielzeug','🧸'],['Frau mit Frau','👭'],['Küssen','💋'],['Ausziehen','👚'],['Massage','💆']]],
+    ['Stellung','🛏️',[['Missionar','⬆️'],['Doggy','🐕'],['Reiten','🏇'],['Löffelchen','🥄'],['Stehend','🧍']]],
     ['Rolle','👑',[['Dominant','👑'],['Devot','🙇']]],
     ['Stil','🎭',[['Vanilla','🍦'],['Romantisch','💕'],['Erotisch','🔥'],['Fetisch','👠'],['BDSM','⛓️'],['Cosplay','🦸'],['Rollenspiel','🎭'],['Voyeuristisch','👀'],['Comedy / Parodie','😂']]]]],
   TPL.find(x=>x[0]==='Videoeigenschaften'),
@@ -7831,12 +7847,13 @@ const TPLOLD=['Personen & Anzahl','Aussehen','Genre'];
 const womenRoot=()=>kidsOf(null).find(fa=>norm(fa.name)==='frauen'&&kidsOf(fa.id).some(k=>k.pn))||null;
 const tplWHasOld=()=>TPLOLD.some(n=>kidsOf(null).some(fa=>norm(fa.name)===norm(n)));
 function tplPanel(){
-  const all=TPLW.every(x=>kidsOf(null).some(fa=>norm(fa.name)===norm(x[0]))),old=tplWHasOld();
+  const all=TPLW.every(x=>kidsOf(null).some(fa=>norm(fa.name)===norm(x[0]))),old=tplWHasOld(),miss=tplNeed(TPLW,null),any=TPLW.some(x=>kidsOf(null).some(fa=>norm(fa.name)===norm(x[0])));
   return h('div',{class:'panel gls tplp',id:'tplp'},h('h3',{text:'Ordnersystem für Frauen'}),
-    h('p',{text:'Alles beschreibt die Frauen im Bild, ein Mann daneben zählt nicht mit: Frauen, Alter (18+), Haare, Körper, Figur & Merkmale, Outfit & Ansicht, Sex & Aktivitäten, Videoeigenschaften und Organisation, jeweils mit Unterordnern.'}),
+    h('p',{text:'Alles beschreibt die Frauen im Bild, ein Mann daneben zählt nicht mit: Frauen, Alter (18+), Haare, Körper, Figur & Merkmale, Pose & Gesicht, Outfit & Ansicht, Ort, Licht, Sex & Aktivitäten, Videoeigenschaften und Organisation, jeweils mit Unterordnern.'}),
+    any&&miss&&!old?h('p',{class:'tplnew',text:'Neu dazugekommen: '+plural(miss,'Ordner','Ordner')+', zum Beispiel Pose, Ausdruck, Licht, Schuhe, Strümpfe und mehr Orte. Was du schon einsortiert hast, bleibt, wie es ist.'}):null,
     old?h('p',{text:'Dein bisheriges System zieht mit um: Was schon einsortiert ist, bleibt drin. Duo, Trio und Gruppe fallen weg, die Zahl der Frauen wählst du neu, am schnellsten unter Nachsortieren.'}):null,
     old&&DEV==='iPad'?h('p',{text:'Stell am besten zuerst auf dem iPhone um und mach dort eine Sicherung. Das iPad übernimmt es beim nächsten Abgleich.'}):null,
-    h('button',{class:'btn'+(all&&!old?'':' wh'),type:'button',id:'tplb',onclick:tplWApply},ico(all&&!old?'restore':'plus'),old?'Umstellen':all?'Fehlende ergänzen':'Anlegen'));
+    h('button',{class:'btn'+(all&&!old&&!miss?'':' wh'),type:'button',id:'tplb',onclick:tplWApply},ico(all&&!old&&!miss?'restore':'plus'),old?'Umstellen':!any?'Anlegen':miss?'Neue Ordner ergänzen':'Fehlende ergänzen'));
 }
 /* the old system moves into the new one: folders are hung elsewhere, so every file stays where it was sorted */
 function tplWApply(){
@@ -8727,8 +8744,11 @@ function artCards23(C){const {L}=C;return [card('galb','galaxy','Bilder-Galaxie'
 
 /* ---------- Interview mit Sinn: eine Frage kommt nur, wenn die Antwort davor sie möglich macht ---------- */
 /* [Frage, hängt ab von Ordner, braucht eine dieser Antworten] */
+const IVCLOTH=['Unterwäsche','Dessous','Bikini','Angezogen','Kostüm','Kleid','Sportkleidung','Nachtwäsche','Uniform'];
 const IVDEP=[['Brustgröße','Nackt zu sehen',['Brüste']],['Natürlich / Operiert','Nackt zu sehen',['Brüste']],['Intimrasur','Nackt zu sehen',['Vagina']],['Po-Form','Nackt zu sehen',['Po']],
-  ['Rolle','Was passiert',['Oral','Sex','Anal','Frau mit Frau']]];
+  ['Rolle','Was passiert',['Oral','Sex','Anal','Frau mit Frau']],['Stellung','Was passiert',['Sex','Anal']],
+  ['Ausdruck','Gesicht zu sehen',['Ja']],['Blick','Gesicht zu sehen',['Ja']],['Make-up','Gesicht zu sehen',['Ja']],['Sommersprossen','Gesicht zu sehen',['Ja']],
+  ['Stoff','Outfit',IVCLOTH],['Outfit-Farbe','Outfit',IVCLOTH]];
 /* einzelne Antworten, die nach einer anderen keinen Sinn ergeben: [Frage, Antwort, braucht (Ordner, Antworten; null = irgendeine), oder schließt aus (Ordner, Antworten)] */
 const IVOPT=[['Outfit','Nackt',['Nackt zu sehen',null],null],['Was passiert','Frau mit Frau',null,['Frauen',['1 Frau']]]];
 const ivFa=n=>S.faecher.find(fa=>!fa.auto&&norm(fa.name)===norm(n)&&hasKids(fa.id))||null;
@@ -8893,62 +8913,104 @@ setTimeout(()=>srvRun(Date.now()-SRV.last>60000),5000);
 /* ---------- Laptop-Modus: dieselbe App läuft unsichtbar auf dem Laptop und erkennt dort alles ---------- */
 /* ---------- Erkennung auf dem Laptop: zusätzlich alles, was sich im Bild sehen lässt (CLIP), mit Sicherheit in Grün, Gelb, Rot ---------- */
 /* never: age, who someone is, whether someone is a man or a woman */
-const ZSV=1,ZSM='Xenova/clip-vit-base-patch16',TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
-/* [folder, kind, [[subfolder, what it looks like, what it looks like without]], other looks, only when] */
+const ZSV=2,ZSMS=['Xenova/clip-vit-large-patch14','Xenova/clip-vit-base-patch16'],TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
+/* what the laptop looks for. p: folder, k: one (one of them), pair (each yes or no), yn (yes or no folder)
+   o: [subfolder, how it looks (several ways of saying it), how it looks without]; x: other looks that are none of them
+   all: also without a person; face: only with a face; need: only when that is seen; max: in a video, once is enough
+   never: age, who someone is, whether someone is a man or a woman */
+const P_=s=>Array.isArray(s)?s:[s];
 const ZSG=[
-  ['Ort','one',[['Bett','a photo taken on a bed'],['Sofa','a photo taken on a sofa or couch'],['Bad','a photo taken in a bathroom or shower'],['Küche','a photo taken in a kitchen'],['Auto','a photo taken inside a car'],['Draußen','a photo taken outdoors in nature or on a street']],['a photo taken in an indoor room','a photo with a plain studio background'],null,1],
-  ['Outfit','one',[['Nackt','a photo of a completely naked person'],['Unterwäsche','a photo of a person in plain underwear'],['Dessous','a photo of a person in lingerie'],['Bikini','a photo of a person in a bikini or swimsuit'],['Angezogen','a photo of a person wearing normal clothes'],['Kostüm','a photo of a person in a costume']]],
-  ['Ansicht','one',[['Von vorne','a photo of a person facing the camera'],['Von hinten','a photo of a person seen from behind'],['Von der Seite','a photo of a person seen from the side'],['Von oben','a photo of a person taken from above'],['Nahaufnahme','a close-up photo of part of a body'],['Spiegel-Selfie','a mirror selfie taken with a phone']]],
-  ['Frisur','one',[['Offen','a person with loose open hair'],['Zopf','a person with a ponytail or braid'],['Dutt','a person with hair in a bun'],['Locken','a person with curly hair']],['a person with short hair']],
-  ['Nackt zu sehen','pair',[['Brüste','a photo showing bare breasts','a photo where the chest is covered by clothes'],['Vagina','a photo showing exposed genitals','a photo where the genitals are covered by clothes'],['Po','a photo showing a bare butt','a photo where the butt is covered by clothes']]],
-  ['Brustgröße','one',[['Klein','a person with small breasts'],['Mittel','a person with medium sized breasts'],['Groß','a person with large breasts'],['Sehr groß','a person with very large breasts']],null,['Nackt zu sehen','Brüste']],
-  ['Intimrasur','one',[['Rasiert','a shaved pubic area'],['Gestutzt','trimmed pubic hair'],['Behaart','natural unshaved pubic hair']],null,['Nackt zu sehen','Vagina']],
-  ['Figur','one',[['Schlank','a photo of a slim person'],['Sportlich','a photo of an athletic toned person'],['Kurvig','a photo of a curvy person'],['Muskulös','a photo of a very muscular person'],['Kräftig','a photo of a heavyset person']]],
-  ['Tattoos','yn',[['Ja','a person with visible tattoos on the skin','a person with plain skin without tattoos']]],
-  ['Piercings','yn',[['Ja','a person with visible body piercings','a person without any piercings']]],
-  ['Was passiert','one',[['Posieren','a person posing for a photo'],['Selbstbefriedigung','a person masturbating'],['Oral','people having oral sex'],['Sex','people having sex'],['Anal','people having anal sex'],['Spielzeug','a person using a sex toy']]]];
-const ZS={eng:null,load:null,err:'',failT:0};
+  {p:'Ort',k:'one',all:1,o:[['Bett',['a photo taken on a bed','a person lying on a bed with sheets and pillows']],['Sofa',['a photo taken on a sofa','a person on a couch in a living room']],['Bad',['a photo taken in a bathroom','a person in a shower or bathtub']],['Küche',['a photo taken in a kitchen']],['Auto',['a photo taken inside a car','a person sitting in a car seat']],['Draußen',['a photo taken outdoors on a street or terrace']],['Pool',['a photo taken at a swimming pool']],['Strand',['a photo taken on a sandy beach by the sea']],['Natur',['a photo taken in nature with trees and grass','a person in a forest or on a meadow']],['Büro',['a photo taken in an office','a person at a desk in an office']],['Fitnessstudio',['a photo taken in a gym with fitness equipment']]],x:['a photo taken in an indoor room','a photo with a plain studio background']},
+  {p:'Licht',k:'one',all:1,o:[['Tageslicht',['a photo in natural daylight','a bright sunny photo']],['Kunstlicht',['a photo lit by warm indoor lamps']],['Dunkel',['a dark photo with very little light','a photo taken at night']],['Neon',['a photo lit with colorful neon light']]]},
+  {p:'Outfit',k:'one',o:[['Nackt',['a photo of a completely naked person','a nude person without any clothes']],['Unterwäsche',['a person in plain underwear','a person wearing simple panties and a bra']],['Dessous',['a person in lingerie','a person wearing a lace lingerie set']],['Bikini',['a person in a bikini','a person wearing a swimsuit']],['Angezogen',['a person wearing everyday clothes','a person in a t-shirt and jeans']],['Kostüm',['a person in a costume','a person in cosplay']],['Kleid',['a person wearing a dress']],['Sportkleidung',['a person in sportswear','a person in leggings and a sports bra']],['Nachtwäsche',['a person in pajamas or a nightgown']],['Handtuch',['a person wrapped in a towel']],['Uniform',['a person in a uniform like a nurse or police uniform']]]},
+  {p:'Ansicht',k:'one',o:[['Von vorne',['a photo of a person facing the camera']],['Von hinten',['a photo of a person seen from behind']],['Von der Seite',['a photo of a person seen from the side']],['Von oben',['a photo of a person taken from above']]]},
+  {p:'Ansicht',k:'one',o:[['Nahaufnahme',['a close-up photo of part of a body']],['Ganzkörper',['a full body photo of a person from head to toe']]],x:['a photo of a person from the waist up']},
+  {p:'Ansicht',k:'one',o:[['Spiegel-Selfie',['a mirror selfie taken with a phone']],['Selfie',['a selfie taken at arm\'s length']]],x:['a photo of a person taken by someone else']},
+  {p:'Aufnahme',k:'one',o:[['POV',['a point of view photo seen through the eyes of the photographer']],['Studio',['a photo taken in a photo studio with a backdrop']]],x:['a normal photo of a person']},
+  {p:'Produktionsart',k:'one',all:1,o:[['Amateur',['an amateur smartphone photo','a casual phone snapshot']],['Professionell',['a professional photoshoot with studio lighting']]]},
+  {p:'Pose',k:'one',o:[['Stehend',['a person standing']],['Sitzend',['a person sitting']],['Liegend',['a person lying down']],['Kniend',['a person kneeling']],['Auf allen Vieren',['a person on all fours on hands and knees']],['Hockend',['a person squatting']]]},
+  {p:'Ausdruck',k:'one',face:1,o:[['Lächelt',['a person smiling']],['Lacht',['a person laughing out loud']],['Ernst',['a person with a serious face']],['Verführerisch',['a person with a seductive look']],['Mund offen',['a person with an open mouth']],['Augen zu',['a person with closed eyes']]]},
+  {p:'Blick',k:'one',face:1,o:[['In die Kamera',['a person looking directly into the camera']],['Woanders hin',['a person looking away from the camera']]]},
+  {p:'Make-up',k:'one',face:1,o:[['Natürlich',['a face without makeup']],['Dezent',['a face with light natural makeup']],['Kräftig',['a face with heavy makeup and red lipstick']]]},
+  {p:'Frisur',k:'one',o:[['Offen',['a person with loose open hair']],['Zopf',['a person with a ponytail or braid']],['Dutt',['a person with hair in a bun']],['Locken',['a person with curly hair']]],x:['a person with short hair']},
+  {p:'Nackt zu sehen',k:'pair',max:1,o:[['Brüste','a photo showing bare breasts','a photo where the chest is covered by clothes'],['Vagina','a photo showing exposed genitals','a photo where the genitals are covered by clothes'],['Po','a photo showing a bare butt','a photo where the butt is covered by clothes']]},
+  {p:'Brustgröße',k:'one',need:['Nackt zu sehen',['Brüste']],o:[['Klein',['a person with small breasts']],['Mittel',['a person with medium sized breasts']],['Groß',['a person with large breasts']],['Sehr groß',['a person with very large breasts']]]},
+  {p:'Intimrasur',k:'one',need:['Nackt zu sehen',['Vagina']],o:[['Rasiert',['a shaved pubic area']],['Gestutzt',['trimmed pubic hair']],['Behaart',['natural unshaved pubic hair']]]},
+  {p:'Haut',k:'pair',o:[['Nass','a person with wet skin and wet hair','a person with dry skin'],['Geölt','a person with shiny oiled skin','a person with matte natural skin']]},
+  {p:'Figur',k:'one',o:[['Schlank',['a photo of a slim person']],['Sportlich',['a photo of an athletic toned person']],['Kurvig',['a photo of a curvy person']],['Muskulös',['a photo of a very muscular person']],['Kräftig',['a photo of a heavyset person']]]},
+  {p:'Tattoos',k:'yn',o:[['Ja','a person with visible tattoos on the skin','a person with plain skin without tattoos']]},
+  {p:'Piercings',k:'yn',o:[['Ja','a person with visible body piercings','a person without any piercings']]},
+  {p:'Sommersprossen',k:'yn',face:1,o:[['Ja','a face with many freckles','a face with clear skin without freckles']]},
+  {p:'Schmuck',k:'yn',o:[['Ja','a person wearing jewelry like a necklace or earrings','a person without any jewelry']]},
+  {p:'Strümpfe',k:'one',o:[['Halterlose',['a person wearing thigh-high stockings']],['Netzstrümpfe',['a person wearing fishnet stockings']],['Strumpfhose',['a person wearing pantyhose or tights']],['Kniestrümpfe',['a person wearing knee-high socks']]],x:['a person with bare legs','a photo where the legs are not visible']},
+  {p:'Schuhe',k:'one',o:[['High Heels',['a person wearing high heels']],['Stiefel',['a person wearing boots']],['Sneaker',['a person wearing sneakers']],['Barfuß',['a person standing barefoot']]],x:['a photo where the feet are not visible']},
+  {p:'Stoff',k:'one',o:[['Spitze',['clothing made of lace']],['Latex & Leder',['clothing made of latex or leather']],['Netz',['fishnet or mesh clothing']],['Durchsichtig',['see-through sheer clothing']],['Satin',['shiny satin or silk clothing']]],x:['plain cotton clothing','a naked person']},
+  {p:'Outfit-Farbe',k:'one',o:[['Schwarz',['a person wearing black clothes']],['Weiß',['a person wearing white clothes']],['Rot',['a person wearing red clothes']],['Pink',['a person wearing pink clothes']],['Blau',['a person wearing blue clothes']],['Bunt',['a person wearing colorful patterned clothes']]],x:['a naked person']},
+  {p:'Was passiert',k:'one',max:1,o:[['Posieren',['a person posing for a photo']],['Selbstbefriedigung',['a person masturbating']],['Oral',['people having oral sex']],['Sex',['people having sex']],['Anal',['people having anal sex']],['Spielzeug',['a person using a sex toy']],['Küssen',['two people kissing']],['Ausziehen',['a person undressing']],['Massage',['a person getting a massage']]]},
+  {p:'Stellung',k:'one',max:1,need:['Was passiert',['Sex','Anal'],.4],o:[['Missionar',['a couple having sex in missionary position']],['Doggy',['a couple having sex in doggy style position']],['Reiten',['a person riding on top of their partner during sex']],['Löffelchen',['a couple having sex lying on their sides']],['Stehend',['a couple having sex while standing']]]}];
+const ZS={eng:null,load:null,err:'',failT:0,model:''};
 const zsN=v=>{let s=0;for(let i=0;i<v.length;i++)s+=v[i]*v[i];s=Math.sqrt(s)||1;const o=new Float32Array(v.length);for(let i=0;i<v.length;i++)o[i]=v[i]/s;return o;};
+const zsPrompts=()=>{const ps=[];for(const g of ZSG){for(const o of g.o){ps.push(...P_(o[1]));if(o[2])ps.push(...P_(o[2]));}for(const x of g.x||[])ps.push(x);}return [...new Set(ps)];};
 function zsEngine(){
   if(ZS.eng)return Promise.resolve(ZS.eng);
   if(!ZS.load)ZS.load=(async()=>{
     const T=await import(TFJ);T.env.allowLocalModels=false;
-    const proc=await T.AutoProcessor.from_pretrained(ZSM),tok=await T.AutoTokenizer.from_pretrained(ZSM);
-    const vis=await T.CLIPVisionModelWithProjection.from_pretrained(ZSM,{dtype:'q8'}),txt=await T.CLIPTextModelWithProjection.from_pretrained(ZSM,{dtype:'q8'});
-    const ps=[];for(const g of ZSG){for(const o of g[2]){ps.push(o[1]);if(o[2])ps.push(o[2]);}for(const x of g[3]||[])ps.push(x);}
-    const uniq=[...new Set(ps)],emb=new Map();
-    for(let i=0;i<uniq.length;i+=16){const part=uniq.slice(i,i+16),inp=tok(part,{padding:true,truncation:true}),{text_embeds:e}=await txt(inp),d=e.dims[1];part.forEach((p,k)=>emb.set(p,zsN(e.data.slice(k*d,(k+1)*d))));}
-    ZS.eng={T,proc,vis,emb};ZS.err='';return ZS.eng;
+    try{if(self.crossOriginIsolated)T.env.backends.onnx.wasm.numThreads=Math.max(1,Math.min(8,(navigator.hardwareConcurrency||4)-1));}catch(e){}
+    let err;
+    /* the larger model sees better; if it does not fit, the smaller one */
+    for(const M of ZSMS){try{
+      const proc=await T.AutoProcessor.from_pretrained(M),tok=await T.AutoTokenizer.from_pretrained(M);
+      const vis=await T.CLIPVisionModelWithProjection.from_pretrained(M,{dtype:'q8'}),txt=await T.CLIPTextModelWithProjection.from_pretrained(M,{dtype:'q8'});
+      const uniq=zsPrompts(),emb=new Map();
+      for(let i=0;i<uniq.length;i+=16){const part=uniq.slice(i,i+16),inp=tok(part,{padding:true,truncation:true}),{text_embeds:e}=await txt(inp),d=e.dims[1];part.forEach((p,k)=>emb.set(p,zsN(e.data.slice(k*d,(k+1)*d))));}
+      ZS.eng={T,proc,vis,emb};ZS.model=M;ZS.err='';return ZS.eng;}catch(e){err=e;}}
+    throw err;
   })().catch(e=>{ZS.load=null;ZS.failT=Date.now();ZS.err=String(e&&e.message||e).slice(0,160);throw e;});
   return ZS.load;
 }
 async function zsImg(E,c){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const im=await E.T.RawImage.fromBlob(b),inp=await E.proc(im),{image_embeds:e}=await E.vis(inp);return zsN(e.data);}
-function zsScore(E,ve,people){
-  const dot=p=>{const t=E.emb.get(p);let s=0;for(let i=0;i<t.length;i++)s+=t[i]*ve[i];return s*100;},out={};
-  for(const g of ZSG){if(!people&&!g[5])continue;const P=norm(g[0]);
-    if(g[1]==='one'){const l=[...g[2].map(o=>o[1]),...(g[3]||[])].map(dot),m=Math.max(...l),ex=l.map(x=>Math.exp(x-m)),s=ex.reduce((a,b)=>a+b,0);g[2].forEach((o,i)=>{out[P+'|'+norm(o[0])]=ex[i]/s;});}
-    else for(const o of g[2]){const p=1/(1+Math.exp(dot(o[2])-dot(o[1])));out[P+'|'+norm(o[0])]=p;if(g[1]==='yn')out[P+'|nein']=1-p;}}
+/* several ways of saying the same thing count as one: their mean */
+function zsText(E,ps){ps=P_(ps);if(ps.length===1)return E.emb.get(ps[0]);const d=E.emb.get(ps[0]).length,m=new Float32Array(d);for(const p of ps){const t=E.emb.get(p);for(let i=0;i<d;i++)m[i]+=t[i];}return zsN(m);}
+function zsScore(E,ve,ctx){
+  const dot=ps=>{const t=zsText(E,ps);let s=0;for(let i=0;i<t.length;i++)s+=t[i]*ve[i];return s*100;},out={};
+  for(const g of ZSG){if(!ctx.people&&!g.all)continue;if(g.face&&!ctx.face)continue;const P=norm(g.p);
+    if(g.k==='one'){const l=[...g.o.map(o=>o[1]),...(g.x||[])].map(dot),m=Math.max(...l),ex=l.map(x=>Math.exp(x-m)),s=ex.reduce((a,b)=>a+b,0);g.o.forEach((o,i)=>{out[P+'|'+norm(o[0])]=ex[i]/s;});}
+    else for(const o of g.o){const p=1/(1+Math.exp(dot(o[2])-dot(o[1])));out[P+'|'+norm(o[0])]=p;if(g.k==='yn')out[P+'|nein']=1-p;}}
+  /* a beach or a meadow is also outside */
+  if('ort|draussen' in out)out['ort|draussen']=Math.min(1,out['ort|draussen']+(out['ort|strand']||0)+(out['ort|natur']||0));
   return out;
 }
-/* what the picture shows, averaged over a video's moments; without a person only the place */
-async function zsRun(f,people){
-  const E=await zsEngine(),cs=[];
+/* what the picture shows; in a video over three moments (the mean, or once is enough); without a person only place and light */
+async function zsRun(f,a){
+  const E=await zsEngine(),cs=[],ctx={people:!!(a&&a.n>0),face:!!(a&&a.nf>0)};
   try{
     if(isVid(f)){for(const c of await aiVidFrames(f,[.2,.5,.8],640))cs.push(c);}else{const c=await aiBig(f);if(c)cs.push(c);}
-    if(!cs.length)return null;const acc={};
-    for(const c of cs){const r=zsScore(E,await zsImg(E,c),people);for(const k in r)acc[k]=(acc[k]||0)+r[k]/cs.length;}
-    for(const g of ZSG)if(g[4]&&(acc[norm(g[4][0])+'|'+norm(g[4][1])]||0)<.6)for(const o of g[2])delete acc[norm(g[0])+'|'+norm(o[0])];
+    if(!cs.length)return null;const sum={},mx={},rs=[];
+    for(const c of cs)rs.push(zsScore(E,await zsImg(E,c),ctx));
+    for(const r of rs)for(const k in r){sum[k]=(sum[k]||0)+r[k]/rs.length;mx[k]=Math.max(mx[k]||0,r[k]);}
+    const acc={};for(const g of ZSG){const P=norm(g.p);for(const o of g.o){const k=P+'|'+norm(o[0]);if(k in sum)acc[k]=g.max?mx[k]:sum[k];}if(g.k==='yn'&&(P+'|nein') in sum)acc[P+'|nein']=sum[P+'|nein'];}
+    for(const g of ZSG)if(g.need){const [np,nc,min]=g.need,got=nc.reduce((s,c)=>s+(acc[norm(np)+'|'+norm(c)]||0),0);if(got<(min||.6))for(const o of g.o)delete acc[norm(g.p)+'|'+norm(o[0])];}
     const zs={};for(const k in acc)if(acc[k]>=.2)zs[k]=Math.round(acc[k]*100)/100;return zs;
   }finally{for(const c of cs){c.width=0;c.height=0;}}
 }
 /* on the phone: what the laptop saw becomes suggestions; green when it is really sure, yellow maybe, red unsure */
+const ZSPAIR=new Set(ZSG.filter(g=>g.k!=='one').map(g=>norm(g.p)));
 function aiZsCand(a,cand){
   const zs=a&&a.zs;if(!zs)return;
   for(const k in zs){const p=+zs[k],i=k.indexOf('|');if(!(p>0)||i<1)continue;const P=k.slice(0,i),C=k.slice(i+1);
     const par=S.faecher.find(x=>norm(x.name)===P&&kidsOf(x.id).length);if(!par)continue;
     const fa=kidsOf(par.id).find(x=>norm(x.name)===C);if(!fa)continue;
-    const pair=P==='nackt zu sehen'||P==='tattoos'||P==='piercings',c=pair?(p>=.85?.88:p>=.72?.66:p>=.62?.5:0):(p>=.7?.88:p>=.5?.66:p>=.35?.5:0);
+    const c=ZSPAIR.has(P)?(p>=.85?.88:p>=.72?.66:p>=.62?.5:0):(p>=.7?.88:p>=.5?.66:p>=.35?.5:0);
     if(c)cand.push([fa.id,c]);}
+}
+/* what any device can tell from the picture itself: a face to be seen, black and white, dark */
+function aiPixCand(f,a,cand){
+  const kid=(p,n)=>{const P=S.faecher.find(x=>norm(x.name)===norm(p)&&kidsOf(x.id).length);return P?kidsOf(P.id).find(x=>norm(x.name)===norm(n)):null;};
+  if(a&&a.n>=1&&(a.c||0)>=SUG_TIP){const ja=kid('Gesicht zu sehen','Ja'),nein=kid('Gesicht zu sehen','Nein');
+    if(a.nf>=1&&ja)cand.push([ja.id,Math.min(.9,(a.c||0)+.05)]);else if(!a.nf&&nein)cand.push([nein.id,.62]);}
+  if(f&&f.bq){try{const b=atob(f.bq);if(b.length===108){let sp=0;for(let i=0;i<36;i++){const r=b.charCodeAt(i*3),g=b.charCodeAt(i*3+1),bl=b.charCodeAt(i*3+2);sp=Math.max(sp,Math.max(r,g,bl)-Math.min(r,g,bl));}
+    const bw=kid('Licht','Schwarz-Weiß');if(bw&&sp<=5)cand.push([bw.id,.9]);else if(bw&&sp<=9)cand.push([bw.id,.62]);}}catch(e){}}
+  if(f&&Array.isArray(f.qa)){const dk=kid('Licht','Dunkel');if(dk&&f.qa[1]<30)cand.push([dk.id,.85]);else if(dk&&f.qa[1]<50)cand.push([dk.id,.62]);}
 }
 function aiLvOf(id){const w=S.why.get(id)||S.hint.get(id);if(!w||(w.src&&w.src!=='ai'))return '';return w.c>=SUG_PRE?'g':w.c>=.6?'y':'r';}
 const zsOk=()=>!ZS.failT||Date.now()-ZS.failT>30*60000;
@@ -8959,7 +9021,7 @@ async function srvMain(){
   const say=(t,keep)=>{lines.unshift(new Date().toLocaleTimeString()+'  '+t);lines.length=Math.min(lines.length,60);out.textContent=lines.join('\n');if(keep)srvF('/api/log',{method:'POST',body:String(t)},10000).catch(()=>{});};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   try{DBH=await idbOpen();await tx(['files','blobs','thumbs','meta'],t=>{for(const k of ['files','blobs','thumbs','meta'])t.objectStore(k).clear();});}catch(e){say('Kein Speicher: '+(e&&e.message));return;}
-  if(zsOk())zsEngine().then(()=>say('Erweiterte Erkennung ist bereit',1),e=>say('Erweiterte Erkennung lädt nicht: '+(e&&e.message||e),1));
+  if(zsOk())zsEngine().then(()=>say('Erweiterte Erkennung ist bereit ('+ZS.model.split('/').pop()+(self.crossOriginIsolated?', mehrere Kerne':'')+')',1),e=>say('Erweiterte Erkennung lädt nicht: '+(e&&e.message||e),1));
   let eng=null,done=0;
   for(;;){
     let id=null;
@@ -8975,7 +9037,7 @@ async function srvMain(){
         say('Nicht erkannt: '+name+' ('+(e&&e.message||'Fehler')+')');res={a:{v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now(),ob:{}},q:null,err:1};}
       /* nothing seen and no picture numbers: the laptop could not open the file (a video format, say); the phones keep their own look then */
       if(!res.q&&eng&&eng.emb&&!res.a.n)res.err=1;
-      if(!res.err&&zsOk()){try{const zs=await zsRun(f,res.a.n>0);res.a.zsv=ZSV;if(zs)res.a.zs=zs;}catch(e){say('Mehr erkennen geht gerade nicht: '+(e&&e.message||e),1);}}
+      if(!res.err&&zsOk()){try{const zs=await zsRun(f,res.a);res.a.zsv=ZSV;if(zs)res.a.zs=zs;}catch(e){say('Mehr erkennen geht gerade nicht: '+(e&&e.message||e),1);}}
       await srvF('/api/ai/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:res.a,q:res.q?Array.from(res.q):null,t:Date.now(),...(res.err?{err:1}:{})})});
       if(res.a.zs&&!ZS.told){ZS.told=1;say('Erweiterte Erkennung läuft (Ort, Outfit, Ansicht, Körper, Was passiert)',1);}
       await srvDrop(id);done++;say((res.err?'Nicht lesbar: ':'Erkannt: ')+name+(res.err?'':' · '+(res.a.n||0)+' Personen'));
@@ -9012,7 +9074,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={aiPixCand,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
