@@ -100,7 +100,7 @@ svg{display:block;flex:none}
 .rcol{flex-direction:column}
 .rbar>.hole,.rcol>.hole{flex:1 1 0;min-width:0;min-height:0}
 .stage{position:relative;min-width:0;min-height:0;display:flex;container-type:inline-size}
-.ctr{position:relative;flex:1 1 auto;width:100%;min-height:0;border:0;padding:0;border-radius:26px;overflow:hidden;background:#0d0d0f;box-shadow:0 26px 50px -26px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.14),0 0 80px -36px var(--amb);transition:transform .45s var(--spring)}
+.ctr{position:relative;flex:1 1 auto;width:100%;min-height:0;border:0;padding:0;border-radius:26px;overflow:hidden;background:#0d0d0f;box-shadow:0 26px 50px -26px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.14),0 0 80px -36px var(--amb),0 0 0 2.5px var(--sc,transparent),0 0 44px -10px var(--sc,transparent);transition:transform .45s var(--spring),box-shadow .35s ease}
 .ctr:active{transform:scale(.985);transition-duration:.1s}
 .blr{position:absolute;left:-12%;top:-12%;width:124%;height:124%;object-fit:cover;filter:blur(22px) saturate(1.6) brightness(.62)}
 .fit{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
@@ -2105,6 +2105,7 @@ function renderIn(){
       v.muted=true;v.defaultMuted=true;if(old&&old.src)v.poster=old.src;v.src=u;if(old)old.replaceWith(v);else ctr.insertBefore(v,ctr.querySelector('.cdate'));
       if(S.view==='in'&&!F.on){const p=v.play();if(p&&p.catch)p.catch(()=>{});}}).catch(()=>{});
     else fullURL(f.id).then(u=>{if(!u||!ctr.isConnected)return;const im=new Image();im.decoding='async';im.onload=()=>{const fit=ctr.querySelector('img.fit');if(fit&&ctr.isConnected){fit.src=u;ctr.dataset.sharp='1';}};im.src=u;}).catch(()=>{});}
+  {const fc=sel.length?(fachById(sel[0])||{}).color:'';if(fc)ctr.style.setProperty('--sc',fc);else ctr.style.removeProperty('--sc');}
   const E=!!S.edit,ctl=h('div',{class:'ctl'},
     h('button',{class:'rb gls',type:'button','aria-label':'Rückgängig',disabled:E||!S.undo.length,onclick:undo},ico('undo')),
     h('button',{class:'rb gls no',type:'button','aria-label':'Weg, in den Papierkorb',onclick:trashCur},ico('x')),
