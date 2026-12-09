@@ -2207,7 +2207,8 @@ img.bqin{animation:bqSharp .48s var(--out)}
 .srvf{display:flex;gap:8px;margin:0 0 12px}
 .srvin{flex:1;min-width:0;height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.09);padding:0 12px;font:500 15px ui-monospace,monospace;color:#fff;outline:none}
 .srvin:focus-visible{box-shadow:0 0 0 2px #0a84ff}
-#srvtog>span:nth-child(2){flex:1}#srvtog>.tgl{flex:0 0 51px;width:51px}
+#srvtog>span:nth-child(2){flex:1}.ivsrc.lv-g{color:#30d158}.ivsrc.lv-y{color:#ffd60a}.ivsrc.lv-r{color:#ff6961}.ivsrc .lvd{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+#srvtog>.tgl{flex:0 0 51px;width:51px}
 .srvst{margin:10px 0 12px;font:500 14.5px/1.4 var(--tx);color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -5876,7 +5877,7 @@ function ivCard(q,qs){
     ans=h('div',{class:'ivans yn'},ivBtn([h('span',{class:'ivlw'},h('span',{class:'ivl',text:'Ja'}),gt?srcTag(gt):null)],yes&&s.chosen.length>0,yes&&!s.chosen.length,()=>ivGate(q,true),{'data-a':'ja','data-src':gt||null,'aria-label':'Ja'+(gt?', von selbst angekreuzt: '+(SRCL[gt]||'Vorschlag'):'')}),ivBtn([h('span',{class:'ivl',text:'Nein'})],no,false,()=>ivGate(q,false),{'data-a':'nein','aria-label':'Nein'}));}
   else{const yn=q.kind==='yn',os=yn?q.opts.slice().sort((a,b)=>norm(a.name)==='ja'?-1:norm(b.name)==='ja'?1:0):q.opts;
     const tagOf=x=>{if(on(x))return null;const d=s.sug.find(c=>c===x||(lineage().get(c)||[]).includes(x));if(d)return[sugSrc(d),true];return s.hint.includes(x)?[sugSrc(x),false]:null;};
-    ans=h('div',{class:'ivans'+(yn?' yn':'')+(q.kind==='many'?' many':'')},...os.map((o,k)=>{const t=tagOf(o.id);return ivBtn([!yn?ivThumb(o):null,h('span',{class:'ivlw'},h('span',{class:'ivl',text:o.name}),t?srcTag(t[0],!t[1]):null),h('kbd',{text:String(k+1)})].filter(Boolean),on(o.id),sg(o.id),()=>ivPick(q,o),{'data-f':o.id,'data-src':t?t[0]:null,'aria-label':o.name+(t?(t[1]?', von selbst angekreuzt: ':', nur ein Tipp: ')+(!t[1]&&t[0]==='ai'?'unsicher erkannt':SRCL[t[0]]||'Vorschlag'):'')},!!t&&!t[1]);}));}
+    ans=h('div',{class:'ivans'+(yn?' yn':'')+(q.kind==='many'?' many':'')},...os.map((o,k)=>{const t=tagOf(o.id);return ivBtn([!yn?ivThumb(o):null,h('span',{class:'ivlw'},h('span',{class:'ivl',text:o.name}),t?srcTag(t[0],!t[1],o.id):null),h('kbd',{text:String(k+1)})].filter(Boolean),on(o.id),sg(o.id),()=>ivPick(q,o),{'data-f':o.id,'data-src':t?t[0]:null,'aria-label':o.name+(t?(t[1]?', von selbst angekreuzt: ':', nur ein Tipp: ')+(!t[1]&&t[0]==='ai'?'unsicher erkannt':SRCL[t[0]]||'Vorschlag'):'')},!!t&&!t[1]);}));}
   const hint=ivHint(q,s),any=s.chosen.length||s.sug.length||(q.kind==='gate'&&IV.no.has(q.key+'|'+q.pi))||(q.kind==='who'&&(pr||IV.no.has('~who|'+q.pi)));
   const nav=h('div',{class:'ivnav ivnav2'},h('button',{class:'ivoff',type:'button',id:'ivoff',onclick:()=>ivHide(q)},'Nicht mehr fragen'),q.kind!=='who'&&!S.edit?h('button',{class:'ivoff ivgrid',type:'button',id:'ivgrid','aria-label':'Diese Frage im Raster, für viele Bilder auf einmal',onclick:()=>rqOpen(q)},ico('grid'),'Im Raster'):null);
   const go=h('div',{class:'ivgo2'},IV.i>0?h('button',{class:'btn',type:'button',id:'ivback','aria-label':'Vorige Frage',onclick:ivPrev},ico('back')):null,
@@ -6246,7 +6247,7 @@ const AISKIP=new Set();try{for(const x of JSON.parse(localStorage.getItem('ablag
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{})};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{}),...(a.zs&&typeof a.zs==='object'?{zs:Object.fromEntries(Object.entries(a.zs).filter(([k,v])=>typeof k==='string'&&k.length<60&&k.includes('|')&&isFinite(v)&&v>0&&v<=1).slice(0,80).map(([k,v])=>[k,+v]))}:{}),...(+a.zsv>0?{zsv:+a.zsv}:{})};}
 /* what was recognised, and the picture as numbers: kept beside the file, so sorted files themselves stay untouched */
 const EM=new Map(),EA=new Map();
 function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
@@ -6527,7 +6528,7 @@ function knnVote(nb,one,OK){
 const SUG_PRE=.75,SUG_TIP=.45;
 const SRCL={learn:'Gelernt',ai:'Erkannt',knn:'Wie ähnliche Bilder',prev:'Wie davor',series:'Wie davor',name:'Aus dem Dateinamen',hab:'Oft gewählt'},SRCS={learn:'Gelernt',ai:'Erkannt',knn:'Ähnlich',prev:'Wie davor',series:'Wie davor',name:'Name',hab:'Oft gewählt'},SRCI={learn:'sparkle',ai:'eye',knn:'sparkle',prev:'copy',series:'copy',name:'tag',hab:'repeat'};
 function sugSrc(id){const w=S.why&&S.why.get(id);if(w)return w.src;const t=S.hint&&S.hint.get(id);if(t)return t.src;return habOf(id)?'hab':'';}
-const srcTag=(k,tip)=>h('small',{class:'ivsrc s-'+k},ico(SRCI[k]||'sparkle'),tip&&k==='ai'?'Unsicher erkannt':tip&&k==='learn'?'Unsicher gelernt':SRCL[k]||'Vorschlag');
+const srcTag=(k,tip,id)=>{const lv=k==='ai'&&id?aiLvOf(id):'';return h('small',{class:'ivsrc s-'+k+(lv?' lv-'+lv:'')},lv?h('i',{class:'lvd'}):ico(SRCI[k]||'sparkle'),lv?{g:'Sicher erkannt',y:'Vielleicht',r:'Unsicher'}[lv]:tip&&k==='ai'?'Unsicher erkannt':tip&&k==='learn'?'Unsicher gelernt':SRCL[k]||'Vorschlag');};
 function sugOff(id){S.ais.delete(id);S.soft.delete(id);S.why.delete(id);S.hint.delete(id);S.rej.add(id);}
 const hairFolder=()=>S.faecher.find(x=>norm(x.name)==='haarfarbe'&&kidsOf(x.id).length)||null,lenFolder=()=>S.faecher.find(x=>norm(x.name)==='haarlaenge'&&kidsOf(x.id).length)||null;
 /* the recognition learns your words: from pictures with one person and one hair colour (or length) chosen by you, it learns where your Blond ends and your Braun begins */
@@ -6578,6 +6579,7 @@ function aiCands(f,noLearn){
     if(wr&&a.n>=2)for(let i=p0;i<cand.length;i++)cand[i][3]=1;
   }
   if(a)aiObjCand(a,cand);
+  if(a)aiZsCand(a,cand);
   if(!noLearn)for(const [id,c] of learnCand(f))cand.push([id,c,'learn']);
   return cand;
 }
@@ -8882,18 +8884,79 @@ setInterval(()=>srvRun(),60000);
 setTimeout(()=>srvRun(Date.now()-SRV.last>60000),5000);
 
 /* ---------- Laptop-Modus: dieselbe App läuft unsichtbar auf dem Laptop und erkennt dort alles ---------- */
+/* ---------- Erkennung auf dem Laptop: zusätzlich alles, was sich im Bild sehen lässt (CLIP), mit Sicherheit in Grün, Gelb, Rot ---------- */
+/* never: age, who someone is, whether someone is a man or a woman */
+const ZSV=1,ZSM='Xenova/clip-vit-base-patch16',TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
+/* [folder, kind, [[subfolder, what it looks like, what it looks like without]], other looks, only when] */
+const ZSG=[
+  ['Ort','one',[['Bett','a photo taken on a bed'],['Sofa','a photo taken on a sofa or couch'],['Bad','a photo taken in a bathroom or shower'],['Küche','a photo taken in a kitchen'],['Auto','a photo taken inside a car'],['Draußen','a photo taken outdoors in nature or on a street']],['a photo taken in an indoor room','a photo with a plain studio background'],null,1],
+  ['Outfit','one',[['Nackt','a photo of a completely naked person'],['Unterwäsche','a photo of a person in plain underwear'],['Dessous','a photo of a person in lingerie'],['Bikini','a photo of a person in a bikini or swimsuit'],['Angezogen','a photo of a person wearing normal clothes'],['Kostüm','a photo of a person in a costume']]],
+  ['Ansicht','one',[['Von vorne','a photo of a person facing the camera'],['Von hinten','a photo of a person seen from behind'],['Von der Seite','a photo of a person seen from the side'],['Von oben','a photo of a person taken from above'],['Nahaufnahme','a close-up photo of part of a body'],['Spiegel-Selfie','a mirror selfie taken with a phone']]],
+  ['Frisur','one',[['Offen','a person with loose open hair'],['Zopf','a person with a ponytail or braid'],['Dutt','a person with hair in a bun'],['Locken','a person with curly hair']],['a person with short hair']],
+  ['Nackt zu sehen','pair',[['Brüste','a photo showing bare breasts','a photo where the chest is covered by clothes'],['Vagina','a photo showing exposed genitals','a photo where the genitals are covered by clothes'],['Po','a photo showing a bare butt','a photo where the butt is covered by clothes']]],
+  ['Brustgröße','one',[['Klein','a person with small breasts'],['Mittel','a person with medium sized breasts'],['Groß','a person with large breasts'],['Sehr groß','a person with very large breasts']],null,['Nackt zu sehen','Brüste']],
+  ['Intimrasur','one',[['Rasiert','a shaved pubic area'],['Gestutzt','trimmed pubic hair'],['Behaart','natural unshaved pubic hair']],null,['Nackt zu sehen','Vagina']],
+  ['Figur','one',[['Schlank','a photo of a slim person'],['Sportlich','a photo of an athletic toned person'],['Kurvig','a photo of a curvy person'],['Muskulös','a photo of a very muscular person'],['Kräftig','a photo of a heavyset person']]],
+  ['Tattoos','yn',[['Ja','a person with visible tattoos on the skin','a person with plain skin without tattoos']]],
+  ['Piercings','yn',[['Ja','a person with visible body piercings','a person without any piercings']]],
+  ['Was passiert','one',[['Posieren','a person posing for a photo'],['Selbstbefriedigung','a person masturbating'],['Oral','people having oral sex'],['Sex','people having sex'],['Anal','people having anal sex'],['Spielzeug','a person using a sex toy']]]];
+const ZS={eng:null,load:null,err:'',failT:0};
+const zsN=v=>{let s=0;for(let i=0;i<v.length;i++)s+=v[i]*v[i];s=Math.sqrt(s)||1;const o=new Float32Array(v.length);for(let i=0;i<v.length;i++)o[i]=v[i]/s;return o;};
+function zsEngine(){
+  if(ZS.eng)return Promise.resolve(ZS.eng);
+  if(!ZS.load)ZS.load=(async()=>{
+    const T=await import(TFJ);T.env.allowLocalModels=false;
+    const proc=await T.AutoProcessor.from_pretrained(ZSM),tok=await T.AutoTokenizer.from_pretrained(ZSM);
+    const vis=await T.CLIPVisionModelWithProjection.from_pretrained(ZSM,{dtype:'q8'}),txt=await T.CLIPTextModelWithProjection.from_pretrained(ZSM,{dtype:'q8'});
+    const ps=[];for(const g of ZSG){for(const o of g[2]){ps.push(o[1]);if(o[2])ps.push(o[2]);}for(const x of g[3]||[])ps.push(x);}
+    const uniq=[...new Set(ps)],emb=new Map();
+    for(let i=0;i<uniq.length;i+=16){const part=uniq.slice(i,i+16),inp=tok(part,{padding:true,truncation:true}),{text_embeds:e}=await txt(inp),d=e.dims[1];part.forEach((p,k)=>emb.set(p,zsN(e.data.slice(k*d,(k+1)*d))));}
+    ZS.eng={T,proc,vis,emb};ZS.err='';return ZS.eng;
+  })().catch(e=>{ZS.load=null;ZS.failT=Date.now();ZS.err=String(e&&e.message||e).slice(0,160);throw e;});
+  return ZS.load;
+}
+async function zsImg(E,c){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const im=await E.T.RawImage.fromBlob(b),inp=await E.proc(im),{image_embeds:e}=await E.vis(inp);return zsN(e.data);}
+function zsScore(E,ve,people){
+  const dot=p=>{const t=E.emb.get(p);let s=0;for(let i=0;i<t.length;i++)s+=t[i]*ve[i];return s*100;},out={};
+  for(const g of ZSG){if(!people&&!g[5])continue;const P=norm(g[0]);
+    if(g[1]==='one'){const l=[...g[2].map(o=>o[1]),...(g[3]||[])].map(dot),m=Math.max(...l),ex=l.map(x=>Math.exp(x-m)),s=ex.reduce((a,b)=>a+b,0);g[2].forEach((o,i)=>{out[P+'|'+norm(o[0])]=ex[i]/s;});}
+    else for(const o of g[2]){const p=1/(1+Math.exp(dot(o[2])-dot(o[1])));out[P+'|'+norm(o[0])]=p;if(g[1]==='yn')out[P+'|nein']=1-p;}}
+  return out;
+}
+/* what the picture shows, averaged over a video's moments; without a person only the place */
+async function zsRun(f,people){
+  const E=await zsEngine(),cs=[];
+  try{
+    if(isVid(f)){for(const c of await aiVidFrames(f,[.2,.5,.8],640))cs.push(c);}else{const c=await aiBig(f);if(c)cs.push(c);}
+    if(!cs.length)return null;const acc={};
+    for(const c of cs){const r=zsScore(E,await zsImg(E,c),people);for(const k in r)acc[k]=(acc[k]||0)+r[k]/cs.length;}
+    for(const g of ZSG)if(g[4]&&(acc[norm(g[4][0])+'|'+norm(g[4][1])]||0)<.6)for(const o of g[2])delete acc[norm(g[0])+'|'+norm(o[0])];
+    const zs={};for(const k in acc)if(acc[k]>=.2)zs[k]=Math.round(acc[k]*100)/100;return zs;
+  }finally{for(const c of cs){c.width=0;c.height=0;}}
+}
+/* on the phone: what the laptop saw becomes suggestions; green when it is really sure, yellow maybe, red unsure */
+function aiZsCand(a,cand){
+  const zs=a&&a.zs;if(!zs)return;
+  for(const k in zs){const p=+zs[k],i=k.indexOf('|');if(!(p>0)||i<1)continue;const P=k.slice(0,i),C=k.slice(i+1);
+    const par=S.faecher.find(x=>norm(x.name)===P&&kidsOf(x.id).length);if(!par)continue;
+    const fa=kidsOf(par.id).find(x=>norm(x.name)===C);if(!fa)continue;
+    const pair=P==='nackt zu sehen'||P==='tattoos'||P==='piercings',c=pair?(p>=.85?.88:p>=.72?.66:p>=.62?.5:0):(p>=.7?.88:p>=.5?.66:p>=.35?.5:0);
+    if(c)cand.push([fa.id,c]);}
+}
+function aiLvOf(id){const w=S.why.get(id)||S.hint.get(id);if(!w||(w.src&&w.src!=='ai'))return '';return w.c>=SUG_PRE?'g':w.c>=.6?'y':'r';}
+const zsOk=()=>!ZS.failT||Date.now()-ZS.failT>30*60000;
 async function srvMain(){
   SRV.url=location.origin;SRV.key=decodeURIComponent(location.hash.slice(5));SRV.on=true;
   const out=h('pre',{id:'srvlog',style:'margin:0;padding:20px;color:#ddd;font:14px ui-monospace,monospace;white-space:pre-wrap'}),lines=[];
   document.body.replaceChildren(out);document.body.style.overflow='auto';
-  const say=t=>{lines.unshift(new Date().toLocaleTimeString()+'  '+t);lines.length=Math.min(lines.length,60);out.textContent=lines.join('\n');};
+  const say=(t,keep)=>{lines.unshift(new Date().toLocaleTimeString()+'  '+t);lines.length=Math.min(lines.length,60);out.textContent=lines.join('\n');if(keep)srvF('/api/log',{method:'POST',body:String(t)},10000).catch(()=>{});};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   try{DBH=await idbOpen();await tx(['files','blobs','thumbs','meta'],t=>{for(const k of ['files','blobs','thumbs','meta'])t.objectStore(k).clear();});}catch(e){say('Kein Speicher: '+(e&&e.message));return;}
   let eng=null,done=0;
   for(;;){
     let id=null;
     try{
-      const m=(await srvJ('/api/ai/todo?v='+AIV,{},30000)).f;
+      const m=(await srvJ('/api/ai/todo?v='+AIV+(zsOk()?'&zs='+ZSV:''),{},30000)).f;
       if(!m){say('Alles erkannt'+(done?' ('+done+' neu)':'')+'. Schaut in einer Minute wieder.');done=0;if(eng){aiFree0(eng);eng=null;}await wait(60000);continue;}
       id=m.id;if(!eng){say('Lädt die Erkennung …');eng=await aiEngine();}
       const b=await (await srvF('/api/blob/'+id,{},600000)).blob(),name=String(m.name||id);
@@ -8904,9 +8967,11 @@ async function srvMain(){
         say('Nicht erkannt: '+name+' ('+(e&&e.message||'Fehler')+')');res={a:{v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now(),ob:{}},q:null,err:1};}
       /* nothing seen and no picture numbers: the laptop could not open the file (a video format, say); the phones keep their own look then */
       if(!res.q&&eng&&eng.emb&&!res.a.n)res.err=1;
+      if(!res.err&&zsOk()){try{const zs=await zsRun(f,res.a.n>0);res.a.zsv=ZSV;if(zs)res.a.zs=zs;}catch(e){say('Mehr erkennen geht gerade nicht: '+(e&&e.message||e),1);}}
       await srvF('/api/ai/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:res.a,q:res.q?Array.from(res.q):null,t:Date.now(),...(res.err?{err:1}:{})})});
+      if(res.a.zs&&!ZS.told){ZS.told=1;say('Erweiterte Erkennung läuft (Ort, Outfit, Ansicht, Körper, Was passiert)',1);}
       await srvDrop(id);done++;say((res.err?'Nicht lesbar: ':'Erkannt: ')+name+(res.err?'':' · '+(res.a.n||0)+' Personen'));
-    }catch(e){if(id)await srvDrop(id);say('Fehler: '+(e&&e.message||e));await wait(30000);}
+    }catch(e){if(id)await srvDrop(id);say('Fehler: '+(e&&e.message||e),1);await wait(30000);}
   }
 }
 function aiFree0(e){AI.eng=null;AI.load=null;if(e&&e._w)aiwStop();for(const k of ['det','seg','mc','face','emb'])try{if(e&&e[k]&&e[k].close)e[k].close();}catch(x){}}
@@ -8939,7 +9004,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={srvSync,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
