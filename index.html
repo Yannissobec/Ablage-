@@ -8764,7 +8764,10 @@ async function srvF(path,o,ms){
 const srvJ=async(path,o,ms)=>(await srvF(path,o,ms)).json();
 const srvSig=s=>{let a=0x811c9dc5;for(let i=0;i<s.length;i++){a^=s.charCodeAt(i);a=Math.imul(a,0x01000193);}return (a>>>0).toString(36)+':'+s.length;};
 async function srvPush(){
-  const L=allLive(),files=L.map(f=>({...metaOf(f),dev:f.dev||S.dev||''})),body={app:'ablage',v:3,dev:S.dev||'',created:0,faecher:S.faecher,learn:S.learn,prof:S.prof,mixes:S.mixes,kombi:S.kombi,files};
+  const L=allLive();
+  /* an empty device never overwrites what the laptop has */
+  if(!L.length)return 'Auf diesem '+DEV+' sind keine Dateien, nichts geschickt';
+  const files=L.map(f=>({...metaOf(f),dev:f.dev||S.dev||''})),body={app:'ablage',v:3,dev:S.dev||'',created:0,faecher:S.faecher,learn:S.learn,prof:S.prof,mixes:S.mixes,kombi:S.kombi,files};
   const sg=srvSig(JSON.stringify(body));
   /* first the folders and how everything is sorted (small), then the files themselves, newest first */
   if(sg!==SRV.mh){body.created=Date.now();await srvF('/api/meta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},120000);SRV.mh=sg;srvSave();}
@@ -8779,6 +8782,8 @@ async function srvPull(){
   const newest=await srvJ('/api/meta',{},120000);
   if(!newest||!Array.isArray(newest.files)||!newest.dev)return 'Vom iPhone ist noch nichts da';
   if(newest.dev===S.dev)return '';
+  /* a stand without any file is never taken over: nothing goes to the bin because of it */
+  if(!newest.files.length)return 'Auf dem iPhone sind noch keine Dateien';
   const have=new Set((await srvJ('/api/have')).blobs||[]);SRV.k='Holt';
   const r=await syncCore(newest,have,async id=>{try{return await (await srvF('/api/blob/'+id,{},600000)).blob();}catch(e){if(e&&e.nf)return null;throw e;}},(i,n)=>{SRV.i=i;SRV.n=n;lpSync();});
   if(r.add||r.chg||r.gone||r.back){tell('files');render();refreshEst();}
