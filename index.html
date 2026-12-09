@@ -18,7 +18,6 @@
 /* IDEA   the photo in your hand lights the room: the app glows in the colours of whatever you are holding
    LOOK   black glass over that glow, iOS rounded type, one emoji and one colour per Ordner
    MOVES  sort in a ring, look like TikTok, throw away like Tinder, find by just saying what you mean */
-@property --amb{syntax:'<color>';inherits:true;initial-value:#8e7dff}
 :root{
   --amb:#8e7dff;--spring:cubic-bezier(.34,1.45,.62,1);--out:cubic-bezier(.16,1,.3,1);
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);
@@ -28,7 +27,7 @@
   --tx:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
   --dockb:max(8px,calc(var(--sab) - 4px));
   --dockh:calc(var(--dockb) + 58px);
-  color-scheme:dark;transition:--amb 1.2s ease;
+  color-scheme:dark;
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -69,7 +68,7 @@ svg{display:block;flex:none}
 .back svg{width:20px;height:20px}
 .ft{display:flex;align-items:center;gap:12px;margin:0 0 16px}
 .ft>div{min-width:0}
-.ft h1{margin:0;padding-bottom:.05em;font:800 31px/1.08 var(--rd);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--amb) 38%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ft h1{margin:0;font:800 31px/1.08 var(--rd);letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ft small{display:block;color:var(--mut);font:500 15px var(--tx);margin-top:2px}
 .fce{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none;background:color-mix(in srgb,var(--c) 60%,rgba(0,0,0,.25));box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
 .ft .fce{width:54px;height:54px;border-radius:18px;font-size:29px}
@@ -92,7 +91,7 @@ svg{display:block;flex:none}
 .note button svg{width:15px;height:15px}
 .prog{margin:0 0 14px;padding:12px 14px;border-radius:18px;font:500 14px var(--tx)}
 .bar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px}
-.bar b{display:block;height:100%;background:#fff;transition:width .2s}
+.bar b{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#fff,color-mix(in srgb,var(--amb) 65%,#fff));transition:width .25s var(--out)}
 
 /* sorting: big photo, folder buttons, actions */
 .sortv{display:flex;flex-direction:column;gap:10px;min-height:0}
@@ -356,7 +355,7 @@ body.selm .dock{display:none}
 /* Papierkorb / Aussortieren */
 .tp{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 15px 0 12px;border-radius:22px;font:600 16px var(--tx);flex:none}
 .tp svg{width:20px;height:20px}
-.deck{position:relative;width:100%;max-width:440px;height:calc(100vh - 320px - var(--sat) - var(--sab));height:calc(100dvh - 320px - var(--sat) - var(--sab));min-height:220px;margin:10px auto 0}
+.deck{position:relative;width:100%;max-width:440px;height:calc(100vh - 326px - var(--sat) - var(--sab));height:calc(100dvh - 326px - var(--sat) - var(--sab));min-height:220px;margin:10px auto 0}
 .card{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.12);touch-action:none;will-change:transform;transition:transform .38s cubic-bezier(.2,.9,.3,1.2)}
 .card.nx{transform:scale(.94) translateY(16px);filter:brightness(.55);transition:transform .25s,filter .25s}
 .card.in{animation:promote .3s ease-out}
@@ -781,12 +780,12 @@ button.ivr .chev{flex:none;width:16px;height:16px;opacity:.5}
 .mxbt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .mxbt .btn{padding:0 8px}
 .mxbt .btn:disabled{opacity:.4}
-.duel{position:fixed;inset:0;z-index:140;background:#000;color:#fff;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 8px) max(12px,var(--sar)) calc(var(--sab) + 12px) max(12px,var(--sal))}
+.duel{position:fixed;inset:0;z-index:140;background:radial-gradient(95% 50% at 10% -6%,color-mix(in srgb,var(--g1,#5e5ce6) 34%,transparent),transparent 72%),radial-gradient(80% 46% at 106% 40%,color-mix(in srgb,var(--g2,#bf5af2) 22%,transparent),transparent 70%),radial-gradient(95% 55% at 30% 106%,color-mix(in srgb,var(--g3,#0a84ff) 22%,transparent),transparent 70%),#000;color:#fff;display:flex;flex-direction:column;gap:10px;padding:calc(var(--sat) + 8px) max(12px,var(--sar)) calc(var(--sab) + 12px) max(12px,var(--sal))}
 .dutop{display:flex;align-items:center;gap:10px;padding:0 4px}
 .dutt{flex:1;min-width:0}
-.dutt b{display:block;font:750 21px var(--rd);letter-spacing:-.01em}
+.dutt b{display:block;padding-bottom:.05em;font:800 21px var(--rd);letter-spacing:-.02em;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--amb) 38%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
 .dutt small{display:block;margin-top:2px;font:500 13.5px var(--tx);color:var(--mut)}
-.dutop .fb{background:rgba(255,255,255,.12);border:0;color:#fff}
+.dutop .fb{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07);border:0;color:#fff}
 .duarena{position:relative;flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .dui{position:relative;min-height:0;border:0;padding:0;border-radius:24px;overflow:hidden;background:#1c1c1e;transition:transform .38s cubic-bezier(.2,.9,.3,1.25),opacity .38s,filter .38s,box-shadow .38s}
 .dui>img,.dui>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -845,7 +844,7 @@ button.ivr .chev{flex:none;width:16px;height:16px;opacity:.5}
 .durank>.btn{margin-top:6px}
 @media(max-width:360px){.dusz{padding-left:16px}.dub{width:70px}}
 @media(max-height:740px){.ducr{width:46px;height:46px}.ducr svg{width:24px;height:24px}.duend{gap:8px}.duend h2{font-size:24px}.dupods .stth{width:60px;height:60px;border-radius:15px}.dupod.big{width:max(160px,min(70vw,300px,calc((100dvh - 470px)*.8)))}}
-.alb{position:fixed;inset:0;z-index:140;background:#000;color:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.alb{position:fixed;inset:0;z-index:140;background:radial-gradient(95% 50% at 10% -6%,color-mix(in srgb,var(--g1,#5e5ce6) 34%,transparent),transparent 72%),radial-gradient(80% 46% at 106% 40%,color-mix(in srgb,var(--g2,#bf5af2) 22%,transparent),transparent 70%),radial-gradient(95% 55% at 30% 106%,color-mix(in srgb,var(--g3,#0a84ff) 22%,transparent),transparent 70%),#000;color:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .albtop{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;padding:calc(var(--sat) + 10px) max(14px,var(--sar)) 0 max(14px,var(--sal));pointer-events:none}
 .albtop{transition:background .2s,box-shadow .2s;gap:10px;padding-bottom:8px}
 .albtop.solid{pointer-events:auto;background:rgba(0,0,0,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 1px 0 rgba(255,255,255,.08)}
@@ -1270,12 +1269,14 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
 .bgmini i.on{background:#fff}
 
 /* gemeinsame Ebene für Spiele, Zappen, Mischpult, Mosaik und Collage */
-.pl{position:fixed;inset:0;z-index:140;background:#000;color:#fff;display:flex;flex-direction:column;overscroll-behavior:none}
+.pl{position:fixed;inset:0;z-index:140;background:radial-gradient(95% 50% at 10% -6%,color-mix(in srgb,var(--g1,#5e5ce6) 34%,transparent),transparent 72%),radial-gradient(80% 46% at 106% 40%,color-mix(in srgb,var(--g2,#bf5af2) 22%,transparent),transparent 70%),radial-gradient(95% 55% at 30% 106%,color-mix(in srgb,var(--g3,#0a84ff) 22%,transparent),transparent 70%),#000;color:#fff;display:flex;flex-direction:column;overscroll-behavior:none}
 .pltop{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(var(--sat) + 8px) max(12px,var(--sar)) 8px max(12px,var(--sal))}
-.pltop .fb{background:rgba(255,255,255,.14);border:0;color:#fff}
+.pl.topl{background:#000}
+.pltop .fb{background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.08));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07);border:0;color:#fff;transition:transform .4s var(--spring)}
+.pltop .fb:active{transform:scale(.9);transition-duration:.08s}
 .pltop .fb.on{background:#fff;color:#000}
 .pltt{flex:1;min-width:0}
-.pltt b{display:block;font:750 20px var(--rd);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pltt b{display:block;padding-bottom:.05em;font:800 21px var(--rd);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(180deg,#fff 30%,color-mix(in srgb,var(--amb) 38%,#fff));-webkit-background-clip:text;background-clip:text;color:transparent}
 .pltt small{display:block;margin-top:1px;font:500 13px var(--tx);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plb{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
 .plsc{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px max(16px,var(--sar)) calc(var(--sab) + 20px) max(16px,var(--sal))}
@@ -1468,10 +1469,8 @@ body.unlk .dock>*{animation:dockin .8s var(--spring)}
   .fnd{width:66px;height:66px}
   .fnd svg{width:25px;height:25px}
 }
-.blr.tb{left:0;top:0;width:100%;height:100%;filter:none}
-/* the next photo comes up like the next card of a pile */
-.ctr.nin{animation:ctrin .42s var(--spring)}
-@keyframes ctrin{from{opacity:0;transform:scale(.92) translateY(14px)}}
+.blr.tb{left:0;top:0;width:100%;height:100%;filter:none;opacity:0;transition:opacity .35s}
+.blr.tb.ld{opacity:1}
 /* Ansehen: a soft shade under the date and the buttons, so they read on bright photos */
 .feed::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--sab) + 190px);z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(0,0,0,.46));transition:opacity .25s}
 .feed.clean::after{opacity:0}
@@ -1965,7 +1964,7 @@ function blurURL(id){let p=BLU.get(id);if(p){BLU.delete(id);BLU.set(id,p);return
   p=thumbURL(id).then(u=>u?ambTiny(u,1.65,.56):null).then(t=>t?t.url:null,()=>null);BLU.set(id,p);
   while(BLU.size>200){const [k,q]=BLU.entries().next().value;BLU.delete(k);q.then(u=>{if(u)URL.revokeObjectURL(u);});}
   return p;}
-function bimg(f){const im=h('img',{class:'blr tb',alt:'',decoding:'async',draggable:'false'});blurURL(f.id).then(u=>{if(u)im.src=u;else{im.classList.remove('tb');thumbURL(f.id).then(x=>{if(x)im.src=x;});}});return im;}
+function bimg(f){const im=h('img',{class:'blr tb',alt:'',decoding:'async',draggable:'false'});im.onload=()=>im.classList.add('ld');blurURL(f.id).then(u=>{if(u)im.src=u;else{im.classList.remove('tb');thumbURL(f.id).then(x=>{if(x)im.src=x;});}});return im;}
 function ambTint(c){const st=document.documentElement.style;if(!c){st.removeProperty('--amb');return;}
   const [r,g,b]=c.map(x=>x/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let hh=0,sa=0,l=(mx+mn)/2;
   if(d){sa=l>.5?d/(2-mx-mn):d/(mx+mn);hh=(mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4)*60;}
@@ -2099,8 +2098,9 @@ function renderIn(){
   if(kidsOf(lvl).length<MAXF&&S.faecher.length<MAXT)tiles.push(h('button',{class:'hole add',type:'button','aria-label':lvl?'Neuer Ordner in '+fachById(lvl).name:'Neuer Ordner',onclick:openNF},h('span',{class:'he'},ico('plus')),h('span',{class:'hl',text:'Neu'})));
   const oc=$('#ctr');let ctr;
   if(oc&&oc.dataset.id===f.id)ctr=oc;
-  else{ctr=h('button',{class:'ctr nin',id:'ctr',type:'button','data-id':f.id,'aria-label':'Groß ansehen',onclick:()=>{if(Date.now()-(S.swiped||0)<450)return;openFeed([f.id],0,S.edit?'browse':'sort');}},
+  else{ctr=h('button',{class:'ctr',id:'ctr',type:'button','data-id':f.id,'aria-label':'Groß ansehen',onclick:()=>{if(Date.now()-(S.swiped||0)<450)return;openFeed([f.id],0,S.edit?'browse':'sort');}},
     bimg(f),timg(f,'fit'),h('span',{class:'cdate'+(isVid(f)?' vd':'')},isVid(f)?[ico('play'),f.dur?fdur(f.dur):'']:null,h('span',{class:'dlg',text:fdate(f.date)}),h('span',{class:'dsh',text:(d=>d.getDate()+'.'+(d.getMonth()+1)+'.'+String(d.getFullYear()).slice(2))(new Date(f.date))})),h('span',{class:'cbig'},ico('expand')));
+    ctrNew(ctr);
     if(isVid(f))fullURL(f.id).then(u=>{if(!u||!ctr.isConnected)return;const old=ctr.querySelector('img.fit'),v=h('video',{class:'fit',playsinline:true,loop:true,muted:true,preload:'auto','aria-hidden':'true'});
       v.muted=true;v.defaultMuted=true;if(old&&old.src)v.poster=old.src;v.src=u;if(old)old.replaceWith(v);else ctr.insertBefore(v,ctr.querySelector('.cdate'));
       if(S.view==='in'&&!F.on){const p=v.play();if(p&&p.catch)p.catch(()=>{});}}).catch(()=>{});
@@ -2185,6 +2185,8 @@ function flyFrom(el,targets){if(!el||RM.matches)return;let a=el.getBoundingClien
   /* a little throw: up first, then down into the folder, which lights up in its colour */
   const kf=[];for(let i=0;i<=6;i++){const q=i/6,e=q*q*(3-2*q);kf.push({transform:'translate('+(dx*e)+'px,'+(dy*e-lift*4*q*(1-q))+'px) scale('+(1-.86*e)+') rotate('+(10*e)+'deg)',opacity:1-.7*q*q});}
   const an=g.animate(kf,{duration:430,delay:n*40,easing:'linear',fill:'backwards'});const dk=!!t.closest('.dock');an.onfinish=()=>{g.remove();if(dk||document.getElementById('ctr'))flyRip(b,rc);};setTimeout(()=>g.remove(),900);});}
+/* the next photo comes up like the next card of a pile; as a script animation it survives the ring being redrawn */
+function ctrNew(c){if(RM.matches||!c.animate)return;requestAnimationFrame(()=>{if(c.isConnected)c.animate([{opacity:0,transform:'scale(.92) translateY(14px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.34,1.45,.62,1)'});});}
 function flyRip(b,c){const r=h('div',{class:'flyrip'});Object.assign(r.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});r.style.setProperty('--rc',c);document.body.append(r);setTimeout(()=>r.remove(),700);}
 /* everything sorted: a short burst of confetti in the colours of the folders */
 function doneCheck(){if(S.ready&&S.view==='in'&&!RS.on&&!inbox().length)celebrate();}
@@ -6077,7 +6079,7 @@ function render(){
   drawSelbar();
 }
 let glowK='';
-function homeGlow(){const cs=[...new Set(kidsOf(null).map(fa=>fa.color).filter(Boolean))],k=cs.slice(0,3).join();if(k===glowK)return;glowK=k;const a=$('#amb');['--g1','--g2','--g3'].forEach((v,i)=>cs[i]?a.style.setProperty(v,cs[i]):a.style.removeProperty(v));}
+function homeGlow(){const cs=[...new Set(kidsOf(null).map(fa=>fa.color).filter(Boolean))],k=cs.slice(0,3).join();if(k===glowK)return;glowK=k;const a=document.documentElement;['--g1','--g2','--g3'].forEach((v,i)=>cs[i]?a.style.setProperty(v,cs[i]):a.style.removeProperty(v));}
 function updBadges(){const n=S.ready?inbox().length:0,bd=$('#badge');bd.hidden=!n;bd.textContent=n>999?'999+':n;}
 async function refreshEst(){try{if(navigator.storage&&navigator.storage.estimate)S.est=await navigator.storage.estimate();}catch(e){}if(S.view==='fach'&&!S.open&&!S.edit&&!F.on)renderFach();}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist();}catch(e){}}
