@@ -104,6 +104,22 @@ svg{display:block;flex:none}
 .cdate{left:10px;display:inline-flex;align-items:center;gap:6px;padding:0 11px;font:600 13px var(--tx);max-width:calc(100% - 66px);white-space:nowrap;overflow:hidden}
 .cdate svg{width:11px;height:11px}
 .cbig{right:10px;width:28px;display:grid;place-items:center}
+/* "Was sieht die Erkennung?" on the picture, next to the enlarge sign */
+.aiexb{position:absolute;z-index:3;right:46px;bottom:10px;height:28px;display:inline-flex;align-items:center;gap:5px;padding:0 10px 0 8px;border:0;border-radius:14px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;font:600 13px var(--tx)}
+.aiexb::before{content:'';position:absolute;inset:-8px -4px}
+.aiexb svg{width:15px;height:15px;flex:none}
+.aiexb:active{transform:scale(.95)}
+.stage:has(.aiexb) .cdate{max-width:calc(100% - 172px)}
+@container (max-width:300px){.aiexb{width:28px;padding:0;justify-content:center}.aiexb span{display:none}.stage:has(.aiexb) .cdate{max-width:calc(100% - 102px)}}
+.aixc{display:block;width:100%;height:auto;border-radius:16px;margin:2px 0 14px;background:#000}
+.aixr{margin:0 0 12px;font:650 17px/1.3 var(--tx)}
+.aixw{margin:0;padding:26px 0;color:var(--mut);font:500 16px/1.4 var(--tx)}
+.aixl{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:9px}
+.aixl li{display:flex;gap:10px;align-items:flex-start;font:500 15px/1.38 var(--tx)}
+.aixl b{font-weight:650}
+.aixd{flex:none;width:14px;height:14px;margin-top:3px;border-radius:50%}
+.aixd.no{background:none;border:2px dashed rgba(255,255,255,.75)}
+.aixn{margin:0;color:var(--mut);font:500 13.5px/1.4 var(--tx)}
 .cbig svg{width:15px;height:15px}
 .hole{position:relative;min-width:0;border:0;border-radius:16px;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#fff;background:rgba(255,255,255,.09);-webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.07);transition:transform .2s cubic-bezier(.2,.9,.3,1.4),background .2s,box-shadow .2s}
 .hole:active{transform:scale(.95)}
@@ -1017,7 +1033,7 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
 .hole.tg{padding-bottom:15px}
 .hsrc{position:absolute;left:4px;right:4px;bottom:4px;text-align:center;font:700 9.5px/1.15 var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:#9fd8ff}
 .hsrc.s-hab{color:#ffd60a}
-.hsrc.s-knn,.hsrc.s-prev,.hsrc.s-series{color:#d9c8ff}
+.hsrc.s-knn,.hsrc.s-prev,.hsrc.s-series,.hsrc.s-learn{color:#d9c8ff}
 .hsrc.s-name{color:rgba(235,235,245,.72)}
 .hole.sm .hsrc,.hole.nr .hsrc{display:none}
 .hole.sm.tg,.hole.nr.tg{padding-bottom:4px}
@@ -1035,7 +1051,7 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
 .ivsrc{display:flex;align-items:center;gap:4px;min-width:0;font:700 12px/1.2 var(--tx);color:#8fd3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ivsrc svg{width:13px;height:13px;flex:none}
 .ivsrc.s-hab{color:#ffd60a}
-.ivsrc.s-knn,.ivsrc.s-prev,.ivsrc.s-series{color:#d9c8ff}
+.ivsrc.s-knn,.ivsrc.s-prev,.ivsrc.s-series,.ivsrc.s-learn{color:#d9c8ff}
 .ivsrc.s-name{color:var(--mut)}
 .ivo.sug{background:rgba(255,255,255,.16)}
 .ivo.sug .ivs{border-radius:50%;background:rgba(255,255,255,.92);color:#000}
@@ -1396,6 +1412,14 @@ body.feedtop .feed{z-index:160}
   </div>
 </div>
 
+<div id="aix" class="sheet" hidden>
+  <div class="shbg" data-close="aix"></div>
+  <div class="shc" role="dialog" aria-modal="true" aria-labelledby="aix-t">
+    <div class="grab"></div>
+    <div class="shh"><h3 id="aix-t">Was die Erkennung sieht</h3><button class="btn sm wh" type="button" data-close="aix">Fertig</button></div>
+    <div id="aix-body"></div>
+  </div>
+</div>
 <div id="ivs" class="sheet" hidden>
   <div class="shbg" data-close="ivs"></div>
   <div class="shc" role="dialog" aria-modal="true" aria-labelledby="ivs-t">
@@ -1911,7 +1935,7 @@ function renderIn(){
     const src=soft?sugSrc(SS(fa.id)?fa.id:softIn[0]):hint?sugSrc(fa.id):'';
     return h('button',{class:'hole'+(on?' on':soft?' soft':hint?' hint':'')+(src?' tg':'')+(names?' has':'')+(self?' self':''),type:'button','data-f':fa.id,'data-src':src||null,style:fvars(fa),onpointerdown:self?null:e=>rdDown(e,fa.id),'aria-pressed':on||soft?'true':'false','aria-label':(self?'Nur ':'')+fa.name+(names?': '+names:'')+(kids?', mit Unterordnern':'')+(soft?', von selbst angekreuzt: '+(SRCL[src]||'Vorschlag'):hint?', nur ein Tipp: '+(src==='ai'?'unsicher erkannt':SRCL[src]||'Vorschlag'):''),onclick:()=>tapHole(fa.id,self)},
       h('span',{class:'he',text:fa.emoji||'📁'}),names?h('span',{class:'hw'},h('span',{class:'hl',text:fa.name}),h('span',{class:'hs',text:names})):h('span',{class:'hl',text:(self?'Nur ':'')+fa.name}),
-      src?h('span',{class:'hsrc s-'+src,text:hint&&src==='ai'?'Unsicher':SRCS[src]||'Tipp'}):null,
+      src?h('span',{class:'hsrc s-'+src,text:hint&&(src==='ai'||src==='learn')?'Unsicher':SRCS[src]||'Tipp'}):null,
       on?h('span',{class:'tick'},ico('check')):soft||hint?h('span',{class:'spark'+(hint?' hn':'')},ico(SRCI[src]||'sparkle')):kids?h('span',{class:'kid'},ico('chev')):null);
   };
   const tiles=[];
@@ -1937,7 +1961,7 @@ function renderIn(){
       return h('button',{class:'sth'+(x.id===f.id?' on':'')+(ser?' ser':''),type:'button',role:'listitem','data-id':x.id,'aria-label':(isVid(x)?'Video':'Foto')+', '+fdate(x.date),onclick:()=>{if(S.cur===x.id)return;S.cur=x.id;S.selFor=null;renderIn();}},timg(x,null),isVid(x)?h('span',{class:'sthv'},ico('play')):null);}));}
   if(ivOn()){renderIv(box,f,inb,ctr,ctl,strip);return;}
   const pb=null;S.pbh=0;
-  box.replaceChildren(h('div',{class:'sortv'+(pb?' haspb':'')},buildRing(tiles,h('div',{class:'stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null),box),pb,strip,ctl));
+  box.replaceChildren(h('div',{class:'sortv'+(pb?' haspb':'')},buildRing(tiles,h('div',{class:'stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null,aiExBtn()),box),pb,strip,ctl));
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
   fitLayout();vFit();
 }
@@ -4602,6 +4626,8 @@ function ivHint(q,s){
   const tk=new Set(s.sug.map(sugSrc).filter(Boolean).map(k=>k==='series'?'prev':k)),tp=new Set(s.hint.map(sugSrc).filter(Boolean)),out=[];
   if(tk.has('ai'))out.push('„Erkannt“ hat die Bilderkennung im Bild gesehen.');
   if(tp.has('ai'))out.push('Bei „Unsicher erkannt“ ist sie sich nicht sicher: nur ein Tipp, nicht angekreuzt.');
+  if(tk.has('learn'))out.push('„Gelernt“: so ähnliche Dateien hast du fast immer dort abgelegt.');
+  if(tp.has('learn'))out.push('„Unsicher gelernt“: so ähnliche liegen oft dort, nur ein Tipp.');
   if(tk.has('prev'))out.push('„Wie davor“ kommt vom Bild davor.');
   if(tk.has('knn')||tp.has('knn'))out.push('„Wie ähnliche Bilder“: so hast du ähnliche abgelegt.');
   if(tp.has('hab'))out.push('„Oft gewählt“ ist nur ein Tipp, nicht angekreuzt.');
@@ -4659,7 +4685,7 @@ function renderIv(box,f,inb,ctr,ctl,strip){
   const sum=IV.i>=qs.length;if(!sum)IV.sumT=0;else if(!IV.sumT)IV.sumT=Date.now();
   const card=sum?ivSummary(qs):ivCard(qs[IV.i],qs);
   const ok=ctl.querySelector('#okb');if(ok&&sum&&!ok.disabled)ok.classList.add('ready');
-  const stage=h('div',{class:'ivm stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null);
+  const stage=h('div',{class:'ivm stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null,aiExBtn());
   box.replaceChildren(h('div',{class:'sortv iv'},stage,card,strip,ctl));ivSwipe(stage);ivLong(card);
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
   fitLayout();vFit();
@@ -4983,7 +5009,7 @@ const AISKIP=new Set();try{for(const x of JSON.parse(localStorage.getItem('ablag
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0};}
 /* what was recognised, and the picture as numbers: kept beside the file, so sorted files themselves stay untouched */
 const EM=new Map(),EA=new Map();
 function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
@@ -5037,7 +5063,7 @@ const aiVidFrames=(f,at,side)=>vidGrab(f,at||[.06,.15,.25,.35,.45,.55,.65,.75,.8
 /* the same picture mirrored: a second, independent look for the models */
 function aiMirror(c){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const x=m.getContext('2d',{willReadFrequently:true});x.translate(c.width,0);x.scale(-1,1);x.drawImage(c,0,0);m.mir=1;return m;}
 /* in the mirrored picture the people come right to left: turn them back */
-function aiUnmirror(r){if(r)for(const k of ['hair','hq','hc','hl','hx'])if(Array.isArray(r[k]))r[k]=r[k].slice().reverse();return r;}
+function aiUnmirror(r){if(r)for(const k of ['hair','hq','hc','hl','hx','gl','gq'])if(Array.isArray(r[k]))r[k]=r[k].slice().reverse();return r;}
 async function aiFrames(eng,cs){const rs=[];let ran=0;for(const c of cs){try{const r=await aiFrame(eng,c);ran++;if(r)rs.push(c.mir?aiUnmirror(r):r);}catch(e){}await aiYield();}return{rs,ran};}
 /* a video: moments without anyone (close-ups, black) do not outvote the ones with people;
    the count is the largest one seen in a good part of them, surer the more moments agree */
@@ -5083,7 +5109,7 @@ function maskOf(model,c){if(!model)return null;let o=null;const take=res=>{const
 /* one picture: people from left to right, and the hair that belongs to each of them; only clear finds count.
    It pauses between the models, so taps while sorting are never held up for long. */
 function aiFit(src,mx,slot){const k=Math.min(1,mx/Math.max(src.width,src.height)),c=AIC[slot]||(AIC[slot]=document.createElement('canvas'));c.width=Math.max(1,Math.round(src.width*k));c.height=Math.max(1,Math.round(src.height*k));c.getContext('2d',{willReadFrequently:true}).drawImage(src,0,0,c.width,c.height);return c;}
-async function aiFrame(eng,big){
+async function aiFrame(eng,big,ex){
   const c=big.width>640||big.height>640?aiFit(big,640,'d'):big,K=big.width/c.width;
   const w=c.width,hh=c.height,A=w*hh,px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,hh).data;
   /* an almost even picture (black, fade) says nothing about people; small clear shapes on an even ground, like people far away on a beach, still count */
@@ -5114,51 +5140,62 @@ async function aiFrame(eng,big){
   for(const q of fk){const cx=q.x+q.w/2,cy=q.y+q.h/2;let bi=-1,ba=Infinity;for(let k=0;k<ps.length;k++){const p=ps[k];if(cx>=p.x&&cx<p.x+p.w&&cy>=p.y&&cy<p.y+p.h&&p.w*p.h<ba){ba=p.w*p.h;bi=k;}}if(bi>=0)own[bi].push(q);else if(q.s>=0.8&&q.w*q.h>=A*0.01)extra.push(q);}
   /* a body that fills nearly the whole picture without a face is more often a wall or a blur than a person;
      a small one counts only with a face, so people far in the background stay out */
-  let pe=[];ps.forEach((p,k)=>{const F=own[k];if(!F.length&&(p.w*p.h>A*0.85||p.w*p.h<A*0.02))return;if(F.length>=2)for(const q of F)pe.push({face:q,s:p.s,x:q.x+q.w/2});else pe.push({body:p,face:F[0]||null,s:p.s,x:F[0]?F[0].x+F[0].w/2:p.x+p.w/2});});
+  const drop=[];let pe=[];ps.forEach((p,k)=>{const F=own[k];if(!F.length&&(p.w*p.h>A*0.85||p.w*p.h<A*0.02)){drop.push({b:p,why:p.w*p.h>A*0.85?'füllt fast das ganze Bild und hat kein Gesicht':'klein und ohne Gesicht'});return;}if(F.length>=2)for(const q of F)pe.push({face:q,s:p.s,x:q.x+q.w/2});else pe.push({body:p,face:F[0]||null,s:p.s,x:F[0]?F[0].x+F[0].w/2:p.x+p.w/2});});
   for(const q of extra)pe.push({face:q,s:q.s,x:q.x+q.w/2});
   /* passers-by far behind the people in the picture (a much smaller face or body) do not count */
   const fm=Math.max(0,...pe.map(p=>p.face?p.face.h:0)),bm=Math.max(0,...pe.map(p=>p.body?Math.sqrt(p.body.w*p.body.h):0));
-  pe=pe.filter(p=>(!p.face||p.face.h>=fm*0.3)&&(!p.body||Math.sqrt(p.body.w*p.body.h)>=bm*0.28));
+  pe=pe.filter(p=>{const ok=(!p.face||p.face.h>=fm*0.3)&&(!p.body||Math.sqrt(p.body.w*p.body.h)>=bm*0.28);if(!ok)drop.push({b:p.body||p.face,why:'steht weit hinten'});return ok;});
   pe.sort((a,b)=>a.x-b.x);
   /* hair alone is no person: a cat or a wig on a chair stays without a hair colour */
-  if(!pe.length)return{n:0,hair:[],hq:[],hc:[],hl:[],hx:[],s:1,nb:0,nf:0,sh};
+  if(ex)Object.assign(ex,{w,h:hh,pe,drop,heads:[]});
+  if(!pe.length)return{n:0,hair:[],hq:[],hc:[],hl:[],hx:[],gl:[],gq:[],s:1,nb:0,nf:0,sh};
   /* the colour of the light: the background should be grey on average, the skin should look like skin; hair is corrected only as far as both agree */
   let bgc=null;{let r=0,g=0,b=0,n=0,t=0;for(let y=3;y<hh;y+=6)for(let x=3;x<w;x+=6){t++;if(ps.some(p=>x>=p.x&&x<p.x+p.w&&y>=p.y&&y<p.y+p.h))continue;const o=(y*w+x)*4,R=px[o],G=px[o+1],B=px[o+2];if(Math.max(R,G,B)>250||R+G+B<75)continue;r+=R;g+=G;b+=B;n++;}if(n>=t*.08&&g>0)bgc=[r/g,b/g];}
   const refs=pe.map(p=>p.face?{x:p.face.x+p.face.w/2,y:p.face.y+p.face.h/2,s:p.face.h}:{x:p.body.x+p.body.w/2,y:p.body.y+p.body.h*.12,s:p.body.w*.45}),
     far=(r,X,Y)=>{const dx=(X-r.x)/r.s,dy=(Y-r.y)/(r.s*(Y>r.y?2.4:1));return dx*dx+dy*dy;};
   /* each person's head in a close-up from the big picture: there the hair is found, its colour after the light, and how far it falls */
   const head=(p,pi)=>{
-    if(!eng.seg)return null;const q=p.face,b=p.body;
+    const o={nm:null,why:'',gl:null,gq:0,pts:null};
+    if(!eng.seg){o.why='kein Haarmodell geladen';return o;}const q=p.face,b=p.body;
     const zr=q?{x0:q.x-q.w*.95,x1:q.x+q.w*1.95,y0:q.y-q.h*.85,y1:q.y+q.h*3.8}:{x0:b.x-b.w*.05,x1:b.x+b.w*1.05,y0:b.y-b.h*.03,y1:b.y+b.h*.6};
-    const cr=aiCrop(big,K,zr,320,'h');if(!cr)return null;const cw=cr.c.width,ch=cr.c.height,d=cr.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cw,ch).data;
+    const cr=aiCrop(big,K,zr,320,'h');if(!cr){o.why='zu klein';return o;}const cw=cr.c.width,ch=cr.c.height,d=cr.c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,cw,ch).data;
     /* two hair models: the hair model, and the one that also knows skin and clothes; hair is where both see hair, and if they hardly agree there is no colour */
-    const M1=maskOf(eng.seg,cr.c);if(!M1)return null;const M2=maskOf(eng.mc,cr.c);
+    const M1=maskOf(eng.seg,cr.c);if(!M1){o.why='das Haarmodell lief nicht';return o;}const M2=maskOf(eng.mc,cr.c);
     const look=M=>(x,y)=>M.m[Math.min(M.h-1,Math.floor(y*M.h/ch))*M.w+Math.min(M.w-1,Math.floor(x*M.w/cw))];
-    const at1=look(M1),at2=M2?look(M2):null;let both=1;
-    if(at2){let n1=0,n2=0,nb=0;for(let y=0;y<ch;y+=2)for(let x=0;x<cw;x+=2){const a=!!at1(x,y),e=at2(x,y)===1;if(a)n1++;if(e)n2++;if(a&&e)nb++;}if(n1+n2>0){both=nb/(n1+n2-nb);if(both<.25)return null;}}
-    const isH=at2?(x,y)=>!!at1(x,y)&&at2(x,y)===1:(x,y)=>!!at1(x,y);
+    const at1=look(M1),at2=M2?look(M2):null;
     const fx=q?(q.x-cr.x0)/cr.k:0,fy=q?(q.y-cr.y0)/cr.k:0,fw=q?q.w/cr.k:0,fh=q?q.h/cr.k:0;
+    /* glasses: what the second model calls accessories, across both eyes; no glasses only where the eyes are plainly bare skin */
+    if(at2&&q&&fh>=24){let nL=0,nR=0,aL=0,aR=0,sk=0;const y0=Math.max(0,Math.round(fy+fh*.22)),y1=Math.min(ch,fy+fh*.55),x0=Math.max(0,Math.round(fx+fw*.08)),x1=Math.min(cw,fx+fw*.92),mx=fx+fw/2;
+      for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const v=at2(x,y),L=x<mx;if(L)nL++;else nR++;if(v===5){if(L)aL++;else aR++;}else if(v===3)sk++;}
+      const n=nL+nR,acc=(aL+aR)/Math.max(1,n);
+      if(nL&&nR&&aL/nL>=.06&&aR/nR>=.06&&acc>=.1){o.gl=1;o.gq=Math.round(Math.min(.9,.55+acc*1.5)*100)/100;}
+      else if(acc<.015&&sk/Math.max(1,n)>=.55){o.gl=0;o.gq=.6;}}
+    let both=1;
+    if(at2){let n1=0,n2=0,nb=0;for(let y=0;y<ch;y+=2)for(let x=0;x<cw;x+=2){const a=!!at1(x,y),e=at2(x,y)===1;if(a)n1++;if(e)n2++;if(a&&e)nb++;}if(n1+n2>0){both=nb/(n1+n2-nb);if(both<.25){o.why='die zwei Haarmodelle sehen das Haar verschieden';return o;}}}
+    const isH=at2?(x,y)=>!!at1(x,y)&&at2(x,y)===1:(x,y)=>!!at1(x,y);
     /* the skin of the face: what the second model calls face skin, or else the middle of the face where no hair is */
     let gain=null;if(q){const sk=[];
-      if(at2)for(let y=Math.max(0,Math.round(fy));y<Math.min(ch,fy+fh);y+=2)for(let x=Math.max(0,Math.round(fx));x<Math.min(cw,fx+fw);x+=2)if(at2(x,y)===3){const o=(y*cw+x)*4;sk.push([d[o],d[o+1],d[o+2]]);}
-      if(sk.length<12){sk.length=0;for(let y=Math.round(fy+fh*.3);y<fy+fh*.75;y+=2)for(let x=Math.round(fx+fw*.25);x<fx+fw*.75;x+=2){if(x<0||y<0||x>=cw||y>=ch||at1(x,y))continue;const o=(y*cw+x)*4;sk.push([d[o],d[o+1],d[o+2]]);}}
+      if(at2)for(let y=Math.max(0,Math.round(fy));y<Math.min(ch,fy+fh);y+=2)for(let x=Math.max(0,Math.round(fx));x<Math.min(cw,fx+fw);x+=2)if(at2(x,y)===3){const o2=(y*cw+x)*4;sk.push([d[o2],d[o2+1],d[o2+2]]);}
+      if(sk.length<12){sk.length=0;for(let y=Math.round(fy+fh*.3);y<fy+fh*.75;y+=2)for(let x=Math.round(fx+fw*.25);x<fx+fw*.75;x+=2){if(x<0||y<0||x>=cw||y>=ch||at1(x,y))continue;const o2=(y*cw+x)*4;sk.push([d[o2],d[o2+1],d[o2+2]]);}}
       if(sk.length>=12)gain=lightGain(midColor(sk,.3,.8),bgc);}
     /* hair nearer to someone else's head is that person's */
     const mine=refs.length<2?()=>true:(x,y)=>{const X=cr.x0+x*cr.k,Y=cr.y0+y*cr.k,m=far(refs[pi],X,Y);for(let j=0;j<refs.length;j++)if(j!==pi&&far(refs[j],X,Y)<m)return false;return true;};
-    const hp=[],ys=[];for(let y=0;y<ch;y+=2)for(let x=0;x<cw;x+=2){if(!isH(x,y)||!mine(x,y))continue;const o=(y*cw+x)*4;hp.push(gain?[Math.min(255,d[o]*gain[0]),Math.min(255,d[o+1]*gain[1]),Math.min(255,d[o+2]*gain[2])]:[d[o],d[o+1],d[o+2]]);ys.push(y);}
+    const hp=[],ys=[],pts=ex?[]:null;for(let y=0;y<ch;y+=2)for(let x=0;x<cw;x+=2){if(!isH(x,y)||!mine(x,y))continue;const o2=(y*cw+x)*4;hp.push(gain?[Math.min(255,d[o2]*gain[0]),Math.min(255,d[o2+1]*gain[1]),Math.min(255,d[o2+2]*gain[2])]:[d[o2],d[o2+1],d[o2+2]]);ys.push(y);if(pts)pts.push(cr.x0+x*cr.k,cr.y0+y*cr.k);}
+    if(pts){o.pts=pts;o.step=2*cr.k;}
     /* a colour only when there is enough hair for that person, the broad and the narrow middle agree, and most single hairs do too; without a face it is only half as sure */
-    if(hp.length<Math.max(30,cw*ch/4*.05))return null;
+    if(hp.length<Math.max(30,cw*ch/4*.05)){o.why=hp.length?'zu wenig Haar zu sehen':'kein Haar gefunden';return o;}
     /* far more "hair" than a head can carry is a wall or a sky the size of hair colour: then no colour at all */
-    if(q&&hp.length*4>fw*fh*7)return null;
-    const x1=hairName(midColor(hp)),y1=hairName(midColor(hp,.4,.7));if(!x1||x1!==y1)return null;
-    let ag=0,tot=0;const st=Math.max(1,hp.length>>9);for(let i=0;i<hp.length;i+=st){const nm=hairName(hp[i]);if(!nm)continue;tot++;if(nm===x1)ag++;}const ra=tot?ag/tot:0;if(tot>=8&&ra<.55)return null;
+    if(q&&hp.length*4>fw*fh*7){o.why='zu viel „Haar“: wohl eine Wand oder ein Himmel in Haarfarbe';return o;}
+    const x1=hairName(midColor(hp)),y1=hairName(midColor(hp,.4,.7));if(!x1||x1!==y1){o.why='die Haarfarbe ist nicht eindeutig';return o;}
+    let ag=0,tot=0;const st=Math.max(1,hp.length>>9);for(let i=0;i<hp.length;i+=st){const nm=hairName(hp[i]);if(!nm)continue;tot++;if(nm===x1)ag++;}const ra=tot?ag/tot:0;if(tot>=8&&ra<.55){o.why='die Haarfarbe ist nicht eindeutig';return o;}
     /* how far down the hair falls, in face heights below the chin; cut off by the picture's edge it may be longer */
     let len=null,cut=0;if(q&&fh>=6){ys.sort((a,b)=>a-b);const y95=ys[Math.floor(ys.length*.95)];len=Math.round((y95-(fy+fh))/fh*100)/100;cut=cr.clipB&&y95>ch*.93?1:0;}
     /* the two models agreeing well makes the colour a little surer */
-    return{nm:x1,q:Math.round(Math.min(1,.5+ra*.45)*(q?1:.7)*(at2?Math.min(1,.85+both*.2):.95)*100)/100,lab:labOf(midColor(hp)),len,cut};
+    return Object.assign(o,{nm:x1,q:Math.round(Math.min(1,.5+ra*.45)*(q?1:.7)*(at2?Math.min(1,.85+both*.2):.95)*100)/100,lab:labOf(midColor(hp)),len,cut});
   };
   const hs=[];for(const [pi,p] of pe.slice(0,8).entries()){hs.push(head(p,pi));await aiYield();}
-  return{n:pe.length,hair:hs.map(x=>x&&x.nm),hq:hs.map(x=>x?x.q:0),hc:hs.map(x=>x&&x.lab),hl:hs.map(x=>x?x.len:null),hx:hs.map(x=>x?x.cut:0),s:Math.min(...pe.map(p=>p.s)),nb:pe.filter(p=>p.body).length,nf:pe.filter(p=>p.face).length,sh};
+  if(ex)ex.heads=hs;
+  return{n:pe.length,hair:hs.map(x=>x&&x.nm||null),hq:hs.map(x=>x&&x.nm?x.q:0),hc:hs.map(x=>x&&x.nm?x.lab:null),hl:hs.map(x=>x&&x.nm?x.len:null),hx:hs.map(x=>x&&x.nm?x.cut:0),gl:hs.map(x=>x?x.gl:null),gq:hs.map(x=>x?x.gq:0),s:Math.min(...pe.map(p=>p.s)),nb:pe.filter(p=>p.body).length,nf:pe.filter(p=>p.face).length,sh};
 }
 /* how sure one moment is: a clear body helps, faces that agree with the count help more, blur takes away */
 const frameC=r=>{let c;if(!r.n)c=r.s>=1?.7:.4;else{c=r.s>=.65?.72:r.s>=.5?.6:.45;if(r.nf&&r.nf===r.n)c+=.2;else if(r.nf>r.nb)c+=.08;}const k=r.sh==null?1:r.sh<.3?.55:r.sh<.55?.82:1;return Math.min(1,c*k);};
@@ -5171,7 +5208,7 @@ async function aiRun0(eng,f,cs){
   else{const t=lite?await aiThumb(f):await aiBig(f);if(t){cs.push(t);if(!lite)cs.push(aiMirror(t));}}
   /* the picture as numbers: for a video the average over its moments */
   let q=null;if(eng.emb&&cs.length){const vs=[];for(const c of cs){if(c.mir)continue;try{const r=eng.emb.embed(c),e=r&&r.embeddings&&r.embeddings[0],v=e&&(e.floatEmbedding||e.float_embedding);if(v&&v.length)vs.push(v);}catch(e){}await new Promise(r=>setTimeout(r,0));}if(vs.length)q=emQuant(vs);}
-  const none={v:AIV,n:0,c:0,hair:[],hq:[],hc:[],hl:[],hx:[],nb:0,nf:0,t:Date.now()};
+  const none={v:AIV,n:0,c:0,hair:[],hq:[],hc:[],hl:[],hx:[],gl:[],gq:[],nb:0,nf:0,t:Date.now()};
   if(!cs.length)return{a:none,q};
   let {rs,ran}=await aiFrames(eng,cs);
   if(!ran)throw new Error('Erkennung lief nicht');
@@ -5183,8 +5220,11 @@ async function aiRun0(eng,f,cs){
   const hair=[],hq=[],hcl=[],hl=[],hx=[];for(let i=0;i<Math.min(n,12);i++){const hv=new Map(),hs=new Map();for(const r of fr){const x=r.hair[i];if(x){hv.set(x,(hv.get(x)||0)+1);hs.set(x,(hs.get(x)||0)+((r.hq&&r.hq[i])||0));}}let hb=null,hc=0,hn=0;for(const [k,v] of hv){hn+=v;if(v>hc){hc=v;hb=k;}}const ok=!!hb&&hc*2>hn&&hc*2>=fr.length;hair.push(ok?hb:null);hq.push(ok?Math.round(hs.get(hb)/hc*(hc/fr.length)*100)/100:0);
     const lb=fr.filter(r=>r.hair[i]===hb&&r.hc&&r.hc[i]).map(r=>r.hc[i]);hcl.push(ok&&lb.length?[0,1,2].map(k=>Math.round(lb.reduce((s,v)=>s+v[k],0)/lb.length*10)/10):null);
     const ls=fr.map(r=>r.hl&&r.hl[i]).filter(v=>v!=null).sort((a,b)=>a-b);hl.push(ls.length*2>fr.length?ls[Math.floor(ls.length/2)]:null);hx.push(fr.some(r=>r.hx&&r.hx[i])?1:0);}
+  /* glasses: most moments must see them; no glasses only if no moment sees any */
+  const gl=[],gq=[];for(let i=0;i<Math.min(n,12);i++){let y=0,no=0,qy=0,qn=0;for(const r of fr){const v=r.gl&&r.gl[i];if(v===1){y++;qy+=(r.gq&&r.gq[i])||0;}else if(v===0){no++;qn+=(r.gq&&r.gq[i])||0;}}
+    if(y*2>fr.length){gl.push(1);gq.push(Math.round(qy/y*(y/fr.length)*100)/100);}else if(!y&&no*2>fr.length){gl.push(0);gq.push(Math.round(qn/no*(no/fr.length)*100)/100);}else{gl.push(null);gq.push(0);}}
   const avg=k=>Math.round(fr.reduce((s,r)=>s+(r[k]||0),0)/fr.length);
-  return{a:{v:AIV,n,c:Math.round(c*100)/100,hair,hq,hc:hcl,hl,hx,nb:avg('nb'),nf:avg('nf'),t:Date.now()},q};
+  return{a:{v:AIV,n,c:Math.round(c*100)/100,hair,hq,hc:hcl,hl,hx,gl,gq,nb:avg('nb'),nf:avg('nf'),t:Date.now()},q};
 }
 /* let go of the models (their memory comes back), when there is nothing to do or videos play; they load again when needed */
 function aiFree(){if(AI.busy||!AI.eng)return;const e=AI.eng;AI.eng=null;AI.load=null;if(AI.st==='ready')AI.st='off';for(const k of ['det','seg','mc','face','emb'])try{if(e[k]&&e[k].close)e[k].close();}catch(x){}}
@@ -5245,9 +5285,9 @@ function knnVote(nb,one,OK){
 }
 /* how sure something must be to be ticked by itself; down to the second mark it is only a tip */
 const SUG_PRE=.75,SUG_TIP=.45;
-const SRCL={ai:'Erkannt',knn:'Wie ähnliche Bilder',prev:'Wie davor',series:'Wie davor',name:'Aus dem Dateinamen',hab:'Oft gewählt'},SRCS={ai:'Erkannt',knn:'Ähnlich',prev:'Wie davor',series:'Wie davor',name:'Name',hab:'Oft gewählt'},SRCI={ai:'eye',knn:'sparkle',prev:'copy',series:'copy',name:'tag',hab:'repeat'};
+const SRCL={learn:'Gelernt',ai:'Erkannt',knn:'Wie ähnliche Bilder',prev:'Wie davor',series:'Wie davor',name:'Aus dem Dateinamen',hab:'Oft gewählt'},SRCS={learn:'Gelernt',ai:'Erkannt',knn:'Ähnlich',prev:'Wie davor',series:'Wie davor',name:'Name',hab:'Oft gewählt'},SRCI={learn:'sparkle',ai:'eye',knn:'sparkle',prev:'copy',series:'copy',name:'tag',hab:'repeat'};
 function sugSrc(id){const w=S.why&&S.why.get(id);if(w)return w.src;const t=S.hint&&S.hint.get(id);if(t)return t.src;return habOf(id)?'hab':'';}
-const srcTag=(k,tip)=>h('small',{class:'ivsrc s-'+k},ico(SRCI[k]||'sparkle'),tip&&k==='ai'?'Unsicher erkannt':SRCL[k]||'Vorschlag');
+const srcTag=(k,tip)=>h('small',{class:'ivsrc s-'+k},ico(SRCI[k]||'sparkle'),tip&&k==='ai'?'Unsicher erkannt':tip&&k==='learn'?'Unsicher gelernt':SRCL[k]||'Vorschlag');
 function sugOff(id){S.ais.delete(id);S.soft.delete(id);S.why.delete(id);S.hint.delete(id);S.rej.add(id);}
 const hairFolder=()=>S.faecher.find(x=>norm(x.name)==='haarfarbe'&&kidsOf(x.id).length)||null,lenFolder=()=>S.faecher.find(x=>norm(x.name)==='haarlaenge'&&kidsOf(x.id).length)||null;
 /* the recognition learns your words: from pictures with one person and one hair colour (or length) chosen by you, it learns where your Blond ends and your Braun begins */
@@ -5289,11 +5329,122 @@ function aiSoft(f){
       if(cal.len&&!(cut&&d<1.5)){const r=calPick(cal.len,[d]);if(r){id=r.id;q=.45+r.p*.5;}}
       if(!id){const m=lenDefault(lk,d,cut);if(m){id=m.id;q=m.q;}}
       if(!id||sn.has(id))return;sn.add(id);cand.push([id,Math.min(a.c,q)]);});}
+    /* glasses: yes when someone wears them; no only as a tip, when every face is plainly without */
+    const gf=S.faecher.find(x=>norm(x.name)==='brille'&&kidsOf(x.id).length);
+    if(gf&&Array.isArray(a.gl)&&a.gl.length){const gk=kidsOf(gf.id),ja=gk.find(x=>norm(x.name)==='ja'),nein=gk.find(x=>norm(x.name)==='nein'),i1=a.gl.findIndex(v=>v===1),all=a.gl.slice(0,a.n);
+      if(i1>=0){if(ja)cand.push([ja.id,Math.min(a.c,(a.gq&&a.gq[i1])||.6)]);}
+      else if(nein&&all.length===Math.min(a.n,12)&&all.every(v=>v===0))cand.push([nein.id,Math.min(a.c,.6,...(a.gq||[]).slice(0,a.n))]);}
   }
+  for(const [id,c] of learnCand(f))cand.push([id,c,'learn']);
   if(!S.offer)S.offer=new Map();let did=false;
-  for(const [id,c0] of cand){const fa=fachById(id);if(!fa||S.rej.has(id))continue;const c=Math.min(.99,c0*aiTrust(id));if(c<SUG_TIP)continue;
-    if(c>=SUG_PRE){S.ais.add(id);S.why.set(id,{src:'ai',c});S.hint.delete(id);S.offer.set(id,1);}else if(!S.ais.has(id)){S.hint.set(id,{src:'ai',c});S.offer.set(id,0);}did=true;}
+  for(const [id,c0,src0] of cand){const fa=fachById(id),src=src0||'ai';if(!fa||S.rej.has(id))continue;const c=Math.min(.99,c0*aiTrust(id));if(c<SUG_TIP)continue;
+    if(c>=SUG_PRE){S.ais.add(id);S.why.set(id,{src,c});S.hint.delete(id);S.offer.set(id,1);}else if(!S.ais.has(id)){S.hint.set(id,{src,c});S.offer.set(id,0);}did=true;}
   return did;
+}
+/* ---------- Was sieht die Erkennung? ---------- */
+const aiExBtn=()=>AI.on?h('button',{class:'aiexb',id:'aiexb',type:'button','aria-label':'Was sieht die Erkennung?',onclick:openExplain},ico('eye'),h('span',{text:'Erkennung'})):null;
+/* the picture with what she saw: a frame per counted person, faces, hair tinted in that person's colour, dashed who was left out and why */
+const AIX={tok:0},AIXC=['#ffd60a','#64d2ff','#ff6ac1','#30d158','#ff9f0a','#bf5af2','#5e5ce6','#ff453a'];
+async function openExplain(){
+  const f=S.files.get(S.cur);if(!f)return;buzz();const tok=++AIX.tok,body=$('#aix-body');
+  body.replaceChildren(h('p',{class:'aixw',text:'Sie schaut sich '+(isVid(f)?'das Video':'das Bild')+' an …'}));showSheet('aix');
+  while(AI.busy){await new Promise(r=>setTimeout(r,150));if(tok!==AIX.tok)return;}
+  AI.busy=true;const cs=[];
+  try{const eng=await aiEngine(),vid=isVid(f),lite=AI.lite=aiLite();
+    if(vid)for(const c of await aiVidFrames(f,lite?[.08,.25,.42,.58,.75,.92]:null,lite?640:960))cs.push(c);
+    if(!cs.length){const t=vid||lite?await aiThumb(f):await aiBig(f);if(t)cs.push(t);}
+    const fr=[];for(const c of cs){if(tok!==AIX.tok)return;const ex={};let r=null;try{r=await aiFrame(eng,c,ex);}catch(e){}fr.push({c,r,ex});}
+    if(tok!==AIX.tok)return;
+    const a=EA.get(f.id),want=a&&a.v===AIV?a.n:null,ok=fr.filter(x=>x.r);
+    const pk=ok.find(x=>want!=null&&x.r.n===want)||ok.slice().sort((x,y)=>y.r.n-x.r.n)[0]||fr[0];
+    body.replaceChildren(...aixDraw(f,pk,fr,a&&a.v===AIV?a:null,vid,lite));
+  }catch(e){if(tok===AIX.tok)body.replaceChildren(h('p',{class:'aixw',text:'Das ging gerade nicht: '+errMsg(e)}));}
+  finally{AI.busy=false;for(const c of cs){c.width=0;c.height=0;}aiKick();}
+}
+function aixLen(d){return d==null?'':d<.3?'kurz':d<1.5?'mittellang':'lang';}
+function aixDraw(f,pk,fr,a,vid,lite){
+  const out=[],ex=(pk&&pk.ex)||{},src=pk&&pk.c;
+  if(!src||!src.width)return [h('p',{class:'aixw',text:'Kein Bild zum Ansehen.'})];
+  const cv=h('canvas',{class:'aixc','aria-label':'Das Bild mit dem, was die Erkennung sieht'}),W=Math.min(1000,src.width);cv.width=W;cv.height=Math.max(1,Math.round(src.height*W/src.width));
+  const x=cv.getContext('2d'),k=ex.w?cv.width/ex.w:1,lw=Math.max(2,Math.round(cv.width/320));x.drawImage(src,0,0,cv.width,cv.height);
+  const pe=ex.pe||[],hs=ex.heads||[];
+  hs.forEach((hd,i)=>{if(!hd||!hd.pts)return;x.globalAlpha=.42;x.fillStyle=AIXC[i%AIXC.length];const r=Math.max(1,hd.step*k/2);for(let q=0;q<hd.pts.length;q+=2)x.fillRect(hd.pts[q]*k-r,hd.pts[q+1]*k-r,r*2,r*2);x.globalAlpha=1;});
+  x.setLineDash([lw*3,lw*2]);x.lineWidth=lw;x.strokeStyle='rgba(255,255,255,.85)';for(const d of ex.drop||[])if(d.b)x.strokeRect(d.b.x*k,d.b.y*k,d.b.w*k,d.b.h*k);x.setLineDash([]);
+  pe.forEach((p,i)=>{const col=AIXC[i%AIXC.length],b=p.body||p.face;x.strokeStyle=col;
+    if(p.body){x.lineWidth=lw*1.6;x.beginPath();if(x.roundRect)x.roundRect(b.x*k,b.y*k,b.w*k,b.h*k,lw*4);else x.rect(b.x*k,b.y*k,b.w*k,b.h*k);x.stroke();}
+    if(p.face){x.lineWidth=lw;x.strokeRect(p.face.x*k,p.face.y*k,p.face.w*k,p.face.h*k);}
+    const R=Math.max(11,lw*5),bx=b.x*k+R+lw,by=b.y*k+R+lw;x.fillStyle=col;x.beginPath();x.arc(bx,by,R,0,7);x.fill();
+    x.fillStyle='#000';x.font='700 '+Math.round(R*1.25)+'px -apple-system,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),bx,by+1);});
+  /* the result she gave, and how sure */
+  const n=a?a.n:pe.length,sure=a?(a.c>=SUG_PRE?'sicher':a.c>=SUG_TIP?'unsicher, nur ein Tipp':'zu unsicher für einen Vorschlag'):'';
+  out.push(h('p',{class:'aixr',text:n?plural(n,'Person','Personen')+(sure?', '+sure:''):'Keine Person erkannt'}),cv);
+  const li=[];
+  pe.forEach((p,i)=>{const hd=hs[i]||{},bits=[p.face?'Gesicht gefunden':'ohne Gesicht'];
+    bits.push(hd.nm?'Haare '+hd.nm+(hd.len!=null?', '+aixLen(hd.len):''):'keine Haarfarbe: '+(hd.why||'nicht angeschaut'));
+    if(hd.gl===1)bits.push('Brille');else if(hd.gl===0)bits.push('keine Brille');
+    li.push(h('li',null,h('span',{class:'aixd',style:'background:'+AIXC[i%AIXC.length]}),h('span',null,h('b',{text:'Person '+(i+1)+': '}),bits.join(', '))));});
+  for(const d of ex.drop||[])li.push(h('li',null,h('span',{class:'aixd no'}),h('span',null,h('b',{text:'Nicht gezählt: '}),d.why)));
+  if(li.length)out.push(h('ul',{class:'aixl'},...li));
+  if(vid){const m=fr.filter(z=>z.r&&z.r.n===(pk.r?pk.r.n:-1)).length;out.push(h('p',{class:'aixn',text:'An '+m+' von '+fr.length+' Stellen im Video sieht sie '+plural(pk.r?pk.r.n:0,'Person','Personen')+'. Gezeigt ist eine davon.'}));}
+  /* what came from your sorting */
+  const lw2=[...S.why.entries(),...S.hint.entries()].filter(([,w])=>w.src==='learn');
+  for(const [id,w] of lw2){const fa=fachById(id),y=LRN.why.get(id);if(fa&&y)out.push(h('p',{class:'aixn',text:'Gelernt: '+fa.name+'. '+y.pos+' von '+y.n+' ähnlichen sortierten Dateien liegen dort.'}));}
+  if(lite)out.push(h('p',{class:'aixn',text:'Auf diesem Gerät schaut sie sparsam hin: aus der Vorschau.'}));
+  return out;
+}
+/* ---------- Gelernt: what your own sorting teaches ---------- */
+/* never learned: age and performers, bodies and skin, how many people, hair and glasses (the recognition sees those itself), ratings */
+const NOLEARN=/^(alter|darsteller|koerperbau|koerpergroesse|hautton|natuerlich|personen & anzahl|haarfarbe|haarlaenge|brille|bewertung)/;
+function learnable(){const o=new Set(),LN=lineage(),OK=guessable();for(const fa of S.faecher){if(!OK.has(fa.id)||hasKids(fa.id))continue;if((LN.get(fa.id)||[fa.id]).some(x=>{const g=fachById(x);return g&&NOLEARN.test(norm(g.name));}))continue;o.add(fa.id);}return o;}
+/* the picture fingerprints, shortened to 128 numbers the same way every time, so comparing thousands stays quick */
+const LD=128;let LPM=null;
+function lproj(q){const d=q.length;if(!LPM||LPM.d!==d){let x=987654321;const rnd=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return x>>>0;};const ix=new Uint8Array(d*4),sg=new Int8Array(d*4);for(let i=0;i<d*4;i++){ix[i]=rnd()%LD;sg[i]=rnd()&1?1:-1;}LPM={d,ix,sg};}
+  const v=new Float32Array(LD);for(let i=0;i<d;i++){const a=q[i];if(!a)continue;for(let k=0;k<4;k++){const j=i*4+k;v[LPM.ix[j]]+=a*LPM.sg[j];}}let n=0;for(let j=0;j<LD;j++)n+=v[j]*v[j];n=Math.sqrt(n)||1;for(let j=0;j<LD;j++)v[j]/=n;return v;}
+const LRN={ids:[],V:null,M:0,NJ:null,NS:null,at:0,busy:false,kt:0,st:null,sk:'',why:new Map()};
+/* every sorted file's 40 most similar sorted files; built in the background, in small steps */
+async function learnIndex(){
+  if(LRN.busy)return;LRN.busy=true;
+  try{const pool=sortedPool(),N=pool.length,ids=pool.map(f=>f.id);
+    if(N<12){Object.assign(LRN,{ids,V:null,NJ:null,NS:null,at:Date.now(),st:null,sk:''});return;}
+    const V=new Float32Array(N*LD);for(let i=0;i<N;i++)V.set(lproj(EM.get(ids[i]).q),i*LD);
+    const M=Math.min(40,N-1),NJ=new Int32Array(N*M),NS=new Float32Array(N*M),ti=new Int32Array(M),ts=new Float32Array(M);
+    for(let i=0;i<N;i++){const a=i*LD;let cnt=0,mi=0;
+      for(let j=0;j<N;j++){if(j===i)continue;let sm=0;const b=j*LD;for(let k=0;k<LD;k++)sm+=V[a+k]*V[b+k];
+        if(cnt<M){ti[cnt]=j;ts[cnt]=sm;cnt++;if(cnt===M){mi=0;for(let q=1;q<M;q++)if(ts[q]<ts[mi])mi=q;}}else if(sm>ts[mi]){ti[mi]=j;ts[mi]=sm;mi=0;for(let q=1;q<M;q++)if(ts[q]<ts[mi])mi=q;}}
+      const ord=[...Array(cnt).keys()].sort((x,y)=>ts[y]-ts[x]);for(let q=0;q<cnt;q++){NJ[i*M+q]=ti[ord[q]];NS[i*M+q]=ts[ord[q]];}
+      if(i%20===19)await aiYield();}
+    Object.assign(LRN,{ids,V,M,NJ,NS,at:Date.now(),st:null,sk:''});
+  }finally{LRN.busy=false;}
+}
+/* per folder: had "files like this one are in it" been right for your sorted files? Only folders where it was right often enough get suggestions */
+function learnStats(){
+  const key=S.ver+'|'+LRN.at+'|'+S.faecher.length;if(LRN.sk===key)return LRN.st;LRN.sk=key;LRN.st=null;if(!LRN.NJ)return null;
+  const ids=LRN.ids,N=ids.length,M=LRN.M,NJ=LRN.NJ,NS=LRN.NS,FL=ids.map(id=>{const f=S.files.get(id);return f&&f.sorted&&live(f)?new Set(f.folders||[]):null;}),w=x=>x>0?x*x*x*x:0,out=new Map();
+  for(const id of learnable()){const fa=fachById(id),sib=fa.p?kidsOf(fa.p).map(x=>x.id):null,lab=new Uint8Array(N);let np=0,nn=0;
+    for(let i=0;i<N;i++){const F=FL[i];if(!F)continue;if(F.has(id)){lab[i]=2;np++;}else if(!sib||sib.some(x=>F.has(x))){lab[i]=1;nn++;}}
+    if(np<6||nn<6)continue;const sc=[];
+    for(let i=0;i<N;i++){if(!lab[i])continue;let W=0,P=0,c=0;for(let q=0;q<M&&c<7;q++){const j=NJ[i*M+q];if(!lab[j])continue;const ww=w(NS[i*M+q]);W+=ww;if(lab[j]===2)P+=ww;c++;}if(c>=3&&W>0)sc.push([P/W,lab[i]===2]);}
+    const at=t=>{let pr=0,tp=0;for(const [v,p] of sc)if(v>=t){pr++;if(p)tp++;}return{p:pr?tp/pr:0,tp};};
+    let tip=null,tick=null;for(const t of [.5,.6,.7,.8,.9]){const r=at(t);if(!tip&&r.p>=.75&&r.tp>=4)tip={t,p:r.p};if(!tick&&r.p>=.9&&r.tp>=8)tick={t,p:r.p};}
+    if(tip)out.set(id,{tip,tick,yn:!!fa.p&&IVYN.has(norm(fa.name)),lab});}
+  LRN.st=out;return out;
+}
+const learnFresh=()=>{const n=sortedPool().length;return !!LRN.at&&(n===LRN.ids.length||(Date.now()-LRN.at<120000&&Math.abs(n-LRN.ids.length)<Math.max(5,LRN.ids.length*.1)));};
+function learnKick(){if(LRN.busy||LRN.kt)return;LRN.kt=setTimeout(async()=>{LRN.kt=0;if(Date.now()-AI.lastIn<1500||AI.busy){learnKick();return;}await learnIndex();learnApplyCur();},1500);}
+function learnApplyCur(){const f=S.files.get(S.cur);if(!f||S.selFor!==f.id||S.edit||S.hard.size||IV.touch)return;if(aiSoft(f)){IV.for=null;if(S.view==='in'&&!F.on&&!anySheet())renderIn();}}
+/* the folders the most similar sorted files are in, for those folders where that has proven right */
+function learnCand(f){
+  LRN.why=new Map();const me=EM.get(f.id);if(!me)return [];if(!learnFresh())learnKick();if(!LRN.V)return [];
+  const st=learnStats();if(!st||!st.size)return [];
+  const ids=LRN.ids,N=ids.length,V=LRN.V,v=lproj(me.q),row=new Float32Array(N);
+  for(let j=0;j<N;j++){let sm=0;const b=j*LD;for(let k=0;k<LD;k++)sm+=v[k]*V[b+k];row[j]=sm;}
+  const top=[...Array(N).keys()].sort((a,b)=>row[b]-row[a]).slice(0,60),w=x=>x>0?x*x*x*x:0,out=[],yn=new Map();
+  for(const [id,x] of st){let W=0,P=0,c=0,pos=0;for(const j of top){if(c>=7)break;if(!x.lab[j])continue;const ww=w(row[j]);W+=ww;if(x.lab[j]===2){P+=ww;pos++;}c++;}
+    if(c<3||!W)continue;const sc=P/W;let cc=0;if(x.tick&&sc>=x.tick.t)cc=Math.min(.95,x.tick.p);else if(sc>=x.tip.t)cc=Math.min(.74,x.tip.p*.9);if(!cc)continue;
+    const e=[id,cc,{pos,n:c}];if(x.yn){const g=fachById(id).p,b=yn.get(g);if(!b||b[1]<cc)yn.set(g,e);continue;}out.push(e);}
+  for(const e of yn.values())out.push(e);
+  for(const e of out)LRN.why.set(e[0],e[2]);
+  return out.map(e=>[e[0],e[1]]);
 }
 function aiApplyCur(){
   const f=S.files.get(S.cur);if(!f||S.selFor!==f.id||S.edit)return;
@@ -5325,7 +5476,7 @@ function aiPanelBody(){
   const L=S.ready?allLive():[],inb=L.filter(isIn),ok=f=>{const a=EA.get(f.id);return !!a&&a.v===AIV;},done=L.filter(ok).length,di=inb.filter(ok).length;
   const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!L.length?'Noch keine Dateien.':done>=L.length?'Alle '+plural(L.length,'Datei ist','Dateien sind')+' erkannt.':di<inb.length?'Unsortierte zuerst: '+di+' von '+inb.length+' erkannt'+(AI.busy?' …':''):'Erkannt: '+done+' von '+plural(L.length,'Datei','Dateien')+(AI.busy?' …':'');
   return [h('h3',{text:'Bilderkennung'}),
-    h('p',{text:'Zählt die Personen an Körpern und Gesichtern und schaut sich jede vergrößert an: Haarfarbe, gegen das Licht korrigiert, und Haarlänge. Sie schaut gründlich: jedes Foto auch gespiegelt, Videos an zehn Stellen, zwei Haarmodelle zur Gegenprobe. Das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Sie lernt mit: was du Blond oder Braun nennst und wo sie bei dir oft danebenliegt. Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
+    h('p',{text:'Zählt die Personen, schaut sich jede vergrößert an und erkennt Haarfarbe, Haarlänge und Brille. Sie schaut gründlich, das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Mit „Erkennung“ auf dem Bild siehst du, was sie gesehen hat. Sie lernt mit: was du Blond oder Braun nennst, wo sie oft danebenliegt, und bei anderen Ordnern, wie deine Dateien darin aussehen („Gelernt“, nur wo das bei deinen sortierten Dateien nachweislich meistens stimmt). Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
     aiLite()?h('p',{class:'aist',text:AIPHONE?'Auf dem iPhone schaut sie sparsamer hin, damit der Speicher reicht: aus der Vorschau, ohne Spiegelbild und zweites Haarmodell.':'Auf diesem Gerät schaut sie sparsamer hin, weil die App beim Erkennen abgestürzt war.'}):null,
     AI.off?h('p',{class:'aist',text:'Die Erkennung hat sich ausgeschaltet, weil die App zweimal beim Erkennen abgestürzt ist. Die Dateien, bei denen das passiert ist, lässt sie künftig aus.'}):null,
     st?h('p',{class:'aist',id:'aist',text:st}):null,
@@ -5455,7 +5606,7 @@ function drawSpace(){
 /* ---------- Rahmen ---------- */
 const anySheet=()=>[...document.querySelectorAll('.sheet')].some(s=>!s.hidden);
 function showSheet(id){$('#'+id).hidden=false;document.body.classList.add('noscroll');}
-function hideSheet(id){const el=$('#'+id);if(el.hidden)return;el.hidden=true;if(id==='fs')fsClosed();if(id==='sty'&&S.view==='fach')renderFach();if(!F.on&&!anySheet()&&$('#lock').hidden)document.body.classList.remove('noscroll');}
+function hideSheet(id){const el=$('#'+id);if(el.hidden)return;el.hidden=true;if(id==='aix'){AIX.tok++;const cv=$('#aix-body canvas');if(cv){cv.width=0;cv.height=0;}$('#aix-body').replaceChildren();}if(id==='fs')fsClosed();if(id==='sty'&&S.view==='fach')renderFach();if(!F.on&&!anySheet()&&$('#lock').hidden)document.body.classList.remove('noscroll');}
 function openMenu(){showSheet('menu');}
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>hideSheet(b.dataset.close)));
 document.querySelectorAll('[data-ext]').forEach(b=>b.addEventListener('click',extOpen));
@@ -5552,7 +5703,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
