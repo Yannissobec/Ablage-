@@ -8835,21 +8835,28 @@ async function srvSync(){
   const mine=[...S.files.values()].filter(f=>!S.pp.has(f.id));
   const have=new Set((await srvJ('/api/have',{},60000)).blobs||[]),up=mine.filter(f=>!have.has(f.id)).sort((a,b)=>(b.added||0)-(a.added||0));
   SRV.k='Schickt';SRV.n=up.length;SRV.i=0;lpSync();const sent=new Set(have);
-  for(const f of up){if(!srvReady())break;const b=await getOne('blobs',f.id).catch(()=>null);
-    if(b){await srvF('/api/blob/'+f.id,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:b},60000+b.size/40);sent.add(f.id);}
-    SRV.i++;lpSync();}
-  const outM=mine.filter(f=>sent.has(f.id)&&(f.mt||f.added||1)!==(f.smt||0)),gone=[...S.sy.gone],newGone=gone.slice(Math.min(SRV.gn||0,gone.length)),sg=setSig();
+  const gone=[...S.sy.gone],newGone=gone.slice(Math.min(SRV.gn||0,gone.length)),sg=setSig();
   const outSet=sg!==SRV.sh?{faecher:S.faecher.map(x=>({...x,id:tr(x.id),...(x.p?{p:tr(x.p)}:{})})),
     learn:Object.fromEntries(Object.entries(S.learn||{}).map(([t,m])=>[t,Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[tr(k),v]))])),
     prof:S.prof.map(p=>({...p,attrs:p.attrs.map(tr)})),mixes:S.mixes.map(m=>({...m,f:(m.f||[]).map(tr)})),kombi:S.kombi.map(k=>({...k,ids:k.ids.map(tr)})),mt:Date.now(),dev:S.dev}:null;
   const tx1=f=>({...metaOf(f),folders:f.folders.map(tr),...(f.pre?{pre:f.pre.map(tr)}:{}),...(f.people?{people:f.people.map(p=>({...p,ids:p.ids.map(tr)}))}:{}),mt:f.mt||f.added||1});
-  for(let i=0;i<Math.max(1,outM.length);i+=2000){const part=outM.slice(i,i+2000),first=i===0;
-    if(!part.length&&!(first&&(outSet||newGone.length)))break;
-    await srvF('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:S.dev,files:part.map(tx1),...(first?{gone:newGone}:{}),...(first&&outSet?{set:outSet}:{})})},180000);
-    for(const f of part)f.smt=f.mt||f.added||1;if(part.length){SRVQ=true;await saveMany(part);SRVQ=false;}}
+  const dirty=f=>(f.mt||f.added||1)!==(f.smt||0);let first=true,nM=0;
+  /* how files are sorted goes along in small portions while uploading: the laptop starts recognising, the other device already sees them */
+  const pushM=async list=>{list=list.filter(dirty);
+    for(let i=0;i<Math.max(1,list.length);i+=2000){const part=list.slice(i,i+2000);
+      if(!part.length&&!(first&&(outSet||newGone.length)))break;
+      await srvF('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:S.dev,files:part.map(tx1),...(first?{gone:newGone}:{}),...(first&&outSet?{set:outSet}:{})})},180000);
+      first=false;nM+=part.length;for(const f of part)f.smt=f.mt||f.added||1;if(part.length){SRVQ=true;await saveMany(part);SRVQ=false;}}};
+  if(up.length)await pushM([]);
+  let batch=[],tB=Date.now();
+  for(const f of up){if(!srvReady())break;const b=await getOne('blobs',f.id).catch(()=>null);
+    if(b){await srvF('/api/blob/'+f.id,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:b},60000+b.size/40);sent.add(f.id);batch.push(f);}
+    SRV.i++;lpSync();
+    if(batch.length>=25||(batch.length&&Date.now()-tB>20000)){await pushM(batch);batch=[];tB=Date.now();}}
+  await pushM(mine.filter(f=>sent.has(f.id)));
   SRV.gn=gone.length;if(outSet)SRV.sh=sg;srvSave();
   if(add||chg||del){tell('files');render();refreshEst();}
-  const parts=[add?plural(add,'neue Datei','neue Dateien'):'',chg?chg+' geändert':'',del?del+' gelöscht':'',outM.length?plural(outM.length,'Änderung','Änderungen')+' geschickt':'',up.length?plural(sent.size-have.size,'Datei','Dateien')+' hochgeladen':''].filter(Boolean);
+  const parts=[add?plural(add,'neue Datei','neue Dateien'):'',chg?chg+' geändert':'',del?del+' gelöscht':'',nM?plural(nM,'Änderung','Änderungen')+' geschickt':'',up.length?plural(sent.size-have.size,'Datei','Dateien')+' hochgeladen':''].filter(Boolean);
   return parts.join(', ');
 }
 async function srvRun(force){
