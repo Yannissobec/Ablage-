@@ -8952,6 +8952,7 @@ async function srvMain(){
   const say=(t,keep)=>{lines.unshift(new Date().toLocaleTimeString()+'  '+t);lines.length=Math.min(lines.length,60);out.textContent=lines.join('\n');if(keep)srvF('/api/log',{method:'POST',body:String(t)},10000).catch(()=>{});};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   try{DBH=await idbOpen();await tx(['files','blobs','thumbs','meta'],t=>{for(const k of ['files','blobs','thumbs','meta'])t.objectStore(k).clear();});}catch(e){say('Kein Speicher: '+(e&&e.message));return;}
+  if(zsOk())zsEngine().then(()=>say('Erweiterte Erkennung ist bereit',1),e=>say('Erweiterte Erkennung lädt nicht: '+(e&&e.message||e),1));
   let eng=null,done=0;
   for(;;){
     let id=null;
