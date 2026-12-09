@@ -2202,6 +2202,13 @@ img.bqin{animation:bqSharp .48s var(--out)}
 @media(min-width:700px){.fmrest{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .fmrest .fmm{border-width:5px}
 
+.srvp{margin:4px 0 14px;font:500 15px/1.4 var(--tx);color:rgba(235,235,245,.8)}
+.srvp.muted{margin:16px 0 0;font-size:13.5px;color:var(--mut)}
+.srvf{display:flex;gap:8px;margin:0 0 12px}
+.srvin{flex:1;min-width:0;height:46px;border:0;border-radius:14px;background:rgba(255,255,255,.09);padding:0 12px;font:500 15px ui-monospace,monospace;color:#fff;outline:none}
+.srvin:focus-visible{box-shadow:0 0 0 2px #0a84ff}
+#srvtog>span:nth-child(2){flex:1}#srvtog>.tgl{flex:0 0 51px;width:51px}
+.srvst{margin:10px 0 12px;font:500 14.5px/1.4 var(--tx);color:var(--mut)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -2323,6 +2330,14 @@ img.bqin{animation:bqSharp .48s var(--out)}
   </div>
 </div>
 
+<div id="srvs" class="sheet" hidden>
+  <div class="shbg" data-close="srvs"></div>
+  <div class="shc" role="dialog" aria-modal="true" aria-labelledby="srvs-t">
+    <div class="grab"></div>
+    <div class="shh"><h3 id="srvs-t">Laptop</h3><button class="btn sm wh" type="button" data-close="srvs">Fertig</button></div>
+    <div id="srv-body"></div>
+  </div>
+</div>
 <div id="mds" class="sheet" hidden>
   <div class="shbg" data-close="mds"></div>
   <div class="shc" role="dialog" aria-modal="true" aria-labelledby="mds-t">
@@ -2984,6 +2999,7 @@ function storagePanel(){
       h('button',{class:'lrow',type:'button',id:'mdrow',onclick:openMood},h('span',{class:'li',style:'--c:#ff375f'},ico('moon')),h('span',{text:'Stimmung'}),h('small',{class:'lv',text:mdSum()}),ico('chev','chev')),
       S.faceAvail?h('button',{class:'lrow',type:'button',id:'facerow',role:'switch','aria-checked':S.face?'true':'false',onclick:()=>S.face?faceOff():faceOn()},h('span',{class:'li',style:'--c:#30d158'},ico('face')),h('span',{text:'Mit '+FID+' entsperren'}),h('span',{class:'tgl'+(S.face?' on':'')})):null,
       bdgRow(),
+      srvRow(),
       h('button',{class:'lrow',type:'button',onclick:()=>{S.edit=true;window.scrollTo(0,0);renderFach();}},h('span',{class:'li',style:'--c:#ff9f0a'},ico('pencil')),h('span',{text:'Ordner bearbeiten'}),ico('chev','chev'))));
 }
 function openFolder(id){let ch=false;for(const a of upOf(id))if(FOLD.delete(a))ch=true;if(ch)try{localStorage.setItem('ablage.fold',JSON.stringify([...FOLD]));}catch(e){}S.open=id;S.edit=false;S.selMode=false;S.selIds.clear();window.scrollTo(0,0);renderFach();drawSelbar();}
@@ -3818,36 +3834,25 @@ function closeShow(){
   showWake(false);sortVid();
 }
 async function showWake(on){try{if(on){if('wakeLock' in navigator)SH.wl=await navigator.wakeLock.request('screen');}else if(SH.wl){const w=SH.wl;SH.wl=null;await w.release();}}catch(e){SH.wl=null;}}
-async function syncZips(files){
-  files=[...(files||[])].filter(Boolean);if(!files.length)return;
-  S.busy={i:0,n:1};drawMsg();
-  try{
-    const Z=[];for(const file of files){const ents=await readZip(file);let meta=null;const me=ents.find(e=>e.name==='ablage.json');if(me){try{meta=JSON.parse(await (await zipBlob(file,me)).text());}catch(e){meta=null;}}Z.push({file,ents,meta});}
-    const other=Z.filter(z=>z.meta&&z.meta.v>=3&&Array.isArray(z.meta.files)&&z.meta.dev&&z.meta.dev!==S.dev).sort((a,b)=>(+b.meta.created||0)-(+a.meta.created||0));
-    if(!other.length){S.busy=null;const old=Z.some(z=>z.meta&&!z.meta.dev),mine=Z.some(z=>z.meta&&z.meta.dev&&z.meta.dev===S.dev);toast(old?'Diese Sicherung ist zu alt zum Abgleichen. Mach auf dem iPhone eine neue.':mine?'Das sind Sicherungen von diesem '+DEV+'. Wähle die vom iPhone.':'Keine Sicherung vom iPhone dabei');render();return;}
+async function syncCore(newest,avail,getBlob,prog){
     if(!S.sy)S.sy={gone:new Set(),fm:new Map()};
-    const src=other[0].meta.dev,newest=other[0].meta,keep=new Map(newest.files.filter(m=>m&&typeof m.id==='string').map(m=>[m.id,m])),gone0=S.sy.gone;
+    const src=newest.dev,keep=new Map(newest.files.filter(m=>m&&typeof m.id==='string').map(m=>[m.id,m])),gone0=S.sy.gone;
     /* iPhone folder ids, mapped onto the folders here */
     const fmap=S.sy.fm,fids=a=>[...new Set((Array.isArray(a)?a:[]).filter(x=>typeof x==='string').map(x=>fmap.get(x)||x))].filter(x=>fachById(x));
     /* how the file was sorted on the iPhone at the last sync: only what changed there since then is taken over */
     const sig=m=>[...new Set((Array.isArray(m.folders)?m.folders:[]).filter(x=>typeof x==='string'))].sort().join('|')+'#'+(m.fav?1:0)+(cleanPeople(m.people)?'#'+JSON.stringify(cleanPeople(m.people)):'');
     const ppl=m=>{const pp=cleanPeople(m.people);return pp?cleanPeople(pp.map(x=>({ids:fids(x.ids),prof:x.prof}))):null;};
     mergeMeta(newest,fmap,true);
-    const found=new Set(),total=Z.reduce((a,z)=>a+z.ents.length,0);let add=0,chg=0,gone=0,back=0,k=0;
-    /* the photos themselves may also sit in older backup parts (made before the sync existed): what counts is the id */
-    for(const z of Z.filter(z=>z.meta&&Array.isArray(z.meta.files))){
-      const byPath=new Map(z.meta.files.filter(m=>m&&typeof m.zpath==='string').map(m=>[m.zpath,m]));
-      for(const e of z.ents){
-        if(e.name.endsWith('/')||e.name==='ablage.json'||!kindOf(e.name,''))continue;
-        S.busy={i:k++,n:total,k:'Abgleich'};drawMsg();
-        const m=byPath.get(e.name),mid=m&&typeof m.id==='string'&&/^[\w-]{4,64}$/.test(m.id)?m.id:null;
-        if(!mid||!keep.has(mid))continue;
-        found.add(mid);if(S.files.has(mid)||gone0.has(mid))continue;
-        const nm=keep.get(mid),blob=await zipBlob(z.file,e),name=String(nm.name||e.name.split('/').pop());
-        const fl=new File([blob],name,{type:MIME[extOf(name)]||'',lastModified:+nm.date||Date.now()});
+    const found=new Set();let add=0,chg=0,gone=0,back=0,k=0;
+    const want=[...keep.keys()].filter(id=>avail.has(id));
+    for(const mid of want){
+      if(prog)prog(k++,want.length);
+      if(S.files.has(mid)||gone0.has(mid)){found.add(mid);continue;}
+      const nm=keep.get(mid),blob=await getBlob(mid);if(!blob)continue;found.add(mid);
+      const name=String(nm.name||(typeof nm.zpath==='string'?nm.zpath.split('/').pop():'')||mid);
+      const fl=new File([blob],name,{type:MIME[extOf(name)]||'',lastModified:+nm.date||Date.now()});
         const f=await storeOne(fl,{id:mid,folders:fids(nm.folders),date:+nm.date||fl.lastModified,dsrc:typeof nm.dsrc==='string'?nm.dsrc:'',sorted:nm.sorted||null,path:nm.path||'',fav:!!nm.fav,kept:+nm.kept||0,simok:!!nm.simok,bk:+newest.created||Date.now(),dev:nm.dev||src,sf:sig(nm),...(ppl(nm)?{people:ppl(nm)}:{}),...(cleanHL(nm.hl)?{hl:cleanHL(nm.hl)}:{})});
-        S.files.set(f.id,f);add++;
-      }
+      S.files.set(f.id,f);add++;
     }
     const ch=new Set(),now=Date.now(),key=a=>[...a].sort().join('|');
     for(const f of S.files.values()){
@@ -3866,10 +3871,31 @@ async function syncZips(files){
     if(ch.size)saveMany([...ch]);
     saveSy();
     const miss=[...keep.keys()].filter(id=>!S.files.has(id)&&!gone0.has(id)&&!found.has(id)).length;
-    if(miss)S.note='Vom iPhone fehlen noch '+plural(miss,'Datei','Dateien')+'. Wähle beim Abgleich alle Sicherungsdateien aus dem Ordner aus.';
+    return{add,chg,gone,back,miss};
+}
+const syncMsg=r=>r.add||r.chg||r.gone||r.back?'Abgeglichen: '+[r.add?plural(r.add,'neue Datei','neue Dateien'):'',r.chg?r.chg+' umsortiert':'',r.back?r.back+' wiederhergestellt':'',r.gone?r.gone+' in den Papierkorb':''].filter(Boolean).join(', '):'Schon auf dem neuesten Stand';
+async function syncZips(files){
+  files=[...(files||[])].filter(Boolean);if(!files.length)return;
+  S.busy={i:0,n:1};drawMsg();
+  try{
+    const Z=[];for(const file of files){const ents=await readZip(file);let meta=null;const me=ents.find(e=>e.name==='ablage.json');if(me){try{meta=JSON.parse(await (await zipBlob(file,me)).text());}catch(e){meta=null;}}Z.push({file,ents,meta});}
+    const other=Z.filter(z=>z.meta&&z.meta.v>=3&&Array.isArray(z.meta.files)&&z.meta.dev&&z.meta.dev!==S.dev).sort((a,b)=>(+b.meta.created||0)-(+a.meta.created||0));
+    if(!other.length){S.busy=null;const old=Z.some(z=>z.meta&&!z.meta.dev),mine=Z.some(z=>z.meta&&z.meta.dev&&z.meta.dev===S.dev);toast(old?'Diese Sicherung ist zu alt zum Abgleichen. Mach auf dem iPhone eine neue.':mine?'Das sind Sicherungen von diesem '+DEV+'. Wähle die vom iPhone.':'Keine Sicherung vom iPhone dabei');render();return;}
+    const newest=other[0].meta,srcE=new Map();
+    /* the photos themselves may also sit in older backup parts (made before the sync existed): what counts is the id */
+    for(const z of Z.filter(z=>z.meta&&Array.isArray(z.meta.files))){
+      const byPath=new Map(z.meta.files.filter(m=>m&&typeof m.zpath==='string').map(m=>[m.zpath,m]));
+      for(const e of z.ents){
+        if(e.name.endsWith('/')||e.name==='ablage.json'||!kindOf(e.name,''))continue;
+        const m=byPath.get(e.name),mid=m&&typeof m.id==='string'&&/^[\w-]{4,64}$/.test(m.id)?m.id:null;
+        if(mid&&!srcE.has(mid))srcE.set(mid,[z.file,e]);
+      }
+    }
+    const r=await syncCore(newest,new Set(srcE.keys()),id=>{const x=srcE.get(id);return zipBlob(x[0],x[1]);},(i,n)=>{S.busy={i,n,k:'Abgleich'};drawMsg();});
+    if(r.miss)S.note='Vom iPhone fehlen noch '+plural(r.miss,'Datei','Dateien')+'. Wähle beim Abgleich alle Sicherungsdateien aus dem Ordner aus.';
     else if(S.note&&S.note.startsWith('Vom iPhone fehlen'))S.note='';
     S.busy=null;tell('files');
-    toast(add||chg||gone||back?'Abgeglichen: '+[add?plural(add,'neue Datei','neue Dateien'):'',chg?chg+' umsortiert':'',back?back+' wiederhergestellt':'',gone?gone+' in den Papierkorb':''].filter(Boolean).join(', '):'Schon auf dem neuesten Stand');
+    toast(syncMsg(r));
   }catch(e){S.busy=null;S.note='Der Abgleich hat nicht geklappt: '+(e&&e.message||'Fehler');}
   askPersist();render();refreshEst();
 }
@@ -8131,7 +8157,7 @@ const QBL=14;
 /* ========== Oberfläche: Live-Pille, weiches Laden, Zahl am App-Symbol, Selbstheilung ========== */
 /* ---------- Live-Pille: oben, wie die Dynamic Island; zeigt, was gerade im Hintergrund läuft ---------- */
 const LIP={el:null,open:false,tasks:[],done:null,doneT:0,t:0,busyK:''};
-const LPDONE={ai:'Alles erkannt',bk:'Sicherung ist bereit',heal:'Alles geprüft',busy:'Fertig'};
+const LPDONE={srv:'Mit dem Laptop abgeglichen',ai:'Alles erkannt',bk:'Sicherung ist bereit',heal:'Alles geprüft',busy:'Fertig'};
 const AIL={t:0,n:0,pt:0};
 /* how many files the recognition still has to look at; counted at most every two seconds */
 function aiLeft(){const now=Date.now();if(now-AIL.t>2000){AIL.t=now;let n=0;for(const f of S.files.values())if(aiWant(f))n++;AIL.n=n;if(!n)AIL.pt=0;else if(n>AIL.pt)AIL.pt=n;}return AIL.n;}
@@ -8140,6 +8166,7 @@ function lpTasks(){const o=[];
   if(S.bk&&S.bk.state==='prep')o.push({k:'bk',ic:'archive',t:'Sicherung',v:S.bk.n?'Packe '+S.bk.i+' von '+S.bk.n:'Packe …',p:S.bk.n?S.bk.i/S.bk.n:0});
   if(HEAL.on)o.push({k:'heal',ic:'heal',t:'Selbstheilung',v:HEAL.n?HEAL.i+' von '+HEAL.n:'Prüft …',p:HEAL.n?HEAL.i/HEAL.n:0});
   if(AI.on&&S.ready&&(AI.busy||AI.st==='load')){const L=aiLeft();if(AI.st==='load')o.push({k:'ai',ic:'eye',t:'Erkennung',v:'Lädt …',p:0});else if(L>0)o.push({k:'ai',ic:'eye',t:'Erkennung',v:'Noch '+L,p:AIL.pt?Math.max(0,1-L/AIL.pt):0});}
+  if(SRV.busy)o.push({k:'srv',ic:'restore',t:'Laptop',v:SRV.n?(SRV.k||'Abgleich')+' '+SRV.i+' von '+SRV.n:'Gleicht ab …',p:SRV.n?SRV.i/SRV.n:0});
   return o;}
 function lpEl(){if(LIP.el&&LIP.el.isConnected)return LIP.el;const el=h('button',{class:'lpil',id:'lpil',type:'button','aria-hidden':'true','aria-live':'polite',onclick:()=>{LIP.open=!LIP.open;buzz();lpDraw();}});document.body.append(el);LIP.el=el;return el;}
 function lpSync(){if(LIP.t)return;LIP.t=setTimeout(()=>{LIP.t=0;lpDraw();},150);}
@@ -8717,7 +8744,116 @@ function ivPrune(pi){
   if(!hid.size)return;const LN=lineage(),inH=x=>(LN.get(x)||[x]).some(a=>hid.has(a));
   for(const H of [S.ais,S.soft,...(S.edit?[]:[S.hard])])for(const x of [...H])if(inH(x))H.delete(x);
 }
+/* ---------- Laptop: alle Dateien liegen zusätzlich dort, iPhone und iPad gleichen sich darüber ab, der Laptop erkennt ---------- */
+const SRV={url:'',key:'',on:false,last:0,ait:0,st:'',err:'',busy:false,i:0,n:0,k:'',mh:''};
+try{const o=JSON.parse(localStorage.getItem('ablage.srv')||'{}');for(const k of ['url','key','st','err','mh'])if(typeof o[k]==='string')SRV[k]=o[k];SRV.on=!!o.on;SRV.last=+o.last||0;SRV.ait=+o.ait||0;}catch(e){}
+const srvSave=()=>{try{localStorage.setItem('ablage.srv',JSON.stringify({url:SRV.url,key:SRV.key,on:SRV.on,last:SRV.last,ait:SRV.ait,st:SRV.st,err:SRV.err,mh:SRV.mh}));}catch(e){}};
+/* the iPhone sends, the iPad takes over: the same way round as the sync with backup files */
+const SRVMAIN=!PAD,SRVGAP=15*60000,SRVM=/^#srv=/.test(location.hash);
+const srvBase=()=>{let u=String(SRV.url||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'');};
+const srvReady=()=>!!(SRV.on&&srvBase()&&SRV.key);
+/* the code from the laptop page: address and key in one, like https://laptop.tailnet.ts.net#abcd-efgh-… */
+function srvCode(v){v=String(v||'').trim();const i=v.lastIndexOf('#');if(i<1)return false;const u=v.slice(0,i).trim(),k=v.slice(i+1).trim();if(!/^[\w.-]+/.test(u.replace(/^https?:\/\//i,''))||!/^[\w-]{8,80}$/.test(k))return false;SRV.url=u;SRV.key=k;return true;}
+async function srvF(path,o,ms){
+  o=o||{};const ac=new AbortController(),t=setTimeout(()=>ac.abort(),ms||30000);
+  try{const r=await fetch(srvBase()+path,Object.assign({},o,{signal:ac.signal,cache:'no-store',headers:Object.assign({},o.headers||{},{'X-Ablage-Key':SRV.key})}));
+    if(r.status===401)throw new Error('Der Code stimmt nicht');if(r.status===404){const e=new Error('fehlt');e.nf=1;throw e;}if(!r.ok)throw new Error('Der Laptop meldet Fehler '+r.status);return r;}
+  catch(e){if(e&&e.name==='AbortError')throw new Error('Der Laptop antwortet nicht');if(e instanceof TypeError)throw new Error('Laptop nicht erreichbar');throw e;}
+  finally{clearTimeout(t);}
+}
+const srvJ=async(path,o,ms)=>(await srvF(path,o,ms)).json();
+const srvSig=s=>{let a=0x811c9dc5;for(let i=0;i<s.length;i++){a^=s.charCodeAt(i);a=Math.imul(a,0x01000193);}return (a>>>0).toString(36)+':'+s.length;};
+async function srvPush(){
+  const L=allLive(),files=L.map(f=>({...metaOf(f),dev:f.dev||S.dev||''})),body={app:'ablage',v:3,dev:S.dev||'',created:0,faecher:S.faecher,learn:S.learn,prof:S.prof,mixes:S.mixes,kombi:S.kombi,files};
+  const sg=srvSig(JSON.stringify(body));
+  /* first the folders and how everything is sorted (small), then the files themselves, newest first */
+  if(sg!==SRV.mh){body.created=Date.now();await srvF('/api/meta',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)},120000);SRV.mh=sg;srvSave();}
+  const have=new Set((await srvJ('/api/have')).blobs||[]),todo=L.filter(f=>!have.has(f.id)).sort((a,b)=>(b.added||0)-(a.added||0));
+  SRV.k='Schickt';SRV.n=todo.length;SRV.i=0;lpSync();let sent=0;
+  for(const f of todo){if(!srvReady())break;const b=await getOne('blobs',f.id).catch(()=>null);
+    if(b){await srvF('/api/blob/'+f.id,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:b},60000+b.size/40);sent++;}
+    SRV.i++;lpSync();}
+  return sent?plural(sent,'Datei','Dateien')+' zum Laptop geschickt':'';
+}
+async function srvPull(){
+  const newest=await srvJ('/api/meta',{},120000);
+  if(!newest||!Array.isArray(newest.files)||!newest.dev)return 'Vom iPhone ist noch nichts da';
+  if(newest.dev===S.dev)return '';
+  const have=new Set((await srvJ('/api/have')).blobs||[]);SRV.k='Holt';
+  const r=await syncCore(newest,have,async id=>{try{return await (await srvF('/api/blob/'+id,{},600000)).blob();}catch(e){if(e&&e.nf)return null;throw e;}},(i,n)=>{SRV.i=i;SRV.n=n;lpSync();});
+  if(r.add||r.chg||r.gone||r.back){tell('files');render();refreshEst();}
+  return (r.add||r.chg||r.gone||r.back?syncMsg(r):'')+(r.miss?(r.add||r.chg||r.gone||r.back?'. ':'')+plural(r.miss,'Datei','Dateien')+' liegen noch nicht auf dem Laptop':'');
+}
+/* what the laptop recognised replaces what this device saw: it looks at the full picture */
+async function srvAI(){
+  const o=await srvJ('/api/ai?since='+Math.max(0,SRV.ait-120000),{},120000),r=o&&o.r||{};let n=0;
+  for(const id in r){const v=r[id],a=v&&!v.err&&cleanAI(v.a);if(!a||a.v!==AIV)continue;const g=S.files.get(id);if(!g)continue;
+    const q=Array.isArray(v.q)&&v.q.length?new Int8Array(v.q):null;EA.set(id,a);if(q)emPut(id,q);await emSave(id,q,a);if(isIn(g)){g.ai=a;await saveFile(g);}if(id===S.cur)aiApplyCur();n++;}
+  if(+o.now>0)SRV.ait=+o.now;return n;
+}
+async function srvRun(force){
+  if(SRVM||!srvReady()||SRV.busy||!S.ready||S.busy)return;
+  if(!force&&Date.now()-SRV.last<SRVGAP)return;
+  SRV.busy=true;SRV.i=0;SRV.n=0;SRV.k='';lpSync();srvDraw();
+  try{await srvJ('/api/ping',{},12000);
+    const m=SRVMAIN?await srvPush():await srvPull(),n=await srvAI();
+    SRV.st=[m,n?plural(n,'Datei','Dateien')+' vom Laptop erkannt':''].filter(Boolean).join('. ');SRV.err='';SRV.last=Date.now();}
+  catch(e){SRV.err=String(e&&e.message||'Fehler');}
+  SRV.busy=false;srvSave();lpSync();srvDraw();
+}
+function srvDraw(){const r=$('#srvrow .lv');if(r)r.textContent=srvSum();if(!$('#srvs').hidden)srvSheet();}
+function srvSum(){if(!SRV.on||!srvBase())return 'Aus';if(SRV.busy)return 'Gleicht ab …';if(SRV.err)return 'Nicht erreichbar';return SRV.last?srvAgo(SRV.last,1):'An';}
+function srvAgo(t,cap){const m=Math.round((Date.now()-t)/60000),v=m<1?'gerade eben':'vor '+(m<60?m+' Min.':m<1440?Math.round(m/60)+' Std.':Math.round(m/1440)+(m<2880?' Tag':' Tagen'));return cap?v[0].toUpperCase()+v.slice(1):v;}
+function srvRow(){return h('button',{class:'lrow',type:'button',id:'srvrow',onclick:()=>{srvSheet();showSheet('srvs');}},h('span',{class:'li',style:'--c:#0a84ff'},ico('archive')),h('span',{text:'Laptop'}),h('small',{class:'lv',text:srvSum()}),ico('chev','chev'));}
+function srvSheet(){
+  const inp=h('input',{id:'srvcode',class:'srvin',type:'text',value:srvBase()&&SRV.key?srvBase()+'#'+SRV.key:'',placeholder:'Code von der Laptop-Seite',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Verbindungscode'});
+  const save=()=>{const v=inp.value.trim();if(!v){SRV.url='';SRV.key='';SRV.on=false;srvSave();srvSheet();return;}if(!srvCode(v)){toast('Der Code passt nicht. Kopier ihn von der Laptop-Seite.');return;}SRV.on=true;SRV.err='';SRV.mh='';srvSave();buzz();srvRun(true);srvSheet();};
+  inp.addEventListener('change',save);
+  $('#srv-body').replaceChildren(
+    h('p',{class:'srvp',text:SRVMAIN?'Dieses '+DEV+' schickt neue Fotos und deine Ordner an den Laptop. Das iPad holt sie sich von dort, und der Laptop erkennt alles in voller Qualität.':'Dieses iPad holt sich vom Laptop, was du auf dem iPhone ablegst, umsortierst oder löschst. Was der Laptop erkannt hat, kommt mit.'}),
+    h('div',{class:'srvf'},inp,h('button',{class:'btn wh',type:'button',id:'srvsave',onclick:save},'Verbinden')),
+    srvBase()?h('button',{class:'lrow',type:'button',id:'srvtog',role:'switch','aria-checked':SRV.on?'true':'false',onclick:()=>{SRV.on=!SRV.on;srvSave();buzz();if(SRV.on)srvRun(true);srvDraw();srvSheet();}},h('span',{class:'li',style:'--c:#30d158'},ico('restore')),h('span',{text:'Abgleich mit dem Laptop'}),h('span',{class:'tgl'+(SRV.on?' on':'')})):null,
+    srvBase()?h('p',{class:'srvst',id:'srvst',text:SRV.busy?(SRV.k||'Gleicht ab')+(SRV.n?' '+SRV.i+' von '+SRV.n:' …'):SRV.err?SRV.err+'. Ist der Laptop an und Tailscale auf diesem '+DEV+' verbunden?':SRV.last?'Zuletzt abgeglichen '+srvAgo(SRV.last)+(SRV.st?'. '+SRV.st:'')+'.':'Noch nicht abgeglichen.'}):null,
+    SRV.on&&srvBase()?h('button',{class:'btn',type:'button',id:'srvnow',disabled:SRV.busy,onclick:()=>{buzz();srvRun(true);}},ico('restore'),'Jetzt abgleichen'):null,
+    h('p',{class:'srvp muted',text:'Der Abgleich läuft, wenn du die App öffnest, und danach alle 15 Minuten, solange sie offen ist. Nachts sichert der Laptop alles auf seine Festplatte.'}));
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>srvRun(Date.now()-SRV.last>60000),1500);});
+addEventListener('online',()=>srvRun(true));
+setInterval(()=>srvRun(),60000);
+setTimeout(()=>srvRun(Date.now()-SRV.last>60000),5000);
+
+/* ---------- Laptop-Modus: dieselbe App läuft unsichtbar auf dem Laptop und erkennt dort alles ---------- */
+async function srvMain(){
+  SRV.url=location.origin;SRV.key=decodeURIComponent(location.hash.slice(5));SRV.on=true;
+  const out=h('pre',{id:'srvlog',style:'margin:0;padding:20px;color:#ddd;font:14px ui-monospace,monospace;white-space:pre-wrap'}),lines=[];
+  document.body.replaceChildren(out);document.body.style.overflow='auto';
+  const say=t=>{lines.unshift(new Date().toLocaleTimeString()+'  '+t);lines.length=Math.min(lines.length,60);out.textContent=lines.join('\n');};
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  try{DBH=await idbOpen();await tx(['files','blobs','thumbs','meta'],t=>{for(const k of ['files','blobs','thumbs','meta'])t.objectStore(k).clear();});}catch(e){say('Kein Speicher: '+(e&&e.message));return;}
+  let eng=null,done=0;
+  for(;;){
+    let id=null;
+    try{
+      const m=(await srvJ('/api/ai/todo?v='+AIV,{},30000)).f;
+      if(!m){say('Alles erkannt'+(done?' ('+done+' neu)':'')+'. Schaut in einer Minute wieder.');done=0;if(eng){aiFree0(eng);eng=null;}await wait(60000);continue;}
+      id=m.id;if(!eng){say('Lädt die Erkennung …');eng=await aiEngine();}
+      const b=await (await srvF('/api/blob/'+id,{},600000)).blob(),name=String(m.name||id);
+      const f=await storeOne(new File([b],name,{type:m.mime||MIME[extOf(name)]||'',lastModified:+m.date||Date.now()}),{id,folders:[],date:+m.date||Date.now()});
+      EA.delete(id);EM.delete(id);
+      let res;try{res=await Promise.race([aiRun(eng,f),wait(240000).then(()=>{throw new Error('dauert zu lange');})]);}
+      catch(e){if(e&&e.wk){aiwStop();aiNote('wk');AI.eng=null;AI.load=null;eng=null;await srvDrop(id);continue;}
+        say('Nicht erkannt: '+name+' ('+(e&&e.message||'Fehler')+')');res={a:{v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now(),ob:{}},q:null,err:1};}
+      /* nothing seen and no picture numbers: the laptop could not open the file (a video format, say); the phones keep their own look then */
+      if(!res.q&&eng&&eng.emb&&!res.a.n)res.err=1;
+      await srvF('/api/ai/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:res.a,q:res.q?Array.from(res.q):null,t:Date.now(),...(res.err?{err:1}:{})})});
+      await srvDrop(id);done++;say((res.err?'Nicht lesbar: ':'Erkannt: ')+name+(res.err?'':' · '+(res.a.n||0)+' Personen'));
+    }catch(e){if(id)await srvDrop(id);say('Fehler: '+(e&&e.message||e));await wait(30000);}
+  }
+}
+function aiFree0(e){AI.eng=null;AI.load=null;if(e&&e._w)aiwStop();for(const k of ['det','seg','mc','face','emb'])try{if(e&&e[k]&&e[k].close)e[k].close();}catch(x){}}
+async function srvDrop(id){try{await tx(['files','blobs','thumbs','meta'],t=>{t.objectStore('files').delete(id);t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id);t.objectStore('meta').delete('e:'+id);});}catch(e){}S.files.delete(id);dropURLs(id);EA.delete(id);EM.delete(id);}
 async function boot(){
+  if(SRVM){srvMain();return;}
   openLock('unlock');render();
   try{if(!window.indexedDB)throw new Error('kein Speicher');DBH=await idbOpen();}
   catch(e){pinReady();S.ready=true;S.note='Der Speicher auf diesem Gerät ist nicht verfügbar. Im privaten Safari-Fenster geht das nicht.';render();return;}
@@ -8744,7 +8880,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={SRV,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
