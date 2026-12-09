@@ -1808,6 +1808,10 @@ body.silk.slowx .shs{transition-duration:2.8s}
 .zafoot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:640px;margin:0 auto;padding:6px 0 calc(var(--sab) + 14px)}
 .zaleft b{display:block;font:800 26px var(--rd)}
 .zaleft small{display:block;font:500 13px var(--tx);color:var(--mut)}
+
+/* Aussortieren: warum eine Datei vielleicht nicht passt */
+.card .cwhy{position:absolute;left:14px;top:14px;z-index:3;display:inline-flex;align-items:center;gap:7px;max-width:calc(100% - 28px);padding:7px 12px;border-radius:15px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font:650 14px var(--tx);color:#ffd60a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.card .cwhy svg{width:17px;height:17px;flex:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1888,7 +1892,7 @@ body.silk.slowx .shs{transition-duration:2.8s}
   <div class="shc mxsh" role="dialog" aria-modal="true" aria-labelledby="mxs-t">
     <div class="grab"></div>
     <div class="shh"><h3 id="mxs-t">Mix bauen</h3><button class="btn sm wh" type="button" data-close="mxs">Fertig</button></div>
-    <p class="muted mxhint">Gleiche Art heißt oder, verschiedene Arten heißt und: Blond und Braun zeigt beide, Blond und Duo nur blonde Duos.</p>
+    <p class="muted mxhint">Gleiche Art heißt oder, verschiedene Arten heißt und: Blond und Braun zeigt beide, Blond und Lang nur Blonde mit langen Haaren.</p>
     <div id="mx-body"></div>
   </div>
 </div>
@@ -2013,7 +2017,7 @@ const VIDX=new Set('mp4 mov m4v webm 3gp mkv avi'.split(' '));
 const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',heic:'image/heic',heif:'image/heif',avif:'image/avif',bmp:'image/bmp',tif:'image/tiff',tiff:'image/tiff',mp4:'video/mp4',mov:'video/quicktime',m4v:'video/x-m4v',webm:'video/webm','3gp':'video/3gpp',mkv:'video/x-matroska',avi:'video/x-msvideo'};
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
-const MAXF=16,MAXT=200,MAXD=5,GAP=10*60*1000,DAY=864e5,TDAYS=30;
+const MAXF=16,MAXT=300,MAXD=5,GAP=10*60*1000,DAY=864e5,TDAYS=30;
 const SV={moon:['M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1z'],curtain:['M3 4h18','M5.5 4c0 6.5 1.2 11.5 4 16','M18.5 4c0 6.5-1.2 11.5-4 16','M9 4c0 3 .8 5.4 2 6.6','M15 4c0 3-.8 5.4-2 6.6'],pulse:['M3 12h3.6l2-5.2 3.2 10.4 2.2-5.2H21'],flame:['M12 3.2c.9 3 4.8 5 4.8 9.8a4.8 4.8 0 0 1-9.6 0c0-2.1 1-3.6 2-4.5.1 1.9.9 3 2 3.1-.9-2.9-.2-5.7.8-8.4z'],wine:['M8 3h8l-.6 6.3a3.4 3.4 0 0 1-6.8 0z','M12 12.8V20','M8.6 20h6.8'],seal:['M4 6.5h16v11H4z','m4 7.5 8 6 8-6'],fog:['M4 8.5h11','M7 12.5h13','M4 16.5h10','M17.5 8.5h2.5'],look:['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z','M12 3.5v17','M12 7l5 2.5','M12 11.5l7 3','M12 16l4.5 2'],star:['M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z'],puzzle:['M5 5h5.2v1.6a1.8 1.8 0 1 0 3.6 0V5H19v5.2h-1.6a1.8 1.8 0 1 0 0 3.6H19V19h-5.2v-1.6a1.8 1.8 0 1 0-3.6 0V19H5v-5.2h1.6a1.8 1.8 0 1 0 0-3.6H5z'],broom:['M15.5 3.5 11.2 11','M7.2 11.5h7.6l2.7 8.5H4.5z','M9.3 14.8 8.6 20','M12.6 14.8l.4 5.2'],flag:['M6 21V4','M6 4.5h11.5l-2.6 4.2 2.6 4.3H6'],tv:['M4.5 7.5h15a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-15a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z','M8.5 3.5 12 7l3.5-3.5'],wheel:['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z','M12 3.5V12l6 6','M12 12l-6 6','M12 12h.01'],ticket:['M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4z','M14.5 6v12'],torch:['M8.5 3.5h7v3.2l-1.6 2.6V19a1.5 1.5 0 0 1-1.5 1.5h-.8a1.5 1.5 0 0 1-1.5-1.5V9.3L8.5 6.7z','M12 12.5v2'],cards:['M5.5 5h7a1.5 1.5 0 0 1 1.5 1.5v11a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 4 17.5v-11A1.5 1.5 0 0 1 5.5 5z','M16.5 7.2l2.3.6a1.5 1.5 0 0 1 1.1 1.8l-2.6 10a1.5 1.5 0 0 1-1.8 1.1L13 20'],bingo:['M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z','M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16'],mosaic:['M4 4h7v7H4z','M13 4h7v4h-7z','M13 10h7v10h-7z','M4 13h7v7H4z'],collage:['M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z','M4 13h16','M12 4v9','M9 13v7'],eyeoff:['M3.5 3.5l17 17','M10.4 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4','M6.4 6.9C3.9 8.6 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.6 0 3-.4 4.3-1.1','M9.9 10a3 3 0 0 0 4.1 4.2'],fast:['M4 6.5v11l7.5-5.5z','M12.5 6.5v11l7.5-5.5z'],eye:['M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z','M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z'],copy:['M9 9.5A1.5 1.5 0 0 1 10.5 8h8A1.5 1.5 0 0 1 20 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 9 18.5z','M15 8V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H9'],repeat:['M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19','M16 3l3 3-3 3','M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5','M8 21l-3-3 3-3'],
   plus:['M12 5v14M5 12h14'],check:['M5 12.5l4.5 4.5L19 7.5'],undo:['M9 7 4.5 11.5 9 16','M5 11.5h9.5a5 5 0 0 1 0 10H11'],
   skip:['M5 6l7 6-7 6M13 6l7 6-7 6'],x:['M6 6l12 12M18 6 6 18'],trash:['M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'],
@@ -2768,21 +2772,21 @@ const daysLeft=f=>Math.max(0,TDAYS-Math.floor((Date.now()-f.trash)/DAY));
 /* ---------- Ansicht: Papierkorb (Aussortieren) ---------- */
 function deckList(){
   const src=S.deckSrc;
-  const LN=lineage(),L=allLive().filter(f=>!f.kept&&!f.fav&&(src==='all'||(src==='in'?!valid(f).length:inTree(f,src,LN)))).sort(byNew);
+  const LN=lineage(),L=allLive().filter(f=>!f.kept&&!f.fav&&(src==='all'||(src==='nf'?!!nfWhy(f):src==='in'?!valid(f).length:inTree(f,src,LN)))).sort(byNew);
   if(S.deckFront){const i=L.findIndex(f=>f.id===S.deckFront);if(i>0)L.unshift(L.splice(i,1)[0]);}
   return L;
 }
 function renderBin(){
   resetIO();const box=$('#bin-body');
   if(S.bin==='trash'){setAmb(null);return renderTrash(box);}
-  if(S.deckSrc!=='all'&&S.deckSrc!=='in'&&!fachById(S.deckSrc))S.deckSrc='all';
+  if(S.deckSrc==='nf'?!nfList().length:S.deckSrc!=='all'&&S.deckSrc!=='in'&&!fachById(S.deckSrc))S.deckSrc='all';
   const tl=trashList().length,list=deckList(),top=list[0],nx=list[1];
   setAmb(top||null);
   const head=h('div',{class:'hd'},h('h1',{text:'Aussortieren'}),h('span',{class:'sp'}),
     h('button',{class:'tp gls',type:'button',id:'trb','aria-label':'Papierkorb öffnen, '+plural(tl,'Datei','Dateien'),onclick:()=>{S.bin='trash';window.scrollTo(0,0);renderBin();}},ico('trash'),h('span',{text:tl})));
   const cnt=counts();
   const chip=(key,emoji,label,vars)=>h('button',{class:'chip',type:'button','aria-pressed':S.deckSrc===key?'true':'false',style:vars||null,onclick:()=>{S.deckSrc=key;S.deckFront=null;buzz();renderBin();}},icoOr(emoji),label);
-  const src=h('div',{class:'chips',role:'group','aria-label':'Was aussortieren'},chip('all','grid','Alle'),cnt.in?chip('in','tray','Unsortiert'):null,...kidsOf(null).filter(fa=>cnt[fa.id]).map(fa=>chip(fa.id,fa.emoji,fa.name)));
+  const src=h('div',{class:'chips',role:'group','aria-label':'Was aussortieren'},chip('all','grid','Alle'),cnt.in?chip('in','tray','Unsortiert'):null,nfList().length?chip('nf','eyeoff','Passt vielleicht nicht'):null,...kidsOf(null).filter(fa=>cnt[fa.id]).map(fa=>chip(fa.id,fa.emoji,fa.name)));
   if(!top){
     const any=allLive().length>0;
     box.replaceChildren(head,src,h('div',{class:'empty gls',style:'margin-top:16px'},h('h3',{text:any?'Alles angesehen':'Noch nichts da'}),
@@ -2813,6 +2817,7 @@ function cardEl(f,behind){
   else m=timg(f,'fit');
   c.append(bimg(f),m,h('span',{class:'stamp keep',text:'Bleibt'}),h('span',{class:'stamp gone',text:'Weg'}),
     h('div',{class:'ccap'},...fs.map(fa=>h('span',{text:fa.emoji+' '+fa.name})),h('span',{text:fdate(f.date)})));
+  {const w=nfWhy(f);if(w)c.append(h('span',{class:'cwhy'},ico('eyeoff'),w));}
   if(!behind){
     fullURL(f.id).then(u=>{if(!u||!c.isConnected)return;if(isVid(f)){m.src=u;m.muted=true;const p=m.play();if(p&&p.catch)p.catch(()=>{});}else if(m.tagName==='IMG'){const big=new Image();big.onload=()=>{if(c.isConnected)m.src=u;};big.src=u;}}).catch(()=>{});
     bindDrag(c,f);
@@ -5231,7 +5236,7 @@ const TPL=[
     ['Quelle / Plattform','🌐',[]]]]];
 const tplKids=x=>Array.isArray(x[2])?x[2]:null,tplRule=x=>typeof x[2]==='string'?x[2]:(x[3]||null);
 const tplNeed=(xs,pid)=>xs.reduce((n,x)=>{const fa=pid===undefined?null:kidsOf(pid).find(q=>norm(q.name)===norm(x[0])),k=tplKids(x);return n+(fa?0:1)+(k?tplNeed(k,fa?fa.id:undefined):0);},0);
-function tplPanel(){
+function tplPanelOld(){
   const all=TPL.every(x=>kidsOf(null).some(fa=>norm(fa.name)===norm(x[0])));
   return h('div',{class:'panel gls tplp',id:'tplp'},h('h3',{text:'Ordnersystem für Videos'}),
     h('p',{text:'Legt mit allen Unterordnern an: Personen & Anzahl, Aussehen, Alter (18+), Videoeigenschaften, Genre und Organisation. Länge, Qualität und Format füllt die App beim Ablegen von selbst. Ordner, die es schon gibt, werden mitbenutzt.'}),
@@ -5312,6 +5317,7 @@ function tplFlags(){
   for(const n of ['Aussehen','Alter (18+)']){const fa=top(n);if(fa&&fa.g&&!fa.pp){fa.pp=1;ch=true;}}
   const pa=top('Personen & Anzahl');
   if(pa)for(const [nm,k] of [['Solo Frau',1],['Solo Mann',1],['Duo (2 Personen)',2],['Trio (3 Personen)',3],['Gruppe (4–5 Personen)',4],['Große Gruppe (6+ Personen)',6]]){const fa=kidsOf(pa.id).find(q=>norm(q.name)===norm(nm));if(fa&&fa.pn!==k){fa.pn=k;ch=true;}}
+  const wr=top('Frauen');if(wr)for(const [nm,k] of [['1 Frau',1],['2 Frauen',2],['3 Frauen',3],['4+ Frauen',4]]){const fa=kidsOf(wr.id).find(q=>norm(q.name)===norm(nm));if(fa&&fa.pn!==k){fa.pn=k;ch=true;}}
   if(ch)markSettings();return ch;
 }
 function profCounts(){const c={};for(const f of allLive())if(f.people)for(const id of new Set(f.people.map(p=>p.prof).filter(Boolean)))c[id]=(c[id]||0)+1;return c;}
@@ -5416,7 +5422,7 @@ function ivHide(q){IVP.off.add(q.key);ivSave();buzz();renderIn();toast('Diese Fr
 /* one line on where the ticks and tips of this question come from */
 function ivHint(q,s){
   const f=S.files.get(S.cur),a=f&&(EA.get(f.id)||f.ai);
-  if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n>=2&&(a.c||0)>=SUG_TIP)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+((a.c||0)>=SUG_PRE?'.':', ist sich aber nicht sicher.');
+  if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n>=2&&(a.c||0)>=SUG_TIP)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+((a.c||0)>=SUG_PRE?'.':', ist sich aber nicht sicher.')+(womenRoot()?' Wie viele davon sind Frauen?':'');
   const tk=new Set(s.sug.map(sugSrc).filter(Boolean).map(k=>k==='series'?'prev':k)),tp=new Set(s.hint.map(sugSrc).filter(Boolean)),out=[];
   if(tk.has('ai'))out.push('„Erkannt“ hat die Bilderkennung im Bild gesehen.');
   if(tp.has('ai'))out.push('Bei „Unsicher erkannt“ ist sie sich nicht sicher: nur ein Tipp, nicht angekreuzt.');
@@ -5650,7 +5656,15 @@ function wdFind(){
     if(cs.length>=2)add('cnt',cs.map(x=>x.name).join(' und ')+' zugleich',cs.map(x=>({label:x.name,fn:()=>wdSwap(f,cs.map(c=>c.id),x.id)})));
     else if(cs.length===1){const c=cs[0];
       if(pl>1&&c.pn<pl&&c.pn<4){const w=cntFor(pl);if(w&&w.id!==c.id)add('cntp',c.name+', aber '+pl+' Personen mit Merkmalen',[{label:w.name,fn:()=>wdSwap(f,[c.id],w.id)}]);}
-      else if(a&&a.v===AIV&&a.n&&a.c>=.85){const w=cntFor(a.n);if(w&&w.pn!==c.pn)add('cnta',c.name+', die Bilderkennung sieht aber '+plural(a.n,'Person','Personen'),[{label:w.name,fn:()=>wdSwap(f,[c.id],w.id)}]);}}
+      else if(a&&a.v===AIV&&a.n&&a.c>=.85){if(womenRoot()){if(a.n<c.pn){const w=cntFor(a.n);if(w&&w.id!==c.id)add('cnta',c.name+', die Bilderkennung sieht aber nur '+plural(a.n,'Person','Personen'),[{label:w.name,fn:()=>wdSwap(f,[c.id],w.id)}]);}}
+        else{const w=cntFor(a.n);if(w&&w.pn!==c.pn)add('cnta',c.name+', die Bilderkennung sieht aber '+plural(a.n,'Person','Personen'),[{label:w.name,fn:()=>wdSwap(f,[c.id],w.id)}]);}}}
+    /* one person, clearly seen: hair colour and glasses against the folders */
+    if(a&&a.v===AIV&&a.n===1&&(a.c||0)>=.85){
+      const hf=hairFolder(),mine=hf?kidsOf(hf.id).filter(x=>has.has(x.id)):[];
+      if(mine.length){const t=aiHairCand(a).find(x=>x[1]>=.8),tf=t&&fachById(t[0]);if(tf&&!mine.some(x=>x.id===tf.id))add('aih:'+tf.id,mine.map(x=>x.name).join(', ')+', die Bilderkennung sieht aber '+tf.name,[{label:tf.name,fn:()=>wdSwap(f,mine.map(x=>x.id),tf.id)},{label:'Beides',fn:()=>wdSwap(f,[],tf.id)}]);}
+      const gf=S.faecher.find(x=>norm(x.name)==='brille'&&kidsOf(x.id).length);
+      if(gf&&Array.isArray(a.gl)&&a.gl[0]===1&&((a.gq&&a.gq[0])||0)>=.8){const gk=kidsOf(gf.id),ja=gk.find(x=>norm(x.name)==='ja'),nein=gk.find(x=>norm(x.name)==='nein');if(ja&&nein&&has.has(nein.id)&&!has.has(ja.id))add('aig',featLabel(nein.id)+', die Bilderkennung sieht aber eine Brille',[{label:featLabel(ja.id),fn:()=>wdSwap(f,[nein.id],ja.id)}]);}
+    }
   }
   /* look-alikes: at least four of them answer the same question, and none the way this file does */
   for(const id of NB.m.keys()){const f=byId.get(id);if(!f)continue;const nb=nbOf(id,byId);if(nb.length<4)continue;const has=new Set(valid(f)),multi=!!(f.people&&f.people.length>1);
@@ -6113,12 +6127,12 @@ function aiLearn(sel){
 function aiSoft(f){
   if(!f)return false;const a=EA.get(f.id)||(f.ai&&f.ai.v===AIV?cleanAI(f.ai):null),cand=[];
   if(a&&a.n&&(a.c||0)>=SUG_TIP){
-    if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,cf=S.faecher.find(x=>x.pn===want);if(cf)cand.push([cf.id,a.c]);}
-    const cal=aiCal(),hf=hairFolder(),kids=hf?kidsOf(hf.id):[],seen=new Set();
-    (a.hair||[]).forEach((nm,i)=>{let id=null,q=a.hq&&a.hq[i]!=null?a.hq[i]:.6;const lab=a.hc&&a.hc[i];
-      if(cal.hair&&lab){const r=calPick(cal.hair,lab);if(r){id=r.id;q=Math.min(q,.45+r.p*.5);}}
-      if(!id&&nm){const k=kids.find(x=>norm(x.name)===norm(nm));if(k)id=k.id;}
-      if(!id||seen.has(id))return;seen.add(id);cand.push([id,Math.min(a.c,q)]);});
+    const wr=womenRoot();
+    if(wr){if(a.n===1){const cf=kidsOf(wr.id).find(x=>x.pn===1);if(cf)cand.push([cf.id,a.c]);}}
+    else if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,cf=S.faecher.find(x=>x.pn===want);if(cf)cand.push([cf.id,a.c]);}
+    const p0=cand.length;
+    const cal=aiCal();
+    for(const x of aiHairCand(a))cand.push(x);
     const lf=lenFolder();if(lf){const lk=kidsOf(lf.id),sn=new Set();(a.hl||[]).forEach((d,i)=>{if(d==null)return;let id=null,q=.6;const cut=a.hx&&a.hx[i];
       if(cal.len&&!(cut&&d<1.5)){const r=calPick(cal.len,[d]);if(r){id=r.id;q=.45+r.p*.5;}}
       if(!id){const m=lenDefault(lk,d,cut);if(m){id=m.id;q=m.q;}}
@@ -6128,10 +6142,12 @@ function aiSoft(f){
     if(gf&&Array.isArray(a.gl)&&a.gl.length){const gk=kidsOf(gf.id),ja=gk.find(x=>norm(x.name)==='ja'),nein=gk.find(x=>norm(x.name)==='nein'),i1=a.gl.findIndex(v=>v===1),all=a.gl.slice(0,a.n);
       if(i1>=0){if(ja)cand.push([ja.id,Math.min(a.c,(a.gq&&a.gq[i1])||.6)]);}
       else if(nein&&all.length===Math.min(a.n,12)&&all.every(v=>v===0))cand.push([nein.id,Math.min(a.c,.6,...(a.gq||[]).slice(0,a.n))]);}
+    /* several people: which one is the woman is yours to say, so what is seen of them stays a tip */
+    if(wr&&a.n>=2)for(let i=p0;i<cand.length;i++)cand[i][3]=1;
   }
   for(const [id,c] of learnCand(f))cand.push([id,c,'learn']);
   if(!S.offer)S.offer=new Map();let did=false;
-  for(const [id,c0,src0] of cand){const fa=fachById(id),src=src0||'ai';if(!fa||S.rej.has(id))continue;const c=Math.min(.99,c0*aiTrust(id));if(c<SUG_TIP)continue;
+  for(const [id,c0,src0,tip] of cand){const fa=fachById(id),src=src0||'ai';if(!fa||S.rej.has(id))continue;const c=Math.min(tip?SUG_PRE-.01:.99,c0*aiTrust(id));if(c<SUG_TIP)continue;
     if(c>=SUG_PRE){S.ais.add(id);S.why.set(id,{src,c});S.hint.delete(id);S.offer.set(id,1);}else if(!S.ais.has(id)){S.hint.set(id,{src,c});S.offer.set(id,0);}did=true;}
   return did;
 }
@@ -6188,7 +6204,7 @@ function aixDraw(f,pk,fr,a,vid,lite){
 }
 /* ---------- Gelernt: what your own sorting teaches ---------- */
 /* never learned: age and performers, bodies and skin, how many people, hair and glasses (the recognition sees those itself), ratings */
-const NOLEARN=/^(alter|darsteller|koerperbau|koerpergroesse|hautton|natuerlich|personen & anzahl|haarfarbe|haarlaenge|brille|bewertung)/;
+const NOLEARN=/^(alter|darsteller|koerperbau|koerpergroesse|hautton|natuerlich|personen & anzahl|haarfarbe|haarlaenge|brille|bewertung|frauen$|koerper$|figur$|brustgroesse|intimrasur|po-form|nackt zu sehen)/;
 function learnable(){const o=new Set(),LN=lineage(),OK=guessable();for(const fa of S.faecher){if(!OK.has(fa.id)||hasKids(fa.id))continue;if((LN.get(fa.id)||[fa.id]).some(x=>{const g=fachById(x);return g&&NOLEARN.test(norm(g.name));}))continue;o.add(fa.id);}return o;}
 /* the picture fingerprints, shortened to 128 numbers the same way every time, so comparing thousands stays quick */
 const LD=128;let LPM=null;
@@ -6271,6 +6287,7 @@ function aiPanelBody(){
   const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!L.length?'Noch keine Dateien.':done>=L.length?'Alle '+plural(L.length,'Datei ist','Dateien sind')+' erkannt.':di<inb.length?'Unsortierte zuerst: '+di+' von '+inb.length+' erkannt'+(AI.busy?' …':''):'Erkannt: '+done+' von '+plural(L.length,'Datei','Dateien')+(AI.busy?' …':'');
   return [h('h3',{text:'Bilderkennung'}),
     h('p',{text:'Zählt die Personen, schaut sich jede vergrößert an und erkennt Haarfarbe, Haarlänge und Brille. Sie schaut gründlich, das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Mit „Erkennung“ auf dem Bild siehst du, was sie gesehen hat. Sie lernt mit: was du Blond oder Braun nennst, wo sie oft danebenliegt, und bei anderen Ordnern, wie deine Dateien darin aussehen („Gelernt“, nur wo das bei deinen sortierten Dateien nachweislich meistens stimmt). Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
+    womenRoot()?h('p',{text:'Im Ordnersystem für Frauen: Sieht sie eine Person, schlägt sie 1 Frau vor. Bei mehreren Personen wählst du, wie viele Frauen es sind, und was sie an Haaren und Brille sieht, ist dann nur ein Tipp. Wer Frau oder Mann ist und wie alt jemand ist, entscheidet sie nie.'}):null,
     aiLite()?h('p',{class:'aist',text:AIPHONE?'Auf dem iPhone schaut sie sparsamer hin, damit der Speicher reicht: aus der Vorschau, ohne Spiegelbild und zweites Haarmodell.':'Auf diesem Gerät schaut sie sparsamer hin, weil die App beim Erkennen abgestürzt war.'}):null,
     AI.off?h('p',{class:'aist',text:'Die Erkennung hat sich ausgeschaltet, weil die App zweimal beim Erkennen abgestürzt ist. Die Dateien, bei denen das passiert ist, lässt sie künftig aus.'}):null,
     st?h('p',{class:'aist',id:'aist',text:st}):null,
@@ -7336,6 +7353,118 @@ function playKopfkino(){const P=allLive().filter(f=>!isVid(f));if(P.length<3){to
   const s={id:'kk',eyebrow:'Kopfkino',title:'Folge '+n,sub:(kk==='regen'?'Regen':'Kaminfeuer')+' und Musik, '+plural(ids.length,'Foto','Fotos'),n:ids.length,ids,durs,cover:ids[ids.length-1],shuffle:false,mood:'sinnlich',kk,chap};
   buzz();openStory(s,[s]);}
 
+
+/* ========== Ordnersystem für Frauen ========== */
+/* everything describes the woman or the women in the picture; a man next to her does not count */
+const TPLW=[
+  ['Frauen','👩',[['1 Frau','👩'],['2 Frauen','👭'],['3 Frauen','3️⃣'],['4+ Frauen','👯']]],
+  ['Alter (18+)','🔞',[['18–21','🎂'],['22–25','🎂'],['26–30','🎂'],['31–40','🎂'],['40+','🎂']]],
+  ['Haare','💇',[
+    ['Haarfarbe','💇',[['Blond','🟨'],['Braun','🟫'],['Schwarz','⬛'],['Rot','🟥'],['Bunt','🌈']]],
+    ['Haarlänge','✂️',[['Kurz','✂️'],['Mittel','💇'],['Lang','💁']]],
+    ['Frisur','🎀',[['Offen','💁'],['Zopf','🎀'],['Dutt','🧶'],['Locken','➰']]]]],
+  ['Körper','🍑',[
+    ['Nackt zu sehen','👀',[['Brüste','🍒'],['Vagina','🌸'],['Po','🍑'],['Anus','⭕']]],
+    ['Brustgröße','🍒',[['Klein','🔹'],['Mittel','🔷'],['Groß','🟦'],['Sehr groß','💎']]],
+    ['Natürlich / Operiert','🌿',[['Natürlich','🌿'],['Operiert','🩺']]],
+    ['Intimrasur','🌸',[['Rasiert','🪒'],['Gestutzt','✂️'],['Behaart','🌿']]],
+    ['Po-Form','🍑',[['Klein','🔹'],['Rund','🟠'],['Groß','🟦']]]]],
+  ['Figur & Merkmale','🧍',[
+    ['Figur','🏃',[['Schlank','🧍'],['Sportlich','🏃'],['Kurvig','⏳'],['Muskulös','💪'],['Kräftig','🏋️']]],
+    ['Körpergröße','📏',[['Klein','🔹'],['Mittel','🔷'],['Groß','🟦']]],
+    ['Tattoos','🖋️',YN],['Piercings','💍',YN],['Brille','👓',YN]]],
+  ['Outfit & Ansicht','👙',[
+    ['Outfit','👙',[['Nackt','✨'],['Unterwäsche','🩲'],['Dessous','🎀'],['Bikini','👙'],['Angezogen','👗'],['Kostüm','🎭']]],
+    ['Ansicht','📷',[['Von vorne','⬆️'],['Von hinten','⬇️'],['Von der Seite','↔️'],['Von oben','🔝'],['Nahaufnahme','🔍']]]]],
+  ['Sex & Aktivitäten','🔥',[
+    ['Was passiert','🔥',[['Posieren','📸'],['Selbstbefriedigung','✋'],['Oral','👄'],['Sex','❤️‍🔥'],['Anal','🍑'],['Spielzeug','🧸'],['Frau mit Frau','👭']]],
+    ['Rolle','👑',[['Dominant','👑'],['Devot','🙇']]],
+    ['Stil','🎭',[['Vanilla','🍦'],['Romantisch','💕'],['Erotisch','🔥'],['Fetisch','👠'],['BDSM','⛓️'],['Cosplay','🦸'],['Rollenspiel','🎭'],['Voyeuristisch','👀'],['Comedy / Parodie','😂']]]]],
+  TPL.find(x=>x[0]==='Videoeigenschaften'),
+  TPL.find(x=>x[0]==='Organisation')].filter(Boolean);
+const TPLOLD=['Personen & Anzahl','Aussehen','Genre'];
+/* the women count of the new system: then one person seen means one woman, more people are counted by you */
+const womenRoot=()=>kidsOf(null).find(fa=>norm(fa.name)==='frauen'&&kidsOf(fa.id).some(k=>k.pn))||null;
+const tplWHasOld=()=>TPLOLD.some(n=>kidsOf(null).some(fa=>norm(fa.name)===norm(n)));
+function tplPanel(){
+  const all=TPLW.every(x=>kidsOf(null).some(fa=>norm(fa.name)===norm(x[0]))),old=tplWHasOld();
+  return h('div',{class:'panel gls tplp',id:'tplp'},h('h3',{text:'Ordnersystem für Frauen'}),
+    h('p',{text:'Alles beschreibt die Frauen im Bild, ein Mann daneben zählt nicht mit: Frauen, Alter (18+), Haare, Körper, Figur & Merkmale, Outfit & Ansicht, Sex & Aktivitäten, Videoeigenschaften und Organisation, jeweils mit Unterordnern.'}),
+    old?h('p',{text:'Dein bisheriges System zieht mit um: Was schon einsortiert ist, bleibt drin. Duo, Trio und Gruppe fallen weg, die Zahl der Frauen wählst du neu, am schnellsten unter Nachsortieren.'}):null,
+    old&&DEV==='iPad'?h('p',{text:'Stell am besten zuerst auf dem iPhone um und mach dort eine Sicherung. Das iPad übernimmt es beim nächsten Abgleich.'}):null,
+    h('button',{class:'btn'+(all&&!old?'':' wh'),type:'button',id:'tplb',onclick:tplWApply},ico(all&&!old?'restore':'plus'),old?'Umstellen':all?'Fehlende ergänzen':'Anlegen'));
+}
+/* the old system moves into the new one: folders are hung elsewhere, so every file stays where it was sorted */
+function tplWApply(){
+  const top=n=>kidsOf(null).find(fa=>norm(fa.name)===norm(n)),kid=(P,n)=>P?kidsOf(P.id).find(fa=>norm(fa.name)===norm(n)):null;
+  const need=TPLW.filter(x=>!top(x[0])).length,gone=TPLOLD.filter(n=>top(n)).length;
+  if(kidsOf(null).length+need-gone>MAXF){toast('Zu viele Hauptordner: höchstens '+MAXF+'. Lösch erst ein paar.');return;}
+  if(S.faecher.length+tplNeed(TPLW,null)>MAXT){toast('Zu viele Ordner insgesamt: höchstens '+MAXT+'.');return;}
+  buzz();
+  const bak={fa:JSON.parse(JSON.stringify(S.faecher)),learn:JSON.parse(JSON.stringify(S.learn||{})),fold:[...FOLD],gone:S.sy?[...S.sy.gone]:null,files:new Map()},ch=new Set(),made=[],moved=new Set();
+  const keepF=f=>{if(!bak.files.has(f.id))bak.files.set(f.id,{folders:f.folders.slice(),people:f.people?JSON.parse(JSON.stringify(f.people)):null,nf:f.nf||0});ch.add(f);};
+  const mk=(name,emoji,pid)=>{const sib=kidsOf(pid),used=new Set(sib.map(q=>q.color)),fa={id:'f'+newId(),name,color:PAL.find(c=>!used.has(c))||PAL[sib.length%PAL.length],emoji,keys:[]};if(pid)fa.p=pid;S.faecher.push(fa);made.push(fa.id);return fa;};
+  const grp=(name,emoji)=>{const fa=top(name)||mk(name,emoji,null);fa.g=1;return fa;};
+  const drop=X=>{const ids=[X.id,...subOf(X.id)],gs=new Set(ids);
+    for(const f of S.files.values())if(f.folders.some(id=>gs.has(id))){keepF(f);f.folders=f.folders.filter(id=>!gs.has(id));if(f.people){for(const p of f.people)p.ids=p.ids.filter(x=>!gs.has(x));const pp=normPeople(f.people);if(pp)f.people=pp;else delete f.people;}}
+    for(const t in S.learn){for(const g of ids)delete S.learn[t][g];if(!Object.keys(S.learn[t]).length)delete S.learn[t];}
+    S.faecher=S.faecher.filter(fa=>!gs.has(fa.id));if(S.sy)for(const g of ids)S.sy.gone.add(g);for(const g of ids){FOLD.delete(g);moved.delete(g);}};
+  const merge=(X,Y)=>{for(const k of kidsOf(X.id))move(k,Y);
+    for(const f of S.files.values())if(f.folders.includes(X.id)){keepF(f);f.folders=[...new Set(f.folders.map(id=>id===X.id?Y.id:id))];if(f.people)for(const p of f.people)p.ids=[...new Set(p.ids.map(id=>id===X.id?Y.id:id))];}
+    for(const t in S.learn){const m=S.learn[t];if(m[X.id]){m[Y.id]=(m[Y.id]||0)+m[X.id];delete m[X.id];}}
+    if(X.g)Y.g=1;drop(X);};
+  function move(X,P,name){const nm=name||X.name,pid=P?P.id:null,same=kidsOf(pid).find(q=>q.id!==X.id&&norm(q.name)===norm(nm));
+    if(same){merge(X,same);moved.add(same.id);return same;}
+    if(pid)X.p=pid;else delete X.p;X.name=nm;moved.add(X.id);return X;}
+  const direct=X=>{for(const f of S.files.values())if(f.folders.includes(X.id))return true;return false;};
+  const PA=top('Personen & Anzahl'),AU=top('Aussehen'),GE=top('Genre'),wasOld=!!(PA||AU||GE);
+  /* Personen & Anzahl: a woman alone stays one woman; couples and groups are counted again, only the women */
+  if(PA){const W=grp('Frauen','👩'),sf=kid(PA,'Solo Frau'),sm=kid(PA,'Solo Mann');
+    if(sm)for(const f of S.files.values())if(f.folders.includes(sm.id)&&!(sf&&f.folders.includes(sf.id))&&!f.nf){keepF(f);f.nf=1;}
+    if(sf)move(sf,W,'1 Frau');
+    for(const n of ['Solo Mann','Duo (2 Personen)','Trio (3 Personen)','Gruppe (4–5 Personen)','Große Gruppe (6+ Personen)']){const k=kid(PA,n);if(k)drop(k);}
+    for(const k of kidsOf(PA.id))move(k,W);
+    drop(PA);}
+  /* Aussehen: hair goes to Haare, the body to Körper and Figur & Merkmale */
+  if(AU){const HA=grp('Haare','💇'),KO=grp('Körper','🍑'),FM=grp('Figur & Merkmale','🧍'),mv=(n,P,nn)=>{const k=kid(AU,n);if(k)move(k,P,nn);};
+    mv('Haarfarbe',HA);mv('Haarlänge',HA);mv('Körperbau',FM,'Figur');mv('Körpergröße',FM);mv('Tattoos',FM);mv('Piercings',FM);mv('Brille',FM);mv('Natürlich / Operiert',KO);
+    const ht=kid(AU,'Hautton');if(ht){if(kidsOf(ht.id).length||direct(ht))move(ht,FM);else drop(ht);}
+    for(const k of kidsOf(AU.id))move(k,FM);
+    if(direct(AU))merge(AU,FM);else drop(AU);}
+  /* Genre becomes the style of Sex & Aktivitäten */
+  if(GE){const SX=grp('Sex & Aktivitäten','🔥');move(GE,SX,'Stil');}
+  /* then everything the system has and is still missing */
+  const add=(x,pid)=>{const kids=tplKids(x),rule=tplRule(x),sib=kidsOf(pid);let fa=sib.find(q=>norm(q.name)===norm(x[0]));
+    if(!fa){if(sib.length>=MAXF||S.faecher.length>=MAXT)return;fa=mk(x[0],x[1],pid);}
+    if(kids)fa.g=1;if(rule)fa.auto=rule;if(kids){if(made.includes(fa.id))FOLD.add(fa.id);for(const k of kids)add(k,fa.id);}};
+  for(const x of TPLW)add(x,null);
+  /* a file that lost every folder of its own goes back to sorting */
+  let back=0;for(const f of ch)if(f.folders.length&&!f.folders.some(x=>{const q=fachById(x);return q&&!q.auto;})){f.folders=[];back++;}
+  tplWOrder();tplFlags();saveFolders();if(S.sy)saveSy();if(ch.size)saveMany([...ch]);try{localStorage.setItem('ablage.fold',JSON.stringify([...FOLD]));}catch(e){}
+  autoFill();S.edit=false;render();
+  const msg=wasOld?'Umgestellt'+(back?', '+back+' neu sortieren':''):made.length?'Ordnersystem angelegt':'Alles schon da';
+  toast(msg,'Rückgängig',()=>{
+    S.faecher=bak.fa;S.learn=bak.learn;FOLD.clear();for(const x of bak.fold)FOLD.add(x);if(S.sy&&bak.gone)S.sy.gone=new Set(bak.gone);
+    const fs=[];for(const [id,b] of bak.files){const f=S.files.get(id);if(!f)continue;f.folders=b.folders;if(b.people)f.people=b.people;else delete f.people;if(b.nf)f.nf=b.nf;else delete f.nf;fs.push(f);}
+    tplFlags();saveFolders();if(S.sy)saveSy();if(fs.length)saveMany(fs);try{localStorage.setItem('ablage.fold',JSON.stringify([...FOLD]));}catch(e){}render();});
+}
+/* the system's folders in its own order; your other folders keep their places */
+function tplWOrder(){
+  const rank=new Map();let i=0;const walk=(xs,pid)=>{for(const x of xs){const fa=kidsOf(pid).find(q=>norm(q.name)===norm(x[0]));if(!fa)continue;rank.set(fa.id,i++);const k=tplKids(x);if(k)walk(k,fa.id);}};walk(TPLW,null);
+  const slots=[],items=[];S.faecher.forEach((fa,j)=>{if(rank.has(fa.id)){slots.push(j);items.push(fa);}});items.sort((a,b)=>rank.get(a.id)-rank.get(b.id));
+  const out=S.faecher.slice();slots.forEach((j,k)=>{out[j]=items[k];});S.faecher=out;}
+/* what the recognition sees of the hair colour, as folders, with how sure it is */
+function aiHairCand(a){
+  const out=[];if(!a)return out;const cal=aiCal(),hf=hairFolder(),kids=hf?kidsOf(hf.id):[],seen=new Set();
+  (a.hair||[]).forEach((nm,i)=>{let id=null,q=a.hq&&a.hq[i]!=null?a.hq[i]:.6;const lab=a.hc&&a.hc[i];
+    if(cal.hair&&lab){const r=calPick(cal.hair,lab);if(r){id=r.id;q=Math.min(q,.45+r.p*.5);}}
+    if(!id&&nm){const k=kids.find(x=>norm(x.name)===norm(nm));if(k)id=k.id;}
+    if(!id||seen.has(id))return;seen.add(id);out.push([id,Math.min(a.c,q)]);});
+  return out;}
+/* files that may not fit a collection about women: sorted as a man alone before, or the recognition sees nobody */
+function nfWhy(f){if(!f)return '';if(f.nf)return 'Lag in „Solo Mann“';const a=EA.get(f.id);if(a&&a.v===AIV&&a.n===0&&(a.c||0)>=.75)return 'Die Erkennung sieht keine Person';return '';}
+const nfList=()=>allLive().filter(f=>!f.kept&&!f.fav&&nfWhy(f));
+
 async function boot(){
   openLock('unlock');render();
   try{if(!window.indexedDB)throw new Error('kein Speicher');DBH=await idbOpen();}
@@ -7363,7 +7492,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
