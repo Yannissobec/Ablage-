@@ -2510,9 +2510,9 @@ function tx(stores,fn){return new Promise((res,rej)=>{let t;try{t=DBH.transactio
 const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
 const getOne=(store,key)=>reqP(DBH.transaction(store).objectStore(store).get(key));
 const getAll=store=>reqP(DBH.transaction(store).objectStore(store).getAll());
-function metaOf(f){return{id:f.id,name:f.name,kind:f.kind,mime:f.mime,size:f.size,folders:f.folders.slice(),added:f.added,date:f.date,dsrc:f.dsrc||'',dur:f.dur||0,shot:!!f.shot,path:f.path||'',sorted:f.sorted||null,fav:!!f.fav,kept:f.kept||0,trash:f.trash||0,ph:f.ph||'',sh:f.sh||0,pc:f.pc||'',simok:!!f.simok,bk:f.bk||0,dev:f.dev||'',sf:f.sf||'',st:f.st||0,vw:f.vw||0,vh:f.vh||0,...(f.people&&f.people.length?{people:f.people}:{}),...(f.ai?{ai:f.ai}:{}),...(f.hl&&f.hl.length?{hl:f.hl}:{}),...(f.col?{col:f.col}:{}),...(f.ar?{ar:f.ar}:{}),...(f.pre&&f.pre.length?{pre:f.pre.slice()}:{}),...(f.nf?{nf:1}:{}),...(f.bq?{bq:f.bq}:{}),...(f.qa?{qa:f.qa.slice()}:{}),...(f.bad?{bad:f.bad}:{})};}
+function metaOf(f){return{id:f.id,name:f.name,kind:f.kind,mime:f.mime,size:f.size,folders:f.folders.slice(),added:f.added,date:f.date,dsrc:f.dsrc||'',dur:f.dur||0,shot:!!f.shot,path:f.path||'',sorted:f.sorted||null,fav:!!f.fav,kept:f.kept||0,trash:f.trash||0,ph:f.ph||'',sh:f.sh||0,pc:f.pc||'',simok:!!f.simok,bk:f.bk||0,dev:f.dev||'',sf:f.sf||'',st:f.st||0,vw:f.vw||0,vh:f.vh||0,...(f.people&&f.people.length?{people:f.people}:{}),...(f.ai?{ai:f.ai}:{}),...(f.hl&&f.hl.length?{hl:f.hl}:{}),...(f.col?{col:f.col}:{}),...(f.ar?{ar:f.ar}:{}),...(f.pre&&f.pre.length?{pre:f.pre.slice()}:{}),...(f.nf?{nf:1}:{}),...(f.bq?{bq:f.bq}:{}),...(f.qa?{qa:f.qa.slice()}:{}),...(f.bad?{bad:f.bad}:{}),mt:f.mt||f.added||0,...(f.ms?{ms:f.ms}:{}),...(f.smt?{smt:f.smt}:{})};}
 function saveFile(f){return saveMany([f]);}
-function saveMany(list){S.ver++;if(!DBH||!list.length)return Promise.resolve();return tx(['files'],t=>{const s=t.objectStore('files');for(const f of list)s.put(metaOf(f));}).then(()=>tell('files')).catch(e=>toast('Speichern ging nicht: '+errMsg(e)));}
+function saveMany(list){syncStamp(list);S.ver++;if(!DBH||!list.length)return Promise.resolve();return tx(['files'],t=>{const s=t.objectStore('files');for(const f of list)s.put(metaOf(f));}).then(()=>tell('files')).catch(e=>toast('Speichern ging nicht: '+errMsg(e)));}
 function readSy(v){return v&&typeof v==='object'?{gone:new Set((Array.isArray(v.gone)?v.gone:[]).filter(x=>typeof x==='string')),fm:new Map(Object.entries(v.fm&&typeof v.fm==='object'?v.fm:{}).filter(e=>typeof e[1]==='string'))}:null;}
 function saveSy(){if(!S.sy||!DBH)return;const g=[...S.sy.gone].slice(-50000);tx(['meta'],t=>t.objectStore('meta').put({gone:g,fm:Object.fromEntries(S.sy.fm)},'sync')).catch(()=>{});}
 function markSettings(){S.dirty=true;clearTimeout(setT);setT=setTimeout(flushSettings,400);}
@@ -6932,7 +6932,7 @@ document.addEventListener('drop',e=>{if(!e.dataTransfer||!e.dataTransfer.files.l
 /* ---------- Start ---------- */
 function cleanF(a){if(!Array.isArray(a))return null;const o=[],D=Object.fromEntries(DEF().map(x=>[x.id,x]));for(const x of a){if(!x||typeof x.id!=='string'||typeof x.name!=='string')continue;let c=/^#[0-9a-f]{6}$/i.test(x.color||'')?x.color.toLowerCase():'';if(D[x.id]&&(!c||c===V1C[x.id]))c=D[x.id].color;else if(OLDPAL[c])c=OLDPAL[c];if(!c)c=PAL[o.length%PAL.length];o.push({id:x.id.slice(0,40),name:x.name.slice(0,30),color:c,emoji:typeof x.emoji==='string'&&x.emoji?x.emoji.slice(0,16):(D[x.id]?D[x.id].emoji:guessEmoji(x.name)),keys:Array.isArray(x.keys)?x.keys.filter(k=>typeof k==='string').slice(0,30):[],...(typeof x.p==='string'&&x.p?{p:x.p.slice(0,40)}:{}),...(x.g?{g:1}:{}),...(x.pp?{pp:1}:{}),...(+x.pn>0&&+x.pn<=12?{pn:+x.pn}:{}),...(typeof x.auto==='string'&&/^(grp|len:\d+:\d*|res:\d+:\d*|fmt:[pl])$/.test(x.auto)?{auto:x.auto}:{})});}return o.length?fixTree(o.slice(0,MAXT)):null;}
 function fixTree(o){const ids=new Set(o.map(x=>x.id));for(const x of o)if(x.p&&(!ids.has(x.p)||x.p===x.id))delete x.p;const P=new Map(o.map(x=>[x.id,x.p||null]));for(const x of o){let p=x.p,n=0;const seen=new Set([x.id]);while(p){if(seen.has(p)||++n>MAXD-1){delete x.p;P.set(x.id,null);break;}seen.add(p);p=P.get(p);}}return o;}
-function cleanFile(v){const folders=Array.isArray(v.folders)?v.folders.filter(x=>typeof x==='string'):(typeof v.fach==='string'&&v.fach?[v.fach]:[]);return{id:String(v.id),name:String(v.name||'Bild'),kind:v.kind==='video'?'video':'bild',mime:String(v.mime||''),size:+v.size||0,folders:[...new Set(folders)],added:+v.added||0,date:+v.date||+v.added||0,dsrc:typeof v.dsrc==='string'?v.dsrc:'',dur:+v.dur||0,shot:!!v.shot,path:String(v.path||''),sorted:+v.sorted||null,fav:!!v.fav,kept:+v.kept||0,trash:+v.trash||0,ph:typeof v.ph==='string'?v.ph:'',sh:+v.sh||0,pc:typeof v.pc==='string'?v.pc:'',simok:!!v.simok,bk:+v.bk||0,dev:typeof v.dev==='string'?v.dev:'',sf:typeof v.sf==='string'?v.sf:'',st:+v.st||0,vw:+v.vw||0,vh:+v.vh||0,...(cleanPeople(v.people)?{people:cleanPeople(v.people)}:{}),...(cleanAI(v.ai)?{ai:cleanAI(v.ai)}:{}),...(cleanHL(v.hl)?{hl:cleanHL(v.hl)}:{}),...(typeof v.col==='string'&&v.col.length<=8?{col:v.col}:{}),...(+v.ar>0&&+v.ar<20?{ar:+v.ar}:{}),...(Array.isArray(v.pre)&&v.pre.length?{pre:v.pre.filter(x=>typeof x==='string').slice(0,30)}:{}),...(v.nf?{nf:1}:{}),...(typeof v.bq==='string'&&v.bq.length===144?{bq:v.bq}:{}),...(Array.isArray(v.qa)&&v.qa.length===3&&v.qa.every(x=>isFinite(x))?{qa:v.qa.map(Number)}:{}),...(v.bad==='fehlt'||v.bad==='kaputt'?{bad:v.bad}:{})};}
+function cleanFile(v){const folders=Array.isArray(v.folders)?v.folders.filter(x=>typeof x==='string'):(typeof v.fach==='string'&&v.fach?[v.fach]:[]);return{id:String(v.id),name:String(v.name||'Bild'),kind:v.kind==='video'?'video':'bild',mime:String(v.mime||''),size:+v.size||0,folders:[...new Set(folders)],added:+v.added||0,date:+v.date||+v.added||0,dsrc:typeof v.dsrc==='string'?v.dsrc:'',dur:+v.dur||0,shot:!!v.shot,path:String(v.path||''),sorted:+v.sorted||null,fav:!!v.fav,kept:+v.kept||0,trash:+v.trash||0,ph:typeof v.ph==='string'?v.ph:'',sh:+v.sh||0,pc:typeof v.pc==='string'?v.pc:'',simok:!!v.simok,bk:+v.bk||0,dev:typeof v.dev==='string'?v.dev:'',sf:typeof v.sf==='string'?v.sf:'',st:+v.st||0,vw:+v.vw||0,vh:+v.vh||0,...(cleanPeople(v.people)?{people:cleanPeople(v.people)}:{}),...(cleanAI(v.ai)?{ai:cleanAI(v.ai)}:{}),...(cleanHL(v.hl)?{hl:cleanHL(v.hl)}:{}),...(typeof v.col==='string'&&v.col.length<=8?{col:v.col}:{}),...(+v.ar>0&&+v.ar<20?{ar:+v.ar}:{}),...(Array.isArray(v.pre)&&v.pre.length?{pre:v.pre.filter(x=>typeof x==='string').slice(0,30)}:{}),...(v.nf?{nf:1}:{}),...(typeof v.bq==='string'&&v.bq.length===144?{bq:v.bq}:{}),...(Array.isArray(v.qa)&&v.qa.length===3&&v.qa.every(x=>isFinite(x))?{qa:v.qa.map(Number)}:{}),...(v.bad==='fehlt'||v.bad==='kaputt'?{bad:v.bad}:{}),mt:+v.mt||+v.added||0,...(typeof v.ms==='string'&&v.ms.length<20000?{ms:v.ms}:{}),...(+v.smt>0?{smt:+v.smt}:{})};}
 /* ========== Sinnlich: Stimmung, Klang, Filme mit Bogen, Verabredung, Herzschlag, Vorhang, Enthüllen, Stimmungen, Dein Typ ========== */
 /* the mood of the app, kept on this device */
 const MD={boudoir:'abends',kerze:'an',silk:'seidig',klang:'aus',look:'klar',slow:'an'};
@@ -8745,9 +8745,9 @@ function ivPrune(pi){
   for(const H of [S.ais,S.soft,...(S.edit?[]:[S.hard])])for(const x of [...H])if(inH(x))H.delete(x);
 }
 /* ---------- Laptop: alle Dateien liegen zusätzlich dort, iPhone und iPad gleichen sich darüber ab, der Laptop erkennt ---------- */
-const SRV={url:'',key:'',on:false,last:0,ait:0,st:'',err:'',busy:false,i:0,n:0,k:'',mh:''};
-try{const o=JSON.parse(localStorage.getItem('ablage.srv')||'{}');for(const k of ['url','key','st','err','mh'])if(typeof o[k]==='string')SRV[k]=o[k];SRV.on=!!o.on;SRV.last=+o.last||0;SRV.ait=+o.ait||0;}catch(e){}
-const srvSave=()=>{try{localStorage.setItem('ablage.srv',JSON.stringify({url:SRV.url,key:SRV.key,on:SRV.on,last:SRV.last,ait:SRV.ait,st:SRV.st,err:SRV.err,mh:SRV.mh}));}catch(e){}};
+const SRV={url:'',key:'',on:false,last:0,ait:0,st:'',err:'',busy:false,i:0,n:0,k:'',mh:'',rev:0,gn:0,sh:''};
+try{const o=JSON.parse(localStorage.getItem('ablage.srv')||'{}');for(const k of ['url','key','st','err','mh','sh'])if(typeof o[k]==='string')SRV[k]=o[k];SRV.on=!!o.on;for(const k of ['last','ait','rev','gn'])SRV[k]=+o[k]||0;}catch(e){}
+const srvSave=()=>{try{localStorage.setItem('ablage.srv',JSON.stringify({url:SRV.url,key:SRV.key,on:SRV.on,last:SRV.last,ait:SRV.ait,st:SRV.st,err:SRV.err,mh:SRV.mh,rev:SRV.rev,gn:SRV.gn,sh:SRV.sh}));}catch(e){}};
 /* the iPhone sends, the iPad takes over: the same way round as the sync with backup files */
 const SRVMAIN=!PAD,SRVGAP=15*60000,SRVM=/^#srv=/.test(location.hash);
 const srvBase=()=>{let u=String(SRV.url||'').trim();if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;return u.replace(/\/+$/,'');};
@@ -8796,12 +8796,66 @@ async function srvAI(){
     const q=Array.isArray(v.q)&&v.q.length?new Int8Array(v.q):null;EA.set(id,a);if(q)emPut(id,q);await emSave(id,q,a);if(isIn(g)){g.ai=a;await saveFile(g);}if(id===S.cur)aiApplyCur();n++;}
   if(+o.now>0)SRV.ait=+o.now;return n;
 }
+/* ---------- Abgleich in beide Richtungen: iPhone und iPad sind gleich, der Laptop hält den gemeinsamen Stand ---------- */
+/* what of a file is shared; a change to it gets a new time, and the newest wins */
+function syncSig(f){return JSON.stringify([[...f.folders].sort(),f.fav?1:0,f.people||0,f.hl||0,f.trash||0,f.sorted||0,f.nf?1:0,f.pre||0,f.simok?1:0,f.name]);}
+function syncStamp(list){if(SRVQ)return;const now=Date.now();for(const f of list){const s=syncSig(f);if(s!==f.ms){f.ms=s;f.mt=now;}}}
+var SRVQ=false;
+function setSig(){return srvSig(JSON.stringify([S.faecher,S.learn,S.prof,S.mixes,S.kombi]));}
+async function srvSync(){
+  if(!S.sy)S.sy={gone:new Set(),fm:new Map()};
+  const fm=S.sy.fm,rev=new Map([...fm].map(([a,b])=>[b,a])),tr=id=>rev.get(id)||id;
+  const fids=a=>[...new Set((Array.isArray(a)?a:[]).filter(x=>typeof x==='string').map(x=>fm.get(x)||x))].filter(x=>fachById(x));
+  const ppl=v=>{const pp=cleanPeople(v);return pp?cleanPeople(pp.map(x=>({ids:fids(x.ids),prof:x.prof}))):null;};
+  const st=await srvJ('/api/state?since='+(SRV.rev||0),{},180000);
+  /* 1. the folders: the other device's are merged in, same names become the same folder */
+  const sig0=setSig();
+  if(st.set&&Array.isArray(st.set.faecher)){mergeMeta(st.set,fm,true);saveSy();if(sig0===SRV.sh)SRV.sh=setSig();}
+  /* 2. what changed elsewhere comes over; what was deleted there goes here too */
+  let add=0,chg=0,del=0;const ch=[],need=[];
+  const apply=(f,m)=>{f.folders=fids(m.folders);f.fav=!!m.fav;const np=ppl(m.people);if(np)f.people=np;else delete f.people;const hl=cleanHL(m.hl);if(hl)f.hl=hl;else delete f.hl;
+    f.trash=+m.trash||0;f.sorted=+m.sorted||null;if(m.nf)f.nf=1;else delete f.nf;if(Array.isArray(m.pre)&&m.pre.length)f.pre=fids(m.pre);else delete f.pre;f.simok=!!m.simok;if(typeof m.name==='string'&&m.name)f.name=m.name;
+    f.mt=+m.mt||0;f.smt=f.mt;f.ms=syncSig(f);};
+  for(const m of st.files||[]){if(!m||typeof m.id!=='string'||!/^[\w-]{4,64}$/.test(m.id)||S.sy.gone.has(m.id))continue;const f=S.files.get(m.id);
+    if(!f){need.push(m);continue;}if(S.pp.has(f.id))continue;
+    if((+m.mt||0)>(f.mt||0)){apply(f,m);ch.push(f);chg++;}else if((+m.mt||0)===(f.mt||0)&&f.smt!==f.mt){f.smt=f.mt;ch.push(f);}}
+  const dels=(st.gone||[]).filter(id=>S.files.has(id)&&!S.pp.has(id));
+  if(dels.length&&await purgeNow(dels))del=dels.length;
+  if(ch.length){SRVQ=true;saveMany(ch);SRVQ=false;}
+  SRV.k='Holt';SRV.n=need.length;SRV.i=0;lpSync();
+  for(const m of need){if(!srvReady())break;let b=null;try{b=await (await srvF('/api/blob/'+m.id,{},600000)).blob();}catch(e){if(!(e&&e.nf))throw e;}
+    SRV.i++;lpSync();if(!b)continue;
+    const name=String(m.name||m.id),fl=new File([b],name,{type:m.mime||MIME[extOf(name)]||'',lastModified:+m.date||Date.now()});
+    const f=await storeOne(fl,{id:m.id,folders:fids(m.folders),date:+m.date||fl.lastModified,dsrc:typeof m.dsrc==='string'?m.dsrc:'',sorted:m.sorted||null,path:m.path||'',fav:!!m.fav,kept:+m.kept||0,simok:!!m.simok,dev:m.dev||'',...(ppl(m.people)?{people:ppl(m.people)}:{}),...(cleanHL(m.hl)?{hl:cleanHL(m.hl)}:{})});
+    apply(f,m);S.files.set(f.id,f);SRVQ=true;await saveMany([f]);SRVQ=false;add++;}
+  if(st.rev>=0&&srvReady())SRV.rev=+st.rev||0;srvSave();
+  /* 3. what changed here goes to the laptop: the files first, then how they are sorted */
+  const mine=[...S.files.values()].filter(f=>!S.pp.has(f.id));
+  const have=new Set((await srvJ('/api/have',{},60000)).blobs||[]),up=mine.filter(f=>!have.has(f.id)).sort((a,b)=>(b.added||0)-(a.added||0));
+  SRV.k='Schickt';SRV.n=up.length;SRV.i=0;lpSync();const sent=new Set(have);
+  for(const f of up){if(!srvReady())break;const b=await getOne('blobs',f.id).catch(()=>null);
+    if(b){await srvF('/api/blob/'+f.id,{method:'PUT',headers:{'Content-Type':'application/octet-stream'},body:b},60000+b.size/40);sent.add(f.id);}
+    SRV.i++;lpSync();}
+  const outM=mine.filter(f=>sent.has(f.id)&&(f.mt||f.added||1)!==(f.smt||0)),gone=[...S.sy.gone],newGone=gone.slice(Math.min(SRV.gn||0,gone.length)),sg=setSig();
+  const outSet=sg!==SRV.sh?{faecher:S.faecher.map(x=>({...x,id:tr(x.id),...(x.p?{p:tr(x.p)}:{})})),
+    learn:Object.fromEntries(Object.entries(S.learn||{}).map(([t,m])=>[t,Object.fromEntries(Object.entries(m||{}).map(([k,v])=>[tr(k),v]))])),
+    prof:S.prof.map(p=>({...p,attrs:p.attrs.map(tr)})),mixes:S.mixes.map(m=>({...m,f:(m.f||[]).map(tr)})),kombi:S.kombi.map(k=>({...k,ids:k.ids.map(tr)})),mt:Date.now(),dev:S.dev}:null;
+  const tx1=f=>({...metaOf(f),folders:f.folders.map(tr),...(f.pre?{pre:f.pre.map(tr)}:{}),...(f.people?{people:f.people.map(p=>({...p,ids:p.ids.map(tr)}))}:{}),mt:f.mt||f.added||1});
+  for(let i=0;i<Math.max(1,outM.length);i+=2000){const part=outM.slice(i,i+2000),first=i===0;
+    if(!part.length&&!(first&&(outSet||newGone.length)))break;
+    await srvF('/api/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:S.dev,files:part.map(tx1),...(first?{gone:newGone}:{}),...(first&&outSet?{set:outSet}:{})})},180000);
+    for(const f of part)f.smt=f.mt||f.added||1;if(part.length){SRVQ=true;await saveMany(part);SRVQ=false;}}
+  SRV.gn=gone.length;if(outSet)SRV.sh=sg;srvSave();
+  if(add||chg||del){tell('files');render();refreshEst();}
+  const parts=[add?plural(add,'neue Datei','neue Dateien'):'',chg?chg+' geändert':'',del?del+' gelöscht':'',outM.length?plural(outM.length,'Änderung','Änderungen')+' geschickt':'',up.length?plural(sent.size-have.size,'Datei','Dateien')+' hochgeladen':''].filter(Boolean);
+  return parts.join(', ');
+}
 async function srvRun(force){
   if(SRVM||!srvReady()||SRV.busy||!S.ready||S.busy)return;
   if(!force&&Date.now()-SRV.last<SRVGAP)return;
   SRV.busy=true;SRV.i=0;SRV.n=0;SRV.k='';lpSync();srvDraw();
   try{await srvJ('/api/ping',{},12000);
-    const m=SRVMAIN?await srvPush():await srvPull(),n=await srvAI();
+    const m=await srvSync(),n=await srvAI();
     SRV.st=[m,n?plural(n,'Datei','Dateien')+' vom Laptop erkannt':''].filter(Boolean).join('. ');SRV.err='';SRV.last=Date.now();}
   catch(e){SRV.err=String(e&&e.message||'Fehler');}
   SRV.busy=false;srvSave();lpSync();srvDraw();
@@ -8812,10 +8866,10 @@ function srvAgo(t,cap){const m=Math.round((Date.now()-t)/60000),v=m<1?'gerade eb
 function srvRow(){return h('button',{class:'lrow',type:'button',id:'srvrow',onclick:()=>{srvSheet();showSheet('srvs');}},h('span',{class:'li',style:'--c:#0a84ff'},ico('archive')),h('span',{text:'Laptop'}),h('small',{class:'lv',text:srvSum()}),ico('chev','chev'));}
 function srvSheet(){
   const inp=h('input',{id:'srvcode',class:'srvin',type:'text',value:srvBase()&&SRV.key?srvBase()+'#'+SRV.key:'',placeholder:'Code von der Laptop-Seite',autocomplete:'off',autocapitalize:'off',spellcheck:'false','aria-label':'Verbindungscode'});
-  const save=()=>{const v=inp.value.trim();if(!v){SRV.url='';SRV.key='';SRV.on=false;srvSave();srvSheet();return;}if(!srvCode(v)){toast('Der Code passt nicht. Kopier ihn von der Laptop-Seite.');return;}SRV.on=true;SRV.err='';SRV.mh='';srvSave();buzz();srvRun(true);srvSheet();};
+  const save=()=>{const v=inp.value.trim();if(!v){SRV.url='';SRV.key='';SRV.on=false;srvSave();srvSheet();return;}if(!srvCode(v)){toast('Der Code passt nicht. Kopier ihn von der Laptop-Seite.');return;}SRV.on=true;SRV.err='';SRV.mh='';SRV.rev=0;SRV.gn=0;SRV.sh='';srvSave();buzz();srvRun(true);srvSheet();};
   inp.addEventListener('change',save);
   $('#srv-body').replaceChildren(
-    h('p',{class:'srvp',text:SRVMAIN?'Dieses '+DEV+' schickt neue Fotos und deine Ordner an den Laptop. Das iPad holt sie sich von dort, und der Laptop erkennt alles in voller Qualität.':'Dieses iPad holt sich vom Laptop, was du auf dem iPhone ablegst, umsortierst oder löschst. Was der Laptop erkannt hat, kommt mit.'}),
+    h('p',{class:'srvp',text:'iPhone und iPad gleichen sich über den Laptop ab, wie eine eigene Cloud: Was du auf einem Gerät ablegst, umsortierst oder löschst, kommt auf das andere. Der Laptop erkennt alles in voller Qualität.'}),
     h('div',{class:'srvf'},inp,h('button',{class:'btn wh',type:'button',id:'srvsave',onclick:save},'Verbinden')),
     srvBase()?h('button',{class:'lrow',type:'button',id:'srvtog',role:'switch','aria-checked':SRV.on?'true':'false',onclick:()=>{SRV.on=!SRV.on;srvSave();buzz();if(SRV.on)srvRun(true);srvDraw();srvSheet();}},h('span',{class:'li',style:'--c:#30d158'},ico('restore')),h('span',{text:'Abgleich mit dem Laptop'}),h('span',{class:'tgl'+(SRV.on?' on':'')})):null,
     srvBase()?h('p',{class:'srvst',id:'srvst',text:SRV.busy?(SRV.k||'Gleicht ab')+(SRV.n?' '+SRV.i+' von '+SRV.n:' …'):SRV.err?SRV.err+'. Ist der Laptop an und mit dem Internet verbunden?':SRV.last?'Zuletzt abgeglichen '+srvAgo(SRV.last)+(SRV.st?'. '+SRV.st:'')+'.':'Noch nicht abgeglichen.'}):null,
@@ -8885,7 +8939,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={SRV,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={srvSync,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
