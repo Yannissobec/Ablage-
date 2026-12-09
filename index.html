@@ -4968,6 +4968,18 @@ const AIM={det:['https://huggingface.co/litert-community/MediaPipe-ObjectDetecto
   emb:['https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_large/float32/1/mobilenet_v3_large.tflite','https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_large/float32/latest/mobilenet_v3_large.tflite','https://storage.googleapis.com/mediapipe-models/image_embedder/mobilenet_v3_small/float32/1/mobilenet_v3_small.tflite']};
 const AI={on:false,st:'off',err:'',eng:null,load:null,busy:false,t:0,lastIn:0,noEm:new Set()};
 try{AI.on=localStorage.getItem('ablage.ai')==='1';}catch(e){}
+/* a phone has far less memory than an iPad: there the recognition works from the preview, without the mirror and the second hair model, with six moments per video */
+const AIPHONE=Math.min(screen.width||0,screen.height||0)<600;
+function aiLite(){try{return AIPHONE||localStorage.getItem('ablage.ailite')==='1';}catch(e){return AIPHONE;}}
+/* files the app died on while looking at them are not tried again */
+const AISKIP=new Set();try{for(const x of JSON.parse(localStorage.getItem('ablage.aiskip')||'[]'))if(typeof x==='string')AISKIP.add(x);}catch(e){}
+/* the app died in the middle of a file (out of memory): skip that file, look lighter from now on, wait a little before starting again;
+   if it happens again while already light, the recognition switches itself off */
+(function aiGuard(){let w=null;try{w=JSON.parse(localStorage.getItem('ablage.aiwip')||'null');localStorage.removeItem('ablage.aiwip');}catch(e){}
+  if(!w||typeof w.id!=='string')return;AI.crashed=1;AI.hold=Date.now()+20000;AISKIP.add(w.id);
+  try{localStorage.setItem('ablage.aiskip',JSON.stringify([...AISKIP].slice(-300)));
+    if(!w.lite)localStorage.setItem('ablage.ailite','1');
+    else{const n=(+localStorage.getItem('ablage.aicrash')||0)+1;localStorage.setItem('ablage.aicrash',String(n));if(n>=2){AI.on=false;AI.off=1;localStorage.setItem('ablage.ai','0');}}}catch(e){}})();
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
@@ -5021,7 +5033,7 @@ function vidGrab(f,fr,side){return new Promise(res=>{
     document.body.append(v);v.src=u;const p=v.play();if(p&&p.catch)p.catch(()=>{});
   }).catch(()=>res([]));
 });}
-const aiVidFrames=(f,at)=>vidGrab(f,at||[.06,.15,.25,.35,.45,.55,.65,.75,.85,.94],960);
+const aiVidFrames=(f,at,side)=>vidGrab(f,at||[.06,.15,.25,.35,.45,.55,.65,.75,.85,.94],side||960);
 /* the same picture mirrored: a second, independent look for the models */
 function aiMirror(c){const m=document.createElement('canvas');m.width=c.width;m.height=c.height;const x=m.getContext('2d',{willReadFrequently:true});x.translate(c.width,0);x.scale(-1,1);x.drawImage(c,0,0);m.mir=1;return m;}
 /* in the mirrored picture the people come right to left: turn them back */
@@ -5070,8 +5082,9 @@ function maskOf(model,c){if(!model)return null;let o=null;const take=res=>{const
   try{const ret=model.segment(c,take);if(ret){take(ret);if(ret.close)ret.close();}}catch(e){return null;}return o&&o.w&&o.h?o:null;}
 /* one picture: people from left to right, and the hair that belongs to each of them; only clear finds count.
    It pauses between the models, so taps while sorting are never held up for long. */
+function aiFit(src,mx,slot){const k=Math.min(1,mx/Math.max(src.width,src.height)),c=AIC[slot]||(AIC[slot]=document.createElement('canvas'));c.width=Math.max(1,Math.round(src.width*k));c.height=Math.max(1,Math.round(src.height*k));c.getContext('2d',{willReadFrequently:true}).drawImage(src,0,0,c.width,c.height);return c;}
 async function aiFrame(eng,big){
-  const c=big.width>640||big.height>640?aiCanvasMax(big,big.width,big.height,640):big,K=big.width/c.width;
+  const c=big.width>640||big.height>640?aiFit(big,640,'d'):big,K=big.width/c.width;
   const w=c.width,hh=c.height,A=w*hh,px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,hh).data;
   /* an almost even picture (black, fade) says nothing about people; small clear shapes on an even ground, like people far away on a beach, still count */
   let sm=0,sq=0,k0=0;for(let i=0;i<px.length;i+=64){const l=px[i]*.299+px[i+1]*.587+px[i+2]*.114;sm+=l;sq+=l*l;k0++;}const mean=sm/k0,sd=Math.sqrt(Math.max(0,sq/k0-mean*mean));
@@ -5082,7 +5095,7 @@ async function aiFrame(eng,big){
   /* two boxes on one person (overlapping, or a part inside the whole) count once */
   const keep=[];for(const p of ps)if(!keep.some(q=>iou(p,q)>0.35||ovl(p,q)>0.7))keep.push(p);ps=keep;
   /* nobody, or no one large: look again in four overlapping parts of the big picture, where people are larger */
-  if(ps.reduce((m,p)=>Math.max(m,p.w*p.h),0)<A*0.2){const tl=[];
+  if(AI.lite?!ps.length:ps.reduce((m,p)=>Math.max(m,p.w*p.h),0)<A*0.2){const tl=[];
     for(const [u,v] of [[0,0],[.4,0],[0,.4],[.4,.4]]){const cr=aiCrop(big,K,{x0:u*w,y0:v*hh,x1:(u+.6)*w,y1:(v+.6)*hh},640,'t');if(!cr)continue;const cw=cr.c.width,ch=cr.c.height;
       try{const rr=eng.det.detect(cr.c)||{};for(const d of rr.detections||[]){const q=boxOf(d);if(q.c!=='person'||q.s<0.5||q.w<=0||q.h<=0)continue;
         /* a box cut by an inner edge belongs to the neighbouring part, which sees that person whole */
@@ -5093,7 +5106,7 @@ async function aiFrame(eng,big){
   /* faces: in the whole picture, and again in a close-up of each person's upper body, where small faces become clear */
   let fs=[];
   if(eng.face){try{const fr=eng.face.detect(c)||{};fs=(fr.detections||[]).map(boxOf).filter(q=>q.w>0&&q.h>0&&q.s>=0.7&&q.w*q.h>=A*0.004&&q.w*q.h<=A*0.45&&q.w/q.h>0.55&&q.w/q.h<1.8);}catch(e){}
-    for(const p of ps.slice(0,8)){const cr=aiCrop(big,K,{x0:p.x-p.w*.15,y0:p.y-p.h*.08,x1:p.x+p.w*1.15,y1:p.y+p.h*.62},384,'f');if(!cr)continue;
+    for(const p of ps.slice(0,AI.lite?4:8)){const cr=aiCrop(big,K,{x0:p.x-p.w*.15,y0:p.y-p.h*.08,x1:p.x+p.w*1.15,y1:p.y+p.h*.62},384,'f');if(!cr)continue;
       try{const fr=eng.face.detect(cr.c)||{};for(const d of fr.detections||[]){const q=boxOf(d);if(q.s<0.7||q.w<6||q.h<6||q.w/q.h<=0.55||q.w/q.h>=1.8)continue;const g={x:cr.x0+q.x*cr.k,y:cr.y0+q.y*cr.k,w:q.w*cr.k,h:q.h*cr.k,s:q.s};if(g.w*g.h>=A*0.0006&&g.w*g.h<=p.w*p.h*.5)fs.push(g);}}catch(e){}}
     await aiYield();}
   fs.sort((a,b)=>b.s-a.s);const fk=[];for(const q of fs)if(!fk.some(p=>iou(p,q)>0.25||ovl(p,q)>0.6))fk.push(q);
@@ -5150,9 +5163,12 @@ async function aiFrame(eng,big){
 /* how sure one moment is: a clear body helps, faces that agree with the count help more, blur takes away */
 const frameC=r=>{let c;if(!r.n)c=r.s>=1?.7:.4;else{c=r.s>=.65?.72:r.s>=.5?.6:.45;if(r.nf&&r.nf===r.n)c+=.2;else if(r.nf>r.nb)c+=.08;}const k=r.sh==null?1:r.sh<.3?.55:r.sh<.55?.82:1;return Math.min(1,c*k);};
 async function aiRun(eng,f){
-  const cs=[],vid=isVid(f);
-  if(vid){for(const c of await aiVidFrames(f))cs.push(c);if(cs.length<2){const t=await aiThumb(f);if(t)cs.push(t);}}
-  else{const t=await aiBig(f);if(t){cs.push(t);cs.push(aiMirror(t));}}
+  const cs=[];try{return await aiRun0(eng,f,cs);}finally{for(const c of cs){c.width=0;c.height=0;}}
+}
+async function aiRun0(eng,f,cs){
+  const vid=isVid(f),lite=AI.lite=aiLite();
+  if(vid){for(const c of await aiVidFrames(f,lite?[.08,.25,.42,.58,.75,.92]:null,lite?640:960))cs.push(c);if(cs.length<2){const t=await aiThumb(f);if(t)cs.push(t);}}
+  else{const t=lite?await aiThumb(f):await aiBig(f);if(t){cs.push(t);if(!lite)cs.push(aiMirror(t));}}
   /* the picture as numbers: for a video the average over its moments */
   let q=null;if(eng.emb&&cs.length){const vs=[];for(const c of cs){if(c.mir)continue;try{const r=eng.emb.embed(c),e=r&&r.embeddings&&r.embeddings[0],v=e&&(e.floatEmbedding||e.float_embedding);if(v&&v.length)vs.push(v);}catch(e){}await new Promise(r=>setTimeout(r,0));}if(vs.length)q=emQuant(vs);}
   const none={v:AIV,n:0,c:0,hair:[],hq:[],hc:[],hl:[],hx:[],nb:0,nf:0,t:Date.now()};
@@ -5162,7 +5178,7 @@ async function aiRun(eng,f){
   if(!rs.length)return{a:none,q};
   /* how many people, and how sure; a video it is unsure about gets six more moments */
   let K=vid?aiCountVid(rs):aiCountPic(rs);
-  if(vid&&cs.length>=5&&K.c<SUG_PRE&&rs.some(r=>r.n>0)){const more=await aiVidFrames(f,[.1,.2,.4,.5,.6,.8]);if(more.length){rs=rs.concat((await aiFrames(eng,more)).rs);K=aiCountVid(rs);}}
+  if(vid&&!lite&&cs.length>=5&&K.c<SUG_PRE&&rs.some(r=>r.n>0)){const more=await aiVidFrames(f,[.1,.2,.4,.5,.6,.8]);for(const c of more)cs.push(c);if(more.length){rs=rs.concat((await aiFrames(eng,more)).rs);K=aiCountVid(rs);}}
   const n=K.n,fr=K.fr,c=K.c;
   const hair=[],hq=[],hcl=[],hl=[],hx=[];for(let i=0;i<Math.min(n,12);i++){const hv=new Map(),hs=new Map();for(const r of fr){const x=r.hair[i];if(x){hv.set(x,(hv.get(x)||0)+1);hs.set(x,(hs.get(x)||0)+((r.hq&&r.hq[i])||0));}}let hb=null,hc=0,hn=0;for(const [k,v] of hv){hn+=v;if(v>hc){hc=v;hb=k;}}const ok=!!hb&&hc*2>hn&&hc*2>=fr.length;hair.push(ok?hb:null);hq.push(ok?Math.round(hs.get(hb)/hc*(hc/fr.length)*100)/100:0);
     const lb=fr.filter(r=>r.hair[i]===hb&&r.hc&&r.hc[i]).map(r=>r.hc[i]);hcl.push(ok&&lb.length?[0,1,2].map(k=>Math.round(lb.reduce((s,v)=>s+v[k],0)/lb.length*10)/10):null);
@@ -5170,6 +5186,8 @@ async function aiRun(eng,f){
   const avg=k=>Math.round(fr.reduce((s,r)=>s+(r[k]||0),0)/fr.length);
   return{a:{v:AIV,n,c:Math.round(c*100)/100,hair,hq,hc:hcl,hl,hx,nb:avg('nb'),nf:avg('nf'),t:Date.now()},q};
 }
+/* let go of the models (their memory comes back), when there is nothing to do or videos play; they load again when needed */
+function aiFree(){if(AI.busy||!AI.eng)return;const e=AI.eng;AI.eng=null;AI.load=null;if(AI.st==='ready')AI.st='off';for(const k of ['det','seg','mc','face','emb'])try{if(e[k]&&e[k].close)e[k].close();}catch(x){}}
 function aiEngine(){
   if(AI.eng)return Promise.resolve(AI.eng);
   if(!AI.load){AI.st='load';aiDraw();AI.load=(async()=>{
@@ -5181,7 +5199,7 @@ function aiEngine(){
     let seg=null,mc=null,face=null,emb=null;
     try{seg=await make(mp.ImageSegmenter,AIM.hair,{runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});}catch(e){}
     /* the second hair model (hair, face skin, body skin, clothes) only double-checks; without it the first one decides alone */
-    if(seg)try{mc=await make(mp.ImageSegmenter,AIM.mc,{runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});}catch(e){}
+    if(seg&&!aiLite())try{mc=await make(mp.ImageSegmenter,AIM.mc,{runningMode:'IMAGE',outputCategoryMask:true,outputConfidenceMasks:false});}catch(e){}
     try{face=await make(mp.FaceDetector,AIM.face,{runningMode:'IMAGE',minDetectionConfidence:0.55,minSuppressionThreshold:0.3});}catch(e){}
     try{emb=await make(mp.ImageEmbedder,AIM.emb,{runningMode:'IMAGE',l2Normalize:true});}catch(e){}
     AI.eng={det,seg,mc,face,emb};AI.st='ready';aiDraw();return AI.eng;
@@ -5189,7 +5207,7 @@ function aiEngine(){
   return AI.load;
 }
 /* first what waits in Sortieren, then everything already sorted, newest first; never while a video feed or film is open */
-const aiWant=f=>!!f&&live(f)&&(!EA.has(f.id)||EA.get(f.id).v!==AIV||(!!AI.eng&&!!AI.eng.emb&&!EM.has(f.id)&&!AI.noEm.has(f.id)));
+const aiWant=f=>!!f&&live(f)&&!AISKIP.has(f.id)&&(!EA.has(f.id)||EA.get(f.id).v!==AIV||(!!AI.eng&&!!AI.eng.emb&&!EM.has(f.id)&&!AI.noEm.has(f.id)));
 function aiNext(){
   const c=S.cur&&S.files.get(S.cur);if(aiWant(c))return c;const inb=inbox(),i=Math.max(0,inb.findIndex(f=>f.id===S.cur));for(let k=0;k<inb.length;k++){const f=inb[(i+k)%inb.length];if(aiWant(f))return f;}
   let best=null;for(const f of S.files.values())if(!isIn(f)&&aiWant(f)&&(!best||(f.sorted||0)>(best.sorted||0)))best=f;return best;
@@ -5197,16 +5215,18 @@ function aiNext(){
 function aiKick(ms){clearTimeout(AI.t);AI.t=0;if(AI.on&&!AI.busy&&AI.st!=='err')AI.t=setTimeout(aiStep,ms==null?1300:ms);}
 async function aiStep(){
   AI.t=0;if(!AI.on||AI.busy)return;
-  if(document.visibilityState!=='visible'||!S.ready||S.busy||F.on||ST.on||PL.on||!$('#lock').hidden){aiKick(2000);return;}
+  if(document.visibilityState!=='visible'||!S.ready||S.busy||F.on||ST.on||PL.on||!$('#lock').hidden){if(F.on||ST.on||PL.on)aiFree();aiKick(2000);return;}
+  if(Date.now()<(AI.hold||0)){aiKick(AI.hold-Date.now()+50);return;}
   const quiet=Date.now()-AI.lastIn;if(quiet<1200){aiKick(1250-quiet);return;}
-  const f=aiNext();if(!f){aiDraw();return;}
-  AI.busy=true;let go=true;
+  const f=aiNext();if(!f){aiDraw();clearTimeout(AI.ft);AI.ft=setTimeout(()=>{if(!AI.busy&&!aiNext())aiFree();},20000);return;}
+  AI.busy=true;let go=true;try{localStorage.setItem('ablage.aiwip',JSON.stringify({id:f.id,lite:aiLite()}));}catch(e){}
   try{const eng=await aiEngine(),{a,q}=await aiRun(eng,f),g=S.files.get(f.id);
     if(g){EA.set(g.id,a);if(q)emPut(g.id,q);else if(eng.emb)AI.noEm.add(g.id);await emSave(g.id,q,a);if(isIn(g)){g.ai=a;await saveFile(g);}if(g.id===S.cur)aiApplyCur();}}
   catch(e){go=AI.st!=='err';if(go){const g=S.files.get(f.id);if(g){const a={v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now()};EA.set(g.id,a);AI.noEm.add(g.id);emSave(g.id,null,a);}}}
+  try{localStorage.removeItem('ablage.aiwip');}catch(e){}
   AI.busy=false;aiDraw();if(go)aiKick(60);
 }
-function aiSet(on){AI.on=on;try{localStorage.setItem('ablage.ai',on?'1':'0');}catch(e){}buzz();if(on){if(AI.st==='err')AI.st='off';AI.lastIn=0;aiKick(0);}else{clearTimeout(AI.t);AI.t=0;}aiDraw();}
+function aiSet(on){AI.on=on;AI.off=0;try{localStorage.setItem('ablage.ai',on?'1':'0');if(on)localStorage.removeItem('ablage.aicrash');}catch(e){}buzz();if(on){if(AI.st==='err')AI.st='off';AI.lastIn=0;aiKick(0);}else{clearTimeout(AI.t);AI.t=0;}aiDraw();}
 
 /* ---------- Vorschläge aus deinen eigenen Ablagen ---------- */
 /* never guessed from pictures: age, and anything about who the performers are */
@@ -5306,6 +5326,8 @@ function aiPanelBody(){
   const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!L.length?'Noch keine Dateien.':done>=L.length?'Alle '+plural(L.length,'Datei ist','Dateien sind')+' erkannt.':di<inb.length?'Unsortierte zuerst: '+di+' von '+inb.length+' erkannt'+(AI.busy?' …':''):'Erkannt: '+done+' von '+plural(L.length,'Datei','Dateien')+(AI.busy?' …':'');
   return [h('h3',{text:'Bilderkennung'}),
     h('p',{text:'Zählt die Personen an Körpern und Gesichtern und schaut sich jede vergrößert an: Haarfarbe, gegen das Licht korrigiert, und Haarlänge. Sie schaut gründlich: jedes Foto auch gespiegelt, Videos an zehn Stellen, zwei Haarmodelle zur Gegenprobe. Das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Sie lernt mit: was du Blond oder Braun nennst und wo sie bei dir oft danebenliegt. Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
+    aiLite()?h('p',{class:'aist',text:AIPHONE?'Auf dem iPhone schaut sie sparsamer hin, damit der Speicher reicht: aus der Vorschau, ohne Spiegelbild und zweites Haarmodell.':'Auf diesem Gerät schaut sie sparsamer hin, weil die App beim Erkennen abgestürzt war.'}):null,
+    AI.off?h('p',{class:'aist',text:'Die Erkennung hat sich ausgeschaltet, weil die App zweimal beim Erkennen abgestürzt ist. Die Dateien, bei denen das passiert ist, lässt sie künftig aus.'}):null,
     st?h('p',{class:'aist',id:'aist',text:st}):null,
     h('div',{class:'row'},h('button',{class:'btn'+(AI.on?'':' wh'),type:'button',id:'aib',onclick:()=>aiSet(!AI.on)},ico(AI.on?'x':'face'),AI.on?'Ausschalten':'Einschalten'),
       AI.on&&AI.st==='err'?h('button',{class:'btn sm',type:'button',id:'aire',onclick:()=>{AI.st='off';AI.lastIn=0;aiKick(0);aiDraw();}},ico('restore'),'Nochmal'):null)];
@@ -5530,7 +5552,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={aiCal,aiTrust,AIT,lightGain,hairName,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
