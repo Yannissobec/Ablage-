@@ -5765,8 +5765,8 @@ const ivSet=pi=>pi!=null?S.pers[pi]:null;
 function ivHas(id,pi){const P=ivSet(pi),LN=lineage(),hit=x=>(LN.get(x)||[x]).includes(id);return [...(P?[...P.ids,...P.soft]:[...S.hard,...S.ais,...S.soft])].some(hit);}
 /* a folder with subfolders is asked as yes or no first, its details only after a yes */
 function ivWalk(X,qs,pi){
-  const kids=kidsOf(X.id).filter(fa=>!fa.auto);if(!kids.length)return;
-  const leaves=kids.filter(k=>!hasKids(k.id)&&!k.g),groups=kids.filter(k=>hasKids(k.id));
+  const kids=kidsOf(X.id).filter(fa=>!fa.auto);if(!kids.length||!ivQOk(X,pi))return;
+  const leaves=kids.filter(k=>!hasKids(k.id)&&!k.g&&ivOOk(k,X,pi)),groups=kids.filter(k=>hasKids(k.id));
   if(X.g){if(leaves.length)qs.push({key:X.id,title:X.name,kind:ivKind(X,leaves,pi),opts:leaves,pi});for(const G of groups)ivWalk(G,qs,pi);return;}
   qs.push({key:X.id+':ob',title:X.name+'?',kind:'gate',opts:[X],gate:X,pi});
   if(ivHas(X.id,pi)){if(leaves.length)qs.push({key:X.id,title:X.name+': was passt?',kind:'many',opts:leaves,pi});for(const G of groups)ivWalk(G,qs,pi);}
@@ -5780,7 +5780,7 @@ function ivPersons(qs,ppT){
   }
 }
 function ivQs(){
-  const qs=[],PP=ppSet(),top=kidsOf(null).filter(fa=>!fa.auto),plain=top.filter(fa=>!fa.g&&!hasKids(fa.id)),ppT=top.filter(fa=>PP.has(fa.id));let pd=false;
+  ivPrune(null);const qs=[],PP=ppSet(),top=kidsOf(null).filter(fa=>!fa.auto),plain=top.filter(fa=>!fa.g&&!hasKids(fa.id)),ppT=top.filter(fa=>PP.has(fa.id));let pd=false;
   for(const T of top){if(plain.includes(T))continue;if(PP.has(T.id)){if(!pd){pd=true;ivPersons(qs,ppT);}continue;}ivWalk(T,qs,null);}
   if(plain.length)qs.push({key:'~plain',title:ivTree()?'Passt noch einer dieser Ordner?':'Wohin damit?',kind:'many',opts:plain,pi:null});
   return qs.filter(q=>!IVP.off.has(q.key));
@@ -8696,6 +8696,27 @@ function playCards23(C){const {L}=C,rk=rankIds(L),[an,am]=achCount(),ph=L.filter
 function artCards23(C){const {L}=C;return [card('galb','galaxy','Bilder-Galaxie','Deine Bilder als Sternenhimmel in 3D',L.length>=6,openGalaxy,null,{wide:true,g:grd('#5e5ce6','#0b0820')}),
   card('cfb','cover','Coverflow','Blättern wie durch Plattencover',L.length>=3,openCover,covEl(likedOrder(L,3).map(f=>f.id),'strip'))];}
 
+/* ---------- Interview mit Sinn: eine Frage kommt nur, wenn die Antwort davor sie möglich macht ---------- */
+/* [Frage, hängt ab von Ordner, braucht eine dieser Antworten] */
+const IVDEP=[['Brustgröße','Nackt zu sehen',['Brüste']],['Natürlich / Operiert','Nackt zu sehen',['Brüste']],['Intimrasur','Nackt zu sehen',['Vagina']],['Po-Form','Nackt zu sehen',['Po']],
+  ['Rolle','Was passiert',['Oral','Sex','Anal','Frau mit Frau']]];
+/* einzelne Antworten, die nach einer anderen keinen Sinn ergeben: [Frage, Antwort, braucht (Ordner, Antworten; null = irgendeine), oder schließt aus (Ordner, Antworten)] */
+const IVOPT=[['Outfit','Nackt',['Nackt zu sehen',null],null],['Was passiert','Frau mit Frau',null,['Frauen',['1 Frau']]]];
+const ivFa=n=>S.faecher.find(fa=>!fa.auto&&norm(fa.name)===norm(n)&&hasKids(fa.id))||null;
+/* true, false, or null when that question is not asked at all */
+function ivAns(pn,ns,pi){const P=ivFa(pn);if(!P||IVP.off.has(P.id)||IVP.off.has(P.id+':ob'))return null;const ks=kidsOf(P.id);
+  return ks.some(k=>(ns===null||ns.some(n=>norm(n)===norm(k.name)))&&ivHas(k.id,pi));}
+function ivQOk(X,pi){const r=IVDEP.find(r=>norm(r[0])===norm(X.name));return !r||ivAns(r[1],r[2],pi)!==false;}
+function ivOOk(o,X,pi){const r=IVOPT.find(r=>norm(r[0])===norm(X.name)&&norm(r[1])===norm(o.name));if(!r)return true;
+  if(r[2]&&ivAns(r[2][0],r[2][1],pi)===false)return false;if(r[3]&&ivAns(r[3][0],r[3][1],pi)===true)return false;return true;}
+/* what no longer fits is taken away again: suggestions always, your own ticks only while sorting something new */
+function ivPrune(pi){
+  const hid=new Set();
+  for(const r of IVDEP){const X=ivFa(r[0]);if(X&&!ivQOk(X,pi))for(const id of [X.id,...subOf(X.id)])hid.add(id);}
+  for(const r of IVOPT){const X=ivFa(r[0]),o=X&&kidsOf(X.id).find(k=>norm(k.name)===norm(r[1]));if(o&&!ivOOk(o,X,pi))hid.add(o.id);}
+  if(!hid.size)return;const LN=lineage(),inH=x=>(LN.get(x)||[x]).some(a=>hid.has(a));
+  for(const H of [S.ais,S.soft,...(S.edit?[]:[S.hard])])for(const x of [...H])if(inH(x))H.delete(x);
+}
 async function boot(){
   openLock('unlock');render();
   try{if(!window.indexedDB)throw new Error('kein Speicher');DBH=await idbOpen();}
@@ -8723,7 +8744,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
