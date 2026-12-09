@@ -1065,6 +1065,38 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
   .sttiles,.stl,.stg{max-width:760px}
   .stg{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+/* where a tick or a tip comes from: the recognition, the picture before, similar pictures, or your habit */
+.hole.tg{padding-bottom:15px}
+.hsrc{position:absolute;left:4px;right:4px;bottom:4px;text-align:center;font:700 9.5px/1.15 var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;color:#9fd8ff}
+.hsrc.s-hab{color:#ffd60a}
+.hsrc.s-knn,.hsrc.s-prev,.hsrc.s-series{color:#d9c8ff}
+.hsrc.s-name{color:rgba(235,235,245,.72)}
+.hole.sm .hsrc,.hole.nr .hsrc{display:none}
+.hole.sm.tg,.hole.nr.tg{padding-bottom:4px}
+.hole.wd.tg{padding-bottom:0}
+.hole.st.tg{padding-bottom:13px}
+.hole.st.tg .he{display:none}
+.hole.st.tg:not(.nr) .spark{display:none}
+.hole.wd .hsrc{position:static;flex:none;margin:0 22px 0 auto;font-size:11px}
+.hole.hint{outline:1.5px dashed rgba(255,255,255,.4);outline-offset:-4px}
+.hole.hint[data-src=hab]{outline-color:rgba(255,214,10,.6)}
+.spark.hn{color:rgba(255,255,255,.8)}
+.hole.hint[data-src=hab] .spark{color:#ffd60a}
+.ivlw{flex:1;min-width:0;display:grid;gap:2px}
+.ivans.yn .ivlw{flex:none;justify-items:center}
+.ivsrc{display:flex;align-items:center;gap:4px;min-width:0;font:700 12px/1.2 var(--tx);color:#8fd3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ivsrc svg{width:13px;height:13px;flex:none}
+.ivsrc.s-hab{color:#ffd60a}
+.ivsrc.s-knn,.ivsrc.s-prev,.ivsrc.s-series{color:#d9c8ff}
+.ivsrc.s-name{color:var(--mut)}
+.ivo.sug{background:rgba(255,255,255,.16)}
+.ivo.sug .ivs{border-radius:50%;background:rgba(255,255,255,.92);color:#000}
+.ivo.sug .ivs svg{width:14px;height:14px}
+.ivo.hint{outline:1.5px dashed rgba(255,255,255,.34);outline-offset:-2px}
+.ivo.hint[data-src=hab]{outline-color:rgba(255,214,10,.6)}
+.ivans.yn .ivsrc{justify-content:center;font-size:12.5px}
+.ivr .ivsrc{flex:none;max-width:44%}
+.ivr.auto{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -1139,14 +1171,6 @@ body.storyon .dock,body.storyon #toast{visibility:hidden}
     <div class="shh"><h3 id="mxs-t">Mix bauen</h3><button class="btn sm wh" type="button" data-close="mxs">Fertig</button></div>
     <p class="muted mxhint">Gleiche Art heißt oder, verschiedene Arten heißt und: Blond und Braun zeigt beide, Blond und Duo nur blonde Duos.</p>
     <div id="mx-body"></div>
-  </div>
-</div>
-<div id="pps" class="sheet" hidden>
-  <div class="shbg" data-close="pps"></div>
-  <div class="shc" role="dialog" aria-modal="true" aria-labelledby="pps-t">
-    <div class="grab"></div>
-    <div class="shh"><h3 id="pps-t">Person</h3><button class="btn sm wh" type="button" data-close="pps">Fertig</button></div>
-    <div id="pps-body"></div>
   </div>
 </div>
 <div id="fs" class="sheet" hidden>
@@ -1255,7 +1279,7 @@ const MIME={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',w
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
 const WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
 const MAXF=16,MAXT=200,MAXD=5,GAP=10*60*1000,DAY=864e5,TDAYS=30;
-const SV={
+const SV={eye:['M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z','M12 14.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6z'],copy:['M9 9.5A1.5 1.5 0 0 1 10.5 8h8A1.5 1.5 0 0 1 20 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-8A1.5 1.5 0 0 1 9 18.5z','M15 8V5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H9'],repeat:['M4 11V9.5A3.5 3.5 0 0 1 7.5 6H19','M16 3l3 3-3 3','M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H5','M8 21l-3-3 3-3'],
   plus:['M12 5v14M5 12h14'],check:['M5 12.5l4.5 4.5L19 7.5'],undo:['M9 7 4.5 11.5 9 16','M5 11.5h9.5a5 5 0 0 1 0 10H11'],
   skip:['M5 6l7 6-7 6M13 6l7 6-7 6'],x:['M6 6l12 12M18 6 6 18'],trash:['M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'],
   folder:['M3 7.5a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
@@ -1572,29 +1596,27 @@ function pickCur(inb){
 function selected(){return [...new Set([...S.soft,...(S.ais||[]),...S.hard,...(S.pers||[]).flatMap(p=>[...p.ids,...(p.soft||[])])])].filter(id=>fachById(id));}
 function prepSel(f){
   if(S.selFor===f.id)return;
-  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.why=new Map();S.lvl=null;S.pers=[newPer()];S.pi=0;
+  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.why=new Map();S.hint=new Map();S.rej=new Set();S.lvl=null;S.pers=[newPer()];S.pi=0;
   if(S.edit&&S.edit.id===f.id){editLoad(f);return;}
-  if(S.series&&S.series.ids.includes(f.id)){const PP=S.series.people?ppSet():new Set();S.series.folders.forEach(id=>{if(fachById(id)&&!PP.has(id)){S.soft.add(id);S.why.set(id,{src:'series',c:.92});}});if(S.series.people)S.pers=S.series.people.map(p=>({ids:new Set(p.ids.filter(x=>fachById(x))),soft:new Set(),prof:p.prof||null}));}
-  else{const sg=suggest(f);if(sg&&sg.sure){S.soft.add(sg.id);S.why.set(sg.id,{src:'name',c:.7});}aiSoft(f);}
-  habFill();
+  /* ticked by itself only for the same moment as the picture before, or when the recognition is sure; the rest is a tip */
+  if(S.series&&S.series.ids.includes(f.id))S.series.folders.forEach(id=>{if(fachById(id)){S.soft.add(id);S.why.set(id,{src:'series',c:.92});}});
+  else{const sg=suggest(f);if(sg&&sg.sure)S.hint.set(sg.id,{src:'name',c:.7});aiSoft(f);}
 }
-/* correcting a file that is already sorted: its folders and people are the starting answers */
-function editLoad(f){const PP=ppSet(),man=manualOf(f);S.hard=new Set(minSel(man.filter(id=>!PP.has(id))));
-  S.pers=f.people&&f.people.length?f.people.map(p=>({ids:new Set((p.ids||[]).filter(x=>fachById(x))),soft:new Set(),prof:p.prof||null})):[{ids:new Set(minSel(man.filter(id=>PP.has(id)))),soft:new Set(),prof:null}];
-  /* a feature filed without a person still belongs to the first one, so saving keeps it */
-  for(const id of man)if(PP.has(id)&&!S.pers.some(p=>p.ids.has(id)||[...p.ids].some(x=>(lineage().get(x)||[]).includes(id))))S.pers[0].ids.add(id);}
+/* correcting a file that is already sorted: its folders are the starting answers */
+function editLoad(f){S.hard=new Set(minSel(manualOf(f)));S.pers=[newPer()];}
 function editStart(id){const f=S.files.get(id);if(!f||!live(f))return;S.edit={id,from:RS.on?'rs':'in',back:S.cur,v:RS.v};RS.on=false;S.cur=id;S.selFor=null;IV.for=null;S.lvl=null;buzz();if(S.view!=='in')setView('in');else{window.scrollTo(0,0);renderIn();}}
 function editEnd(){const E=S.edit;if(!E)return;S.edit=null;S.cur=E.back&&S.files.get(E.back)&&isIn(S.files.get(E.back))?E.back:null;S.selFor=null;IV.for=null;S.lvl=null;if(E.from==='rs'){RS.on=true;RS.v=E.v==='wd'?'wd':'home';}renderIn();}
 /* a folder with subfolders opens them; choosing one at the end of the tree goes back to the top, so more can be chosen */
 function tapHole(id,self){
   const now=Date.now();if(now-(S.navT||0)<320||now-RD.just<600)return;
   if(!self&&(hasKids(id)||(fachById(id)||{}).g)){buzz();S.lvl=id;S.navT=now;S.lastTap={id:null,t:0};renderIn();return;}
-  const isPP=ppSet().has(id),P=S.pers[S.pi],H=isPP?P.ids:S.hard;
+  const H=S.hard;
   const dbl=S.lastTap.id===id&&now-S.lastTap.t<350;S.lastTap={id,t:now};
-  if(dbl){if(!selected().includes(id)){pickF(id,H);aiOver(id,isPP?P:null);}S.lastTap={id:null,t:0};sortCur();return;}
+  if(dbl){if(!selected().includes(id)){pickF(id,H);aiOver(id);}S.lastTap={id:null,t:0};sortCur();return;}
   buzz();
   if(H.has(id))H.delete(id);
-  else{if(!S.hard.size&&S.pers.every(p=>!p.ids.size))S.soft.clear();pickF(id,H);aiOver(id,isPP?P:null);const fp=fachById(id);if(fp&&fp.pn)setCount(fp.pn);}
+  else if(S.ais.has(id)||S.soft.has(id))sugOff(id);   /* ticked by itself: one tap takes it away */
+  else{pickF(id,H);aiOver(id);S.hint.delete(id);}
   renderIn();
 }
 function pickF(id,H){H=H||S.hard;const LN=lineage();for(const x of [...H]){if(x!==id&&(LN.get(x)||[]).includes(id))H.delete(x);}for(const a of (LN.get(id)||[]).slice(1))H.delete(a);H.add(id);}
@@ -1642,14 +1664,16 @@ function renderIn(){
   if(!S.edit){if(!inb.length){setAmb(null);box.replaceChildren(emptySort());return;}pickCur(inb);}
   const f=S.files.get(S.cur);prepSel(f);setAmb(f);if(AI.on&&!AI.busy)aiKick();
   if(!S.faecher.length){box.replaceChildren(h('div',{class:'empty gls nfc'},h('h3',{text:'Leg deine Ordner an'}),h('p',{text:'Schreib einen Namen oder tippe einen Vorschlag an. Danach geht’s ans Sortieren.'}),nfPanel(renderIn)));return;}
-  const sel=selected(),lvl=S.lvl&&fachById(S.lvl)?S.lvl:(S.lvl=null),list=kidsOf(lvl).filter(fa=>!fa.auto).slice(0,MAXF),LN=lineage(),PP=ppSet(),PS=S.pers[S.pi].ids,PSS=S.pers[S.pi].soft,HS=x=>(PP.has(x)?PS:S.hard).has(x),SS=x=>S.soft.has(x)||S.ais.has(x)||(PP.has(x)&&PSS.has(x));
+  const sel=selected(),lvl=S.lvl&&fachById(S.lvl)?S.lvl:(S.lvl=null),list=kidsOf(lvl).filter(fa=>!fa.auto).slice(0,MAXF),LN=lineage(),HS=x=>S.hard.has(x),SS=x=>S.soft.has(x)||S.ais.has(x),HI=x=>!HS(x)&&!SS(x)&&!S.rej.has(x)&&(S.hint.has(x)||habOf(x));
   const hole=(fa,self)=>{
     const sub=self?[]:S.faecher.filter(x=>x.id!==fa.id&&(LN.get(x.id)||[]).includes(fa.id)).map(x=>x.id),kids=sub.length>0||(!self&&!!fa.g);
     const hardIn=sub.filter(HS),softIn=sub.filter(SS);
-    const on=HS(fa.id)||hardIn.length>0,soft=!on&&(SS(fa.id)||softIn.length>0),names=(on?hardIn:softIn).map(x=>fachById(x).name).join(', ');
-    return h('button',{class:'hole'+(on?' on':soft?' soft':'')+(names?' has':'')+(self?' self':''),type:'button','data-f':fa.id,style:fvars(fa),onpointerdown:self?null:e=>rdDown(e,fa.id),'aria-pressed':on||soft?'true':'false','aria-label':(self?'Nur ':'')+fa.name+(names?': '+names:'')+(kids?', mit Unterordnern':'')+(soft?', Vorschlag':''),onclick:()=>tapHole(fa.id,self)},
+    const on=HS(fa.id)||hardIn.length>0,soft=!on&&(SS(fa.id)||softIn.length>0),hint=!on&&!soft&&!kids&&HI(fa.id),names=(on?hardIn:soft?softIn:[]).map(x=>fachById(x).name).join(', ');
+    const src=soft?sugSrc(SS(fa.id)?fa.id:softIn[0]):hint?sugSrc(fa.id):'';
+    return h('button',{class:'hole'+(on?' on':soft?' soft':hint?' hint':'')+(src?' tg':'')+(names?' has':'')+(self?' self':''),type:'button','data-f':fa.id,'data-src':src||null,style:fvars(fa),onpointerdown:self?null:e=>rdDown(e,fa.id),'aria-pressed':on||soft?'true':'false','aria-label':(self?'Nur ':'')+fa.name+(names?': '+names:'')+(kids?', mit Unterordnern':'')+(soft?', von selbst angekreuzt: '+(SRCL[src]||'Vorschlag'):hint?', nur ein Tipp: '+(src==='ai'?'unsicher erkannt':SRCL[src]||'Vorschlag'):''),onclick:()=>tapHole(fa.id,self)},
       h('span',{class:'he',text:fa.emoji||'📁'}),names?h('span',{class:'hw'},h('span',{class:'hl',text:fa.name}),h('span',{class:'hs',text:names})):h('span',{class:'hl',text:(self?'Nur ':'')+fa.name}),
-      on?h('span',{class:'tick'},ico('check')):soft?h('span',{class:'spark'},ico('sparkle')):kids?h('span',{class:'kid'},ico('chev')):null);
+      src?h('span',{class:'hsrc s-'+src,text:hint&&src==='ai'?'Unsicher':SRCS[src]||'Tipp'}):null,
+      on?h('span',{class:'tick'},ico('check')):soft||hint?h('span',{class:'spark'+(hint?' hn':'')},ico(SRCI[src]||'sparkle')):kids?h('span',{class:'kid'},ico('chev')):null);
   };
   const tiles=[];
   if(lvl){const cur=fachById(lvl);tiles.push(h('button',{class:'hole up',type:'button','aria-label':'Zurück zu '+(cur.p?fachById(cur.p).name:'allen Ordnern'),onclick:levelUp},h('span',{class:'he'},ico('back')),h('span',{class:'hl',text:'Zurück'})),...(cur.p?[h('button',{class:'hole top',type:'button','aria-label':'Zurück zu allen Ordnern',onclick:levelTop},h('span',{class:'he'},ico('up')),h('span',{class:'hl',text:'Anfang'}))]:[]),...(cur.g?[]:[hole(cur,true)]));}
@@ -1673,7 +1697,7 @@ function renderIn(){
     strip=h('div',{class:'strip',role:'list','aria-label':'Als Nächstes'},...xs.map((x,k)=>{const pr=xs[k-1],ser=!!pr&&reliable(pr)&&reliable(x)&&Math.abs(x.date-pr.date)<=GAP;
       return h('button',{class:'sth'+(x.id===f.id?' on':'')+(ser?' ser':''),type:'button',role:'listitem','data-id':x.id,'aria-label':(isVid(x)?'Video':'Foto')+', '+fdate(x.date),onclick:()=>{if(S.cur===x.id)return;S.cur=x.id;S.selFor=null;renderIn();}},timg(x,null),isVid(x)?h('span',{class:'sthv'},ico('play')):null);}));}
   if(ivOn()){renderIv(box,f,inb,ctr,ctl,strip);return;}
-  const pb=PP.size&&((lvl&&PP.has(lvl))||S.pers.length>1||S.pers.some(p=>p.ids.size||p.prof)||sel.some(id=>(fachById(id)||{}).pn))?persBar(PP):null;S.pbh=pb?54:0;
+  const pb=null;S.pbh=0;
   box.replaceChildren(h('div',{class:'sortv'+(pb?' haspb':'')},buildRing(tiles,h('div',{class:'stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null),box),pb,strip,ctl));
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
   fitLayout();vFit();
@@ -1705,9 +1729,8 @@ function restoreSnap(s){const f=S.files.get(s.id);if(!f)return null;
   f.folders=s.folders.slice();f.sorted=s.sorted;f.trash=s.trash;f.kept=s.kept;f.fav=s.fav;f.simok=!!s.simok;if(s.people)f.people=s.people;else delete f.people;return f;}
 function sortCur(){
   const f=S.files.get(S.cur);if(!f)return;if(S.edit){editSave(f);return;}if(!isIn(f))return;S.last=f.id;
-  const PP=ppSet();for(const id of S.soft)if(PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)))S.pers[0].ids.add(id);
   const sel=minSel(selected());if(!sel.length)return;
-  const people=normPeople(S.pers.map(p=>({ids:minSel([...p.ids,...p.soft].filter(id=>fachById(id))),prof:p.prof||undefined})));
+  const people=null;
   buzz();flyFrom($('#ctr'),sel.map(holeOf));S.lvl=null;
   const u=[snap(f)];u.series=S.series;S.undo.push(u);if(S.undo.length>60)S.undo.shift();
   f.folders=sel.slice();if(people)f.people=people;else delete f.people;f.sorted=Date.now();sel.forEach(id=>learnF(f,id,1));autoAdd(f);saveFile(f);
@@ -1715,8 +1738,9 @@ function sortCur(){
   S.cur=null;S.selFor=null;render();pulse(sel);
 }
 function editSave(f){
-  const sel=minSel(selected());if(!sel.length)return;const PP=ppSet();for(const id of S.soft)if(PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)))S.pers[0].ids.add(id);
-  const people=normPeople(S.pers.map(p=>({ids:minSel([...p.ids,...p.soft].filter(id=>fachById(id))),prof:p.prof||undefined}))),before=snap(f),auto=f.folders.filter(id=>(fachById(id)||{}).auto);
+  const sel=minSel(selected());if(!sel.length)return;
+  /* people filed earlier keep their names, as far as their features are still chosen */
+  const people=f.people?normPeople(f.people.map(p=>({ids:(p.ids||[]).filter(id=>sel.includes(id)),prof:p.prof}))):null,before=snap(f),auto=f.folders.filter(id=>(fachById(id)||{}).auto);
   for(const id of manualOf(f))if(!sel.includes(id))learnF(f,id,-1);for(const id of sel)if(!f.folders.includes(id))learnF(f,id,1);
   f.folders=[...sel,...auto.filter(id=>!sel.includes(id))];if(people)f.people=people;else delete f.people;autoAdd(f);saveFile(f);buzz();
   editEnd();toast('Gespeichert','Rückgängig',()=>{const g=restoreSnap(before);if(g){saveFile(g);render();}});
@@ -3557,8 +3581,9 @@ async function vidDims(f){
 /* ---------- Personen im Bild und Darsteller ---------- */
 /* Merkmale unter einem Ordner mit pp (Aussehen, Alter) gehören zu genau einer Person im Bild */
 function newPer(){return{ids:new Set(),soft:new Set(),prof:null};}
-if(!Array.isArray(S.prof))S.prof=[];if(!S.pers){S.pers=[newPer()];S.pi=0;}if(!S.ais)S.ais=new Set();
-function ppSet(){const pp=new Set(S.faecher.filter(fa=>fa.pp).map(fa=>fa.id)),o=new Set();if(!pp.size)return o;for(const [id,l] of lineage())if(l.some(x=>pp.has(x)))o.add(id);return o;}
+if(!Array.isArray(S.prof))S.prof=[];if(!S.pers){S.pers=[newPer()];S.pi=0;}if(!S.ais)S.ais=new Set();if(!S.hint)S.hint=new Map();if(!S.rej)S.rej=new Set();
+/* people are no longer described one by one: what is seen belongs to the whole picture, with as many answers as fit */
+function ppSet(){return new Set();}
 const profById=id=>S.prof.find(p=>p.id===id)||null;
 const initials=n=>String(n||'').trim().split(/\s+/).map(w=>[...w][0]||'').join('').slice(0,2).toUpperCase()||'?';
 function cleanProf(a){if(!Array.isArray(a))return [];return a.filter(p=>p&&typeof p.id==='string'&&typeof p.name==='string'&&p.name.trim()).slice(0,500).map(p=>({id:p.id.slice(0,40),name:p.name.trim().slice(0,40),attrs:Array.isArray(p.attrs)?[...new Set(p.attrs.filter(x=>typeof x==='string'))].slice(0,80):[],c:+p.c||0}));}
@@ -3568,8 +3593,8 @@ const normPeople=a=>{const o=cleanPeople(a);return o&&(o.length>1||o.some(p=>p.p
 const attrNames=(ids,n)=>ids.map(fachById).filter(Boolean).slice(0,n||99).map(attrLabel).join(', ');
 function peopleText(f){if(!f.people)return '';return f.people.map((p,i)=>{const pr=p.prof&&profById(p.prof),ns=attrNames(p.ids);return (pr?pr.name:'Person '+(i+1))+(ns?': '+ns:'');}).join(' · ');}
 const peopleNames=f=>(f.people||[]).map(p=>p.prof&&profById(p.prof)).filter(Boolean).map(p=>p.name);
-/* choosing Duo or Trio sets how many people there are */
-function setCount(n){n=Math.max(1,Math.min(12,n));const more=S.pers.length<n;while(S.pers.length<n)S.pers.push(newPer());if(more&&S.why)habFill();while(S.pers.length>n){const l=S.pers[S.pers.length-1];if(l.ids.size||l.prof)break;S.pers.pop();}if(S.pi>=S.pers.length)S.pi=S.pers.length-1;}
+/* Duo or Trio is just an answer now; it no longer opens a row of people */
+function setCount(){}
 /* the template marks which folders describe a person and how many people a choice means */
 function tplFlags(){
   let ch=false;const top=n=>kidsOf(null).find(fa=>norm(fa.name)===norm(n));
@@ -3577,36 +3602,6 @@ function tplFlags(){
   const pa=top('Personen & Anzahl');
   if(pa)for(const [nm,k] of [['Solo Frau',1],['Solo Mann',1],['Duo (2 Personen)',2],['Trio (3 Personen)',3],['Gruppe (4–5 Personen)',4],['Große Gruppe (6+ Personen)',6]]){const fa=kidsOf(pa.id).find(q=>norm(q.name)===norm(nm));if(fa&&fa.pn!==k){fa.pn=k;ch=true;}}
   if(ch)markSettings();return ch;
-}
-function persBar(PP){
-  if(!PP.size)return null;
-  const chips=S.pers.map((p,i)=>{const pr=p.prof&&profById(p.prof),lab=pr?pr.name:'Person '+(i+1),n=p.ids.size+p.soft.size,on=i===S.pi;
-    return h('button',{class:'pch'+(on?' on':''),type:'button','data-i':String(i),'aria-pressed':on?'true':'false','aria-label':lab+(n?', '+plural(n,'Merkmal','Merkmale'):'')+(on?'. Noch mal tippen für Darsteller':''),onclick:()=>{if(S.pi===i)openPerson(i);else{S.pi=i;buzz();renderIn();}}},
-      h('span',{class:'pav',text:pr?initials(pr.name):String(i+1)}),h('span',{class:'pnm',text:lab}),n?h('small',{text:String(n)}):null,on?ico('pencil','pe'):null);});
-  return h('div',{class:'pbar',role:'group','aria-label':'Personen im Bild'},...chips,
-    S.pers.length<12?h('button',{class:'pch pplus',type:'button',id:'padd','aria-label':'Person hinzufügen',onclick:()=>{S.pers.push(newPer());S.pi=S.pers.length-1;buzz();renderIn();}},ico('plus')):null);
-}
-function openPerson(i){S.ppi=i;drawPerson();showSheet('pps');}
-function drawPerson(){
-  const i=S.ppi,p=S.pers[i];if(!p){hideSheet('pps');return;}
-  const pr=p.prof&&profById(p.prof);
-  $('#pps-t').textContent=pr?pr.name:'Person '+(i+1);
-  const body=[h('p',{class:'muted',style:'margin:0 0 4px',text:p.ids.size||p.soft.size?'Merkmale: '+[p.ids.size?attrNames([...p.ids]):'',p.soft.size?attrNames([...p.soft])+' (erkannt)':''].filter(Boolean).join(', '):'Noch keine Merkmale. Tipp im Kreis Aussehen und Alter an, während diese Person oben gewählt ist.'})];
-  if(pr)body.push(h('div',{class:'row',style:'margin-top:12px'},
-    h('button',{class:'btn sm',type:'button',id:'pupd',onclick:()=>{pr.attrs=minSel([...p.ids,...p.soft].filter(id=>fachById(id)));saveFolders();buzz();toast('„'+pr.name+'“ gespeichert');drawPerson();}},ico('restore'),'Merkmale ins Profil'),
-    h('button',{class:'btn sm',type:'button',id:'punl',onclick:()=>{p.prof=null;buzz();drawPerson();renderIn();}},'Nicht mehr verknüpfen')));
-  if(S.prof.length){
-    body.push(h('p',{class:'sl3',style:'margin-top:18px',text:'Darsteller wählen'}));
-    const chips=h('div',{class:'qk pchips'},...S.prof.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>h('button',{class:'chip',type:'button','data-n':norm(x.name),'aria-pressed':x.id===p.prof?'true':'false',
-      onclick:()=>{const pa=x.attrs.filter(id=>fachById(id)),cat=id=>(fachById(id)||{}).p||id,cs=new Set(pa.map(cat));p.prof=x.id;p.ids=new Set([...pa,...[...p.ids].filter(id=>fachById(id)&&!cs.has(cat(id)))]);p.soft=new Set([...p.soft].filter(id=>fachById(id)&&!cs.has(cat(id))));buzz();hideSheet('pps');renderIn();}},h('span',{class:'pav sm',text:initials(x.name)}),x.name)));
-    if(S.prof.length>8)body.push(h('input',{class:'emin',style:'margin-bottom:8px',placeholder:'Name suchen','aria-label':'Darsteller suchen',oninput:e=>{const q=norm(e.target.value.trim());for(const c of chips.children)c.hidden=!!q&&!c.dataset.n.includes(q);}}));
-    body.push(chips);
-  }
-  if(!pr){const inp=h('input',{class:'emin',maxlength:'40',placeholder:'Name oder Spitzname','aria-label':'Name des Darstellers',enterkeyhint:'done',onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();save();}}});
-    const save=()=>{const v=inp.value.trim().slice(0,40);if(!v)return;const np={id:'p'+newId(),name:v,attrs:minSel([...p.ids,...p.soft].filter(id=>fachById(id))),c:Date.now()};S.prof.push(np);p.prof=np.id;saveFolders();buzz();hideSheet('pps');renderIn();toast('„'+v+'“ gespeichert');};
-    body.push(h('p',{class:'sl3',style:'margin-top:18px',text:'Als Darsteller speichern'}),h('div',{class:'add'},inp,h('button',{class:'btn wh',type:'button',id:'psave',onclick:save},'Speichern')));}
-  if(S.pers.length>1)body.push(h('button',{class:'btn sm',type:'button',style:'margin-top:20px',id:'prem',onclick:()=>{S.pers.splice(i,1);S.pi=Math.min(S.pi,S.pers.length-1);buzz();hideSheet('pps');renderIn();}},ico('trash'),'Person entfernen'));
-  $('#pps-body').replaceChildren(...body);
 }
 function profCounts(){const c={};for(const f of allLive())if(f.people)for(const id of new Set(f.people.map(p=>p.prof).filter(Boolean)))c[id]=(c[id]||0)+1;return c;}
 function renderDar(box){
@@ -3674,23 +3669,24 @@ function ivQs(){
 }
 /* what is chosen for a question, and what is only suggested (recognition, last picture, learned) */
 function ivSel(q){
-  const P=ivSet(q.pi),LN=lineage(),ids=new Set(q.opts.map(o=>o.id)),inQ=x=>ids.has(x)||(LN.get(x)||[]).some(a=>ids.has(a));
-  const chosen=[...(P?P.ids:S.hard)].filter(inQ);
-  const ai=[...S.ais,...(P?P.soft:[])].filter(x=>inQ(x)&&!chosen.includes(x));
-  const soft=[...S.soft].filter(x=>inQ(x)&&!chosen.includes(x)&&!ai.includes(x)&&(q.pi==null||q.pi===0));
-  return{chosen,ai,soft,sug:[...ai,...soft]};
+  const LN=lineage(),ids=new Set(q.opts.map(o=>o.id)),inQ=x=>ids.has(x)||(LN.get(x)||[]).some(a=>ids.has(a));
+  const chosen=[...S.hard].filter(inQ);
+  const ai=[...S.ais].filter(x=>inQ(x)&&!chosen.includes(x));
+  const soft=[...S.soft].filter(x=>inQ(x)&&!chosen.includes(x)&&!ai.includes(x));
+  const sug=[...ai,...soft],hint=q.kind==='gate'?[]:q.opts.map(o=>o.id).filter(x=>!chosen.includes(x)&&!sug.includes(x)&&!S.rej.has(x)&&(S.hint.has(x)||habOf(x)));
+  return{chosen,ai,soft,sug,hint};
 }
-function ivDrop(q){const P=ivSet(q.pi),ids=new Set(q.opts.map(o=>o.id)),LN=lineage(),inQ=x=>ids.has(x)||(LN.get(x)||[]).some(a=>ids.has(a));
-  for(const x of [...S.ais])if(inQ(x))S.ais.delete(x);if(P)for(const x of [...P.soft])if(inQ(x))P.soft.delete(x);if(q.pi==null||q.pi===0)for(const x of [...S.soft])if(inQ(x))S.soft.delete(x);}
+function ivDrop(q){const ids=new Set(q.opts.map(o=>o.id)),LN=lineage(),inQ=x=>ids.has(x)||(LN.get(x)||[]).some(a=>ids.has(a));
+  for(const x of [...S.ais])if(inQ(x))S.ais.delete(x);for(const x of [...S.soft])if(inQ(x))S.soft.delete(x);}
 /* a tap ticks or unticks; nothing jumps on by itself, the big Weiter does that */
 function ivPick(q,o){
-  const P=ivSet(q.pi),H=P?P.ids:S.hard,LN=lineage();buzz();IV.touch=true;
+  const H=S.hard,LN=lineage();buzz();IV.touch=true;
   if(q.kind==='yn'){const was=H.has(o.id);for(const x of q.opts)H.delete(x.id);ivDrop(q);if(!was)pickF(o.id,H);renderIn();return;}
+  const s=ivSel(q);
   if(H.has(o.id))H.delete(o.id);
-  else{const sug=ivSel(q).sug.some(c=>c===o.id||(LN.get(c)||[]).includes(o.id));
-    if(!sug)ivDrop(q);   /* an own answer instead of the suggestion: from here on only the ticks count */
-    pickF(o.id,H);for(const x of [...S.ais])if(x===o.id)S.ais.delete(x);if(P)P.soft.delete(o.id);S.soft.delete(o.id);}
-  if(q.opts.some(x=>x.pn)){const n=Math.max(0,...q.opts.filter(x=>H.has(x.id)).map(x=>x.pn||0));if(n)setCount(n);}
+  else if(s.sug.includes(o.id))sugOff(o.id);   /* ticked by itself: one tap takes it away */
+  else{if(!s.sug.some(c=>(LN.get(c)||[]).includes(o.id)))ivDrop(q);   /* an own answer instead of what came by itself: from here on only the ticks count */
+    pickF(o.id,H);S.hint.delete(o.id);}
   renderIn();
 }
 function ivGate(q,yes){
@@ -3707,15 +3703,22 @@ function ivWho(i,x){
   renderIn();
 }
 function ivHide(q){IVP.off.add(q.key);ivSave();buzz();renderIn();toast('Diese Frage kommt nicht mehr','Rückgängig',()=>{IVP.off.delete(q.key);ivSave();renderIn();});}
+/* one line on where the ticks and tips of this question come from */
 function ivHint(q,s){
   const f=S.files.get(S.cur),a=f&&(EA.get(f.id)||f.ai);
-  if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n&&(a.c||0)>=0.6)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+'.';
-  if(!s.sug.length)return '';const src=s.sug.map(id=>srcOf(id,q.pi)).find(Boolean)||'';
-  return src==='series'||src==='prev'?'Wie beim Bild davor':src==='knn'?'Wie bei ähnlichen Bildern von dir':src==='ai'?'Vorschlag der Bilderkennung':src==='hab'?'Wählst du fast immer':'Vorschlag';
+  if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n>=2&&(a.c||0)>=SUG_TIP)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+((a.c||0)>=SUG_PRE?'.':', ist sich aber nicht sicher.');
+  const tk=new Set(s.sug.map(sugSrc).filter(Boolean).map(k=>k==='series'?'prev':k)),tp=new Set(s.hint.map(sugSrc).filter(Boolean)),out=[];
+  if(tk.has('ai'))out.push('„Erkannt“ hat die Bilderkennung im Bild gesehen.');
+  if(tp.has('ai'))out.push('Bei „Unsicher erkannt“ ist sie sich nicht sicher: nur ein Tipp, nicht angekreuzt.');
+  if(tk.has('prev'))out.push('„Wie davor“ kommt vom Bild davor.');
+  if(tk.has('knn')||tp.has('knn'))out.push('„Wie ähnliche Bilder“: so hast du ähnliche abgelegt.');
+  if(tp.has('hab'))out.push('„Oft gewählt“ ist nur ein Tipp, nicht angekreuzt.');
+  if(tp.has('name'))out.push('„Aus dem Dateinamen“ steht im Namen der Datei.');
+  return out.slice(0,2).join(' ');
 }
 const LP={eat:false,t:0,x:0,y:0,on:false};
-const ivBtn=(label,on,sug,fn,o)=>h('button',Object.assign({class:'ivo'+(on?' on':'')+(sug&&!on?' sug':''),type:'button','aria-pressed':on?'true':'false','aria-label':(typeof label==='string'?label:'')+(sug&&!on?', Vorschlag':''),onclick:e=>{if(LP.eat){LP.eat=false;return;}fn(e);}},o||{}),
-  ...(Array.isArray(label)?label:[h('span',{class:'ivl',text:label})]),on?h('span',{class:'ivc'},ico('check')):sug?h('span',{class:'ivs'},ico('sparkle')):null);
+const ivBtn=(label,on,sug,fn,o,hint)=>h('button',Object.assign({class:'ivo'+(on?' on':'')+(sug&&!on?' sug':'')+(hint&&!on&&!sug?' hint':''),type:'button','aria-pressed':on||sug?'true':'false','aria-label':(typeof label==='string'?label:'')+(sug&&!on?', Vorschlag':''),onclick:e=>{if(LP.eat){LP.eat=false;return;}fn(e);}},o||{}),
+  ...(Array.isArray(label)?label:[h('span',{class:'ivl',text:label})]),on?h('span',{class:'ivc'},ico('check')):sug?h('span',{class:'ivs'},ico('check')):null);
 function ivCard(q,qs){
   const s=ivSel(q),P=ivSet(q.pi),pr=P&&P.prof&&profById(P.prof),on=x=>s.chosen.some(c=>c===x||(lineage().get(c)||[]).includes(x)),sg=x=>s.sug.some(c=>c===x||(lineage().get(c)||[]).includes(x));
   const who=q.pi!=null&&(S.pers.length>1||pr)?h('span',{class:'ivwho'},h('span',{class:'pav sm',text:pr?initials(pr.name):String(q.pi+1)}),pr?pr.name:'Person '+(q.pi+1)+' von '+S.pers.length):null;
@@ -3724,10 +3727,11 @@ function ivCard(q,qs){
   if(q.kind==='who'){const nm=pr?pr.id:null;
     ans=h('div',{class:'ivans'},...S.prof.slice().sort((a,b)=>a.name.localeCompare(b.name,'de')).map(x=>ivBtn([h('span',{class:'pav sm',text:initials(x.name)}),h('span',{class:'ivl',text:x.name})],nm===x.id,false,()=>ivWho(q.pi,x),{'data-p':x.id,'aria-label':x.name})),
       ivBtn('Jemand anderes',!pr&&IV.no.has('~who|'+q.pi),false,()=>ivWho(q.pi,null),{'data-p':'-'}));}
-  else if(q.kind==='gate'){const yes=ivHas(q.gate.id,q.pi),no=!yes&&IV.no.has(q.key+'|'+q.pi);
-    ans=h('div',{class:'ivans yn'},ivBtn([h('span',{class:'ivl',text:'Ja'})],yes&&s.chosen.length>0,yes&&!s.chosen.length,()=>ivGate(q,true),{'data-a':'ja','aria-label':'Ja'}),ivBtn([h('span',{class:'ivl',text:'Nein'})],no,false,()=>ivGate(q,false),{'data-a':'nein','aria-label':'Nein'}));}
+  else if(q.kind==='gate'){const yes=ivHas(q.gate.id,q.pi),no=!yes&&IV.no.has(q.key+'|'+q.pi),gt=yes&&!s.chosen.length&&s.sug.length?sugSrc(s.sug[0]):'';
+    ans=h('div',{class:'ivans yn'},ivBtn([h('span',{class:'ivlw'},h('span',{class:'ivl',text:'Ja'}),gt?srcTag(gt):null)],yes&&s.chosen.length>0,yes&&!s.chosen.length,()=>ivGate(q,true),{'data-a':'ja','data-src':gt||null,'aria-label':'Ja'+(gt?', von selbst angekreuzt: '+(SRCL[gt]||'Vorschlag'):'')}),ivBtn([h('span',{class:'ivl',text:'Nein'})],no,false,()=>ivGate(q,false),{'data-a':'nein','aria-label':'Nein'}));}
   else{const yn=q.kind==='yn',os=yn?q.opts.slice().sort((a,b)=>norm(a.name)==='ja'?-1:norm(b.name)==='ja'?1:0):q.opts;
-    ans=h('div',{class:'ivans'+(yn?' yn':'')+(q.kind==='many'?' many':'')},...os.map((o,k)=>ivBtn([o.emoji&&!yn?h('span',{class:'ive',text:o.emoji}):null,h('span',{class:'ivl',text:o.name}),h('kbd',{text:String(k+1)})].filter(Boolean),on(o.id),sg(o.id),()=>ivPick(q,o),{'data-f':o.id,'aria-label':o.name})));}
+    const tagOf=x=>{if(on(x))return null;const d=s.sug.find(c=>c===x||(lineage().get(c)||[]).includes(x));if(d)return[sugSrc(d),true];return s.hint.includes(x)?[sugSrc(x),false]:null;};
+    ans=h('div',{class:'ivans'+(yn?' yn':'')+(q.kind==='many'?' many':'')},...os.map((o,k)=>{const t=tagOf(o.id);return ivBtn([o.emoji&&!yn?h('span',{class:'ive',text:o.emoji}):null,h('span',{class:'ivlw'},h('span',{class:'ivl',text:o.name}),t?srcTag(t[0],!t[1]):null),h('kbd',{text:String(k+1)})].filter(Boolean),on(o.id),sg(o.id),()=>ivPick(q,o),{'data-f':o.id,'data-src':t?t[0]:null,'aria-label':o.name+(t?(t[1]?', von selbst angekreuzt: ':', nur ein Tipp: ')+(!t[1]&&t[0]==='ai'?'unsicher erkannt':SRCL[t[0]]||'Vorschlag'):'')},!!t&&!t[1]);}));}
   const hint=ivHint(q,s),any=s.chosen.length||s.sug.length||(q.kind==='gate'&&IV.no.has(q.key+'|'+q.pi))||(q.kind==='who'&&(pr||IV.no.has('~who|'+q.pi)));
   const nav=h('div',{class:'ivnav ivnav2'},h('button',{class:'ivoff',type:'button',id:'ivoff',onclick:()=>ivHide(q)},'Nicht mehr fragen'));
   const go=h('div',{class:'ivgo2'},IV.i>0?h('button',{class:'btn',type:'button',id:'ivback','aria-label':'Vorige Frage',onclick:ivPrev},ico('back')):null,
@@ -3739,27 +3743,23 @@ function ivFwd(){const qs=ivList();if(IV.i>=qs.length){if(selected().length&&Dat
 /* a skipped question comes back when you open its line in the summary; for a person, all of theirs */
 function ivJump(pred){const all=ivQs(),q=all.find(pred);if(!q)return;for(const x of all)if(x===q||(q.pi!=null&&x.pi===q.pi))IV.sure.delete(qk(x));const i=ivList().findIndex(x=>qk(x)===qk(q));IV.i=Math.max(0,i);IV.anim=-1;IV.touch=true;buzz();renderIn();}
 function ivSummary(qs){
-  const sel=selected(),PP=ppSet(),LN=lineage(),glob=minSel(sel.filter(id=>!PP.has(id))),loose=[...S.soft].filter(id=>PP.has(id)&&fachById(id)&&!S.pers.some(p=>p.ids.has(id)));
-  const per=S.pers.map((p,i)=>({p,i,ids:minSel([...p.ids,...p.soft,...(i===0?loose:[])].filter(id=>fachById(id)))})).filter(x=>x.ids.length||x.p.prof);
-  const guess=(ids,pi)=>ids.length>0&&ids.every(id=>!(pi==null?S.hard:S.pers[pi].ids).has(id));
-  const row=(lab,txt,av,go,g)=>h('button',{class:'ivr',type:'button',onclick:go,'aria-label':lab+': '+txt+(g?', Vorschlag':'')+'. Ändern'},av,h('span',{class:'ivrt'},h('b',{text:lab}),h('span',{text:txt})),g?h('span',{class:'ivs'},ico('sparkle')):null,ico('chev','chev'));
+  const sel=selected(),LN=lineage(),glob=minSel(sel);
+  const row=(lab,txt,av,go,t)=>h('button',{class:'ivr'+(t?' auto':''),type:'button',onclick:go,'aria-label':lab+': '+txt+(t?', von selbst: '+(SRCL[t]||'Vorschlag'):'')+'. Ändern'},av,h('span',{class:'ivrt'},h('b',{text:lab}),h('span',{text:txt})),t?srcTag(t):null,ico('chev','chev'));
   const skipped=S.edit?0:ivQs().filter(q=>IV.sure.has(qk(q))).length;
   const out=[h('div',{class:'ivp'},h('span',{class:'ivpb'},h('i',{style:'width:100%'})),h('small',{text:'Fertig'})),h('h2',{class:'ivt',text:S.edit?'So liegt es jetzt':sel.length?'So wird es abgelegt':'Noch nichts ausgewählt'})];
   if(S.edit)out.push(h('p',{class:'ivh',text:'Tippe eine Zeile an, um sie zu ändern.'}));
   else if(skipped)out.push(h('p',{class:'ivh ivskip'},h('span',{text:plural(skipped,'sichere Antwort','sichere Antworten')+' übersprungen. '}),h('button',{class:'ivoff',type:'button',id:'ivshow',onclick:()=>{IV.sure.clear();IV.i=0;IV.anim=-1;IV.touch=true;buzz();renderIn();}},'Alle Fragen zeigen')));
-  if(sel.length)out.push(h('div',{class:'ivsl2'},...per.map(x=>{const pr=x.p.prof&&profById(x.p.prof);return row(pr?pr.name:S.pers.length>1?'Person '+(x.i+1):'Person',attrNames(x.ids)||'Keine Merkmale',h('span',{class:'pav sm',text:pr?initials(pr.name):String(x.i+1)}),()=>ivJump(q=>q.pi===x.i),guess(x.ids,x.i));}),
-    ...glob.map(id=>{const fa=fachById(id);return row(fa.p?fachById(fa.p).name:'Ordner',fa.name,h('span',{class:'ive',text:fa.emoji||'📁'}),()=>ivJump(q=>q.pi==null&&q.opts.some(o=>o.id===id||(LN.get(id)||[]).includes(o.id))),guess([id],null));})));
+  if(sel.length)out.push(h('div',{class:'ivsl2'},...glob.map(id=>{const fa=fachById(id),t=S.hard.has(id)?'':sugSrc(id);return row(fa.p?fachById(fa.p).name:'Ordner',fa.name,h('span',{class:'ive',text:fa.emoji||'📁'}),()=>ivJump(q=>q.opts.some(o=>o.id===id||(LN.get(id)||[]).includes(o.id))),t);})));
   else out.push(h('p',{class:'ivh',text:'Geh zurück und beantworte ein paar Fragen, oder lege die Datei mit Später nach hinten.'}));
   /* small links, so the lines and the big button keep their room */
   out.push(h('div',{class:'ivlinks'},h('button',{class:'ivoff',type:'button',id:'ivagain',onclick:()=>{buzz();IV.sure.clear();IV.i=0;IV.anim=-1;IV.touch=true;renderIn();}},'Von vorn'),
-    h('button',{class:'ivoff',type:'button',id:'ivset',onclick:openIvSet},'Fragen'),
-    ...per.filter(x=>!x.p.prof&&x.ids.length).slice(0,3).map(x=>h('button',{class:'ivoff',type:'button','data-save':String(x.i),onclick:()=>openPerson(x.i)},(S.pers.length>1?'Person '+(x.i+1):'Person')+' als Darsteller'))));
+    h('button',{class:'ivoff',type:'button',id:'ivset',onclick:openIvSet},'Fragen')));
   if(sel.length)out.push(h('div',{class:'ivgo2'},qs.length?h('button',{class:'btn',type:'button',id:'ivback','aria-label':'Vorige Frage',onclick:ivPrev},ico('back')):null,h('button',{class:'btn ivgo wh',type:'button',id:'ivok',onclick:ivFwd},S.edit?'Speichern':'Passt, ablegen')));
   return h('div',{class:'ivq ivsum',id:'ivq'},...out);
 }
 const qk=q=>q.key+'|'+q.pi;
-/* sure: answered already (same moment, a performer, or when correcting), or every suggestion in it comes from a sure source */
-function ivSure(q){const s=ivSel(q),P=ivSet(q.pi);if(q.kind==='who')return !!(P&&P.prof);if(s.chosen.length)return true;return s.sug.length>0&&s.sug.every(id=>confOf(id,q.pi)>=.85);}
+/* sure: answered already (when correcting), or ticked by itself from the same moment as the picture before; the recognition alone never skips a question */
+function ivSure(q){const s=ivSel(q);if(q.kind==='who')return false;if(s.chosen.length)return true;return s.sug.length>0&&s.sug.every(id=>{const w=S.why.get(id);return !!w&&(w.src==='series'||w.src==='prev')&&w.c>=.85;});}
 function ivList(){const all=ivQs();return IV.sure&&IV.sure.size?all.filter(q=>!IV.sure.has(qk(q))):all;}
 function renderIv(box,f,inb,ctr,ctl,strip){
   if(IV.for!==f.id){IV.for=f.id;IV.i=S.edit?1e9:0;IV.anim=0;IV.no=new Set();IV.touch=false;IV.sumT=0;IV.sure=new Set(ivQs().filter(ivSure).map(qk));}
@@ -4067,7 +4067,7 @@ function rsKey(e){
 
 /* ---------- Bilderkennung auf dem Gerät ---------- */
 /* counts people by their bodies and faces, guesses hair colour, and turns every picture into numbers that can be compared with the ones you already sorted; pictures stay on the device, only the recognition itself is downloaded once */
-const AIV=3,MPV='1.3.0',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV;
+const AIV=4,MPV='1.3.0',MPB='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MPV;
 /* the larger models see more; the smaller ones only if those cannot be loaded */
 const AIM={det:['https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite2/resolve/main/efficientdet_lite2_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite2/int8/latest/efficientdet_lite2.tflite','https://huggingface.co/litert-community/MediaPipe-ObjectDetector-EfficientDet-Lite0/resolve/main/efficientdet_lite0_int8.tflite','https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite'],
   hair:['https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Hair/resolve/main/hair_segmenter.tflite','https://storage.googleapis.com/mediapipe-models/image_segmenter/hair_segmenter/float32/latest/hair_segmenter.tflite'],
@@ -4078,7 +4078,7 @@ try{AI.on=localStorage.getItem('ablage.ai')==='1';}catch(e){}
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0};}
 /* what was recognised, and the picture as numbers: kept beside the file, so sorted files themselves stay untouched */
 const EM=new Map(),EA=new Map();
 function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
@@ -4125,46 +4125,57 @@ const aiVidFrames=f=>vidGrab(f,[.12,.3,.5,.7,.88],512);
 const ovl=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));return ix*iy/Math.max(1,Math.min(a.w*a.h,b.w*b.h));};
 const iou=(a,b)=>{const ix=Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)),iy=Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)),i=ix*iy;return i/Math.max(1,a.w*a.h+b.w*b.h-i);};
 const boxOf=d=>{const bb=d.boundingBox||{},ct=(d.categories||[])[0]||{};return{x:+bb.originX||0,y:+bb.originY||0,w:+bb.width||0,h:+bb.height||0,s:+ct.score||0,c:String(ct.categoryName||'person')};};
-/* one picture: people from left to right, and the hair that belongs to each of them */
+/* how sharp a picture is: its clearest edges against its contrast; a blurred picture says little about people */
+function sharpOf(px,w,hh,sd){const H=new Uint32Array(256),row=w*4,L=o=>px[o]*.299+px[o+1]*.587+px[o+2]*.114;let n=0;
+  for(let y=2;y<hh-2;y+=2)for(let x=2;x<w-2;x+=2){const o=(y*w+x)*4,v=Math.abs(4*L(o)-L(o-4)-L(o+4)-L(o-row)-L(o+row));H[Math.min(255,v>>2)]++;n++;}
+  if(!n)return 1;let k=0,i=255;const lim=n*.005;for(;i>0;i--){k+=H[i];if(k>=lim)break;}return Math.min(1,(i*4+2)/Math.max(12,sd*.9));}
+/* one picture: people from left to right, and the hair that belongs to each of them; only clear finds count */
 function aiFrame(eng,c){
   const w=c.width,hh=c.height,A=w*hh,px=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,hh).data;
   /* an almost even picture (black, fade, title card) says nothing about people */
-  let sm=0,sq=0,k0=0;for(let i=0;i<px.length;i+=64){const l=px[i]*.299+px[i+1]*.587+px[i+2]*.114;sm+=l;sq+=l*l;k0++;}const mean=sm/k0;if(Math.sqrt(Math.max(0,sq/k0-mean*mean))<14)return null;
+  let sm=0,sq=0,k0=0;for(let i=0;i<px.length;i+=64){const l=px[i]*.299+px[i+1]*.587+px[i+2]*.114;sm+=l;sq+=l*l;k0++;}const mean=sm/k0,sd=Math.sqrt(Math.max(0,sq/k0-mean*mean));if(sd<14)return null;
+  const sh=sharpOf(px,w,hh,sd);
   const r=eng.det.detect(c)||{};
-  let ps=(r.detections||[]).map(boxOf).filter(p=>p.c==='person'&&p.w>0&&p.h>0&&p.w*p.h>=A*0.02&&p.w/p.h<6&&p.h/p.w<8&&(p.s>=0.45||(p.s>=0.32&&p.w*p.h>=A*0.1))).sort((a,b)=>b.s-a.s);
+  let ps=(r.detections||[]).map(boxOf).filter(p=>p.c==='person'&&p.w>0&&p.h>0&&p.w*p.h>=A*0.025&&p.w/p.h<4&&p.h/p.w<7&&(p.s>=0.5||(p.s>=0.42&&p.w*p.h>=A*0.15))).sort((a,b)=>b.s-a.s);
   /* two boxes on one person (overlapping, or a part inside the whole) count once */
-  const keep=[];for(const p of ps)if(!keep.some(q=>iou(p,q)>0.45||ovl(p,q)>0.8))keep.push(p);ps=keep;
-  /* faces are a second look: two faces in one body box are two people, a face without a body is a person too */
-  let fs=[];if(eng.face)try{const fr=eng.face.detect(c)||{};fs=(fr.detections||[]).map(boxOf).filter(q=>q.w>0&&q.h>0&&q.s>=0.6&&q.w*q.h>=A*0.003).sort((a,b)=>b.s-a.s);}catch(e){fs=[];}
-  const fk=[];for(const q of fs)if(!fk.some(p=>iou(p,q)>0.25||ovl(p,q)>0.7))fk.push(q);
+  const keep=[];for(const p of ps)if(!keep.some(q=>iou(p,q)>0.35||ovl(p,q)>0.7))keep.push(p);ps=keep;
+  /* faces: only clear, face-shaped ones; a face without a body must be clearer still and not tiny */
+  let fs=[];if(eng.face)try{const fr=eng.face.detect(c)||{};fs=(fr.detections||[]).map(boxOf).filter(q=>q.w>0&&q.h>0&&q.s>=0.7&&q.w*q.h>=A*0.004&&q.w*q.h<=A*0.45&&q.w/q.h>0.55&&q.w/q.h<1.8).sort((a,b)=>b.s-a.s);}catch(e){fs=[];}
+  const fk=[];for(const q of fs)if(!fk.some(p=>iou(p,q)>0.25||ovl(p,q)>0.6))fk.push(q);
   const own=ps.map(()=>[]),extra=[];
-  for(const q of fk){const cx=q.x+q.w/2,cy=q.y+q.h/2;let bi=-1,ba=Infinity;for(let k=0;k<ps.length;k++){const p=ps[k];if(cx>=p.x&&cx<p.x+p.w&&cy>=p.y&&cy<p.y+p.h&&p.w*p.h<ba){ba=p.w*p.h;bi=k;}}if(bi>=0)own[bi].push(q);else extra.push(q);}
-  const pe=[];ps.forEach((p,k)=>{const F=own[k];if(F.length>=2)for(const q of F)pe.push({face:q,s:p.s,x:q.x+q.w/2});else pe.push({body:p,face:F[0]||null,s:p.s,x:F[0]?F[0].x+F[0].w/2:p.x+p.w/2});});
+  for(const q of fk){const cx=q.x+q.w/2,cy=q.y+q.h/2;let bi=-1,ba=Infinity;for(let k=0;k<ps.length;k++){const p=ps[k];if(cx>=p.x&&cx<p.x+p.w&&cy>=p.y&&cy<p.y+p.h&&p.w*p.h<ba){ba=p.w*p.h;bi=k;}}if(bi>=0)own[bi].push(q);else if(q.s>=0.8&&q.w*q.h>=A*0.01)extra.push(q);}
+  /* a body that fills nearly the whole picture without a face is more often a wall or a blur than a person */
+  const pe=[];ps.forEach((p,k)=>{const F=own[k];if(!F.length&&p.w*p.h>A*0.85)return;if(F.length>=2)for(const q of F)pe.push({face:q,s:p.s,x:q.x+q.w/2});else pe.push({body:p,face:F[0]||null,s:p.s,x:F[0]?F[0].x+F[0].w/2:p.x+p.w/2});});
   for(const q of extra)pe.push({face:q,s:q.s,x:q.x+q.w/2});
   pe.sort((a,b)=>a.x-b.x);
   /* where each person's hair can be: around the face, or the upper part of the body */
-  const Z=pe.map(p=>{if(p.face){const q=p.face;return{x0:q.x-q.w*.8,x1:q.x+q.w*1.8,y0:q.y-q.h*.9,y1:q.y+q.h*2.6,cx:q.x+q.w/2,cy:q.y+q.h*.35,sc:Math.max(q.w,q.h)};}const b=p.body;return{x0:b.x,x1:b.x+b.w,y0:b.y,y1:b.y+b.h*.55,cx:b.x+b.w/2,cy:b.y+b.h*.15,sc:Math.max(b.w,b.h*.5)};});
+  const Z=pe.map(p=>{if(p.face){const q=p.face;return{x0:q.x-q.w*.8,x1:q.x+q.w*1.8,y0:q.y-q.h*.9,y1:q.y+q.h*2.6,cx:q.x+q.w/2,cy:q.y+q.h*.35,sc:Math.max(q.w,q.h),f:1};}const b=p.body;return{x0:b.x,x1:b.x+b.w,y0:b.y,y1:b.y+b.h*.55,cx:b.x+b.w/2,cy:b.y+b.h*.15,sc:Math.max(b.w,b.h*.5),f:0};});
   let m=null,mw=0,mh=0;const take=res=>{const k=res&&res.categoryMask;if(k&&!m){mw=k.width;mh=k.height;m=k.getAsUint8Array().slice();}};
   if(eng.seg)try{const ret=eng.seg.segment(c,take);if(ret){take(ret);if(ret.close)ret.close();}}catch(e){m=null;}
   const box=pe.map(()=>[]),all=[];
   if(m&&mw&&mh)for(let y=0;y<hh;y+=2){const row=Math.min(mh-1,Math.floor(y*mh/hh))*mw;for(let x=0;x<w;x+=2){if(!m[row+Math.min(mw-1,Math.floor(x*mw/w))])continue;
     const o=(y*w+x)*4,p=[px[o],px[o+1],px[o+2]];all.push(p);let bi=-1,bd=Infinity;
     for(let k=0;k<Z.length;k++){const z=Z[k];if(x<z.x0||x>z.x1||y<z.y0||y>z.y1)continue;const d=((x-z.cx)**2+(y-z.cy)**2)/(z.sc*z.sc);if(d<bd){bd=d;bi=k;}}if(bi>=0)box[bi].push(p);}}
-  /* a colour only when the broad and the narrow middle of the hair agree, and most single hairs do too */
-  const need=Math.max(30,A/4*0.002),hairOf=b=>{if(b.length<need)return null;const x=hairName(midColor(b)),y=hairName(midColor(b,.4,.7));if(!x||x!==y)return null;
-    let ag=0,tot=0;const st=Math.max(1,b.length>>9);for(let i=0;i<b.length;i+=st){const nm=hairName(b[i]);if(!nm)continue;tot++;if(nm===x)ag++;}return tot<8||ag/tot>=.45?x:null;};
-  if(!pe.length)return all.length>=A/4*0.03?{n:1,hair:[hairOf(all)],hp:all.length,s:0.5,nb:0,nf:0}:{n:0,hair:[],hp:all.length,s:1,nb:0,nf:0};
-  return{n:pe.length,hair:box.map(hairOf),hp:all.length,s:Math.min(...pe.map(p=>p.s)),nb:ps.length,nf:fk.length};
+  /* a colour only when there is enough hair for that person, the broad and the narrow middle agree, and most single hairs do too;
+     hair found without a face is only half as sure */
+  const hairOf=(b,z)=>{const zw=Math.max(0,Math.min(w,z.x1)-Math.max(0,z.x0)),zh=Math.max(0,Math.min(hh,z.y1)-Math.max(0,z.y0)),need=Math.max(30,A/4*0.002,zw*zh/4*0.06);if(b.length<need)return null;
+    const x=hairName(midColor(b)),y=hairName(midColor(b,.4,.7));if(!x||x!==y)return null;
+    let ag=0,tot=0;const st=Math.max(1,b.length>>9);for(let i=0;i<b.length;i+=st){const nm=hairName(b[i]);if(!nm)continue;tot++;if(nm===x)ag++;}const ra=tot?ag/tot:0;if(tot>=8&&ra<.55)return null;
+    return{nm:x,q:Math.round(Math.min(1,.5+ra*.45)*(z.f?1:.7)*100)/100};};
+  /* hair alone is no person: a cat or a wig on a chair stays without a hair colour */
+  if(!pe.length)return{n:0,hair:[],hq:[],hp:all.length,s:1,nb:0,nf:0,sh};
+  const hs=box.map((b,k)=>hairOf(b,Z[k]));
+  return{n:pe.length,hair:hs.map(x=>x&&x.nm),hq:hs.map(x=>x?x.q:0),hp:all.length,s:Math.min(...pe.map(p=>p.s)),nb:pe.filter(p=>p.body).length,nf:pe.filter(p=>p.face).length,sh};
 }
-/* how sure one moment is: a clear body helps, faces that agree with the count help more */
-const frameC=r=>{if(!r.n)return r.s>=1?.7:.4;let c=r.s>=.6?.72:r.s>=.45?.6:.45;if(r.nf&&r.nf===r.n)c+=.2;else if(r.nf>r.nb)c+=.08;return Math.min(1,c);};
+/* how sure one moment is: a clear body helps, faces that agree with the count help more, blur takes away */
+const frameC=r=>{let c;if(!r.n)c=r.s>=1?.7:.4;else{c=r.s>=.65?.72:r.s>=.5?.6:.45;if(r.nf&&r.nf===r.n)c+=.2;else if(r.nf>r.nb)c+=.08;}const k=r.sh==null?1:r.sh<.3?.55:r.sh<.55?.82:1;return Math.min(1,c*k);};
 async function aiRun(eng,f){
   const cs=[];
   if(isVid(f)){for(const c of await aiVidFrames(f))cs.push(c);if(cs.length<2){const t=await aiThumb(f);if(t)cs.push(t);}}
   else{const t=await aiThumb(f);if(t)cs.push(t);}
   /* the picture as numbers: for a video the average over its moments */
   let q=null;if(eng.emb&&cs.length){const vs=[];for(const c of cs){try{const r=eng.emb.embed(c),e=r&&r.embeddings&&r.embeddings[0],v=e&&(e.floatEmbedding||e.float_embedding);if(v&&v.length)vs.push(v);}catch(e){}await new Promise(r=>setTimeout(r,0));}if(vs.length)q=emQuant(vs);}
-  const none={v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now()};
+  const none={v:AIV,n:0,c:0,hair:[],hq:[],nb:0,nf:0,t:Date.now()};
   if(!cs.length)return{a:none,q};
   const rs=[];let ran=0;for(const c of cs){try{const r=aiFrame(eng,c);ran++;if(r)rs.push(r);}catch(e){}await new Promise(r=>setTimeout(r,0));}
   if(!ran)throw new Error('Erkennung lief nicht');
@@ -4173,9 +4184,9 @@ async function aiRun(eng,f){
   const votes=new Map();for(const r of rs)votes.set(r.n,(votes.get(r.n)||0)+1);
   let n=0,best=-1;for(const [k,v] of votes)if(v>best||(v===best&&k>n)){best=v;n=k;}
   const fr=rs.filter(r=>r.n===n),cf=fr.reduce((s,r)=>s+frameC(r),0)/fr.length,c=rs.length>1?Math.min(1,best/rs.length*cf/.8):cf;
-  const hair=[];for(let i=0;i<Math.min(n,12);i++){const hv=new Map();for(const r of fr){const x=r.hair[i];if(x)hv.set(x,(hv.get(x)||0)+1);}let hb=null,hc=0;for(const [k,v] of hv)if(v>hc){hc=v;hb=k;}hair.push(hb&&hc*2>=fr.length?hb:null);}
+  const hair=[],hq=[];for(let i=0;i<Math.min(n,12);i++){const hv=new Map(),hs=new Map();for(const r of fr){const x=r.hair[i];if(x){hv.set(x,(hv.get(x)||0)+1);hs.set(x,(hs.get(x)||0)+((r.hq&&r.hq[i])||0));}}let hb=null,hc=0;for(const [k,v] of hv)if(v>hc){hc=v;hb=k;}const ok=!!hb&&hc*2>fr.length;hair.push(ok?hb:null);hq.push(ok?Math.round(hs.get(hb)/hc*(hc/fr.length)*100)/100:0);}
   const avg=k=>Math.round(fr.reduce((s,r)=>s+(r[k]||0),0)/fr.length);
-  return{a:{v:AIV,n,c:Math.round(c*100)/100,hair,nb:avg('nb'),nf:avg('nf'),t:Date.now()},q};
+  return{a:{v:AIV,n,c:Math.round(c*100)/100,hair,hq,nb:avg('nb'),nf:avg('nf'),t:Date.now()},q};
 }
 function aiEngine(){
   if(AI.eng)return Promise.resolve(AI.eng);
@@ -4228,29 +4239,36 @@ function knnVote(nb,one,OK){
   for(const [id,v] of sc){const fa=fachById(id);if(!fa||fa.auto||fa.g||!OK.has(id))continue;if(PP.has(id)&&!one)continue;const r=v/W,c=r*Math.min(1,W/1.2);if(r>=.6&&sup.get(id)>=2)out.set(id,{r,c,sup:sup.get(id)});}
   return out;
 }
-/* everything recognised becomes a suggestion; for each kind of folder (and each person) the surer source decides */
+/* how sure something must be to be ticked by itself; down to the second mark it is only a tip */
+const SUG_PRE=.75,SUG_TIP=.45;
+const SRCL={ai:'Erkannt',knn:'Wie ähnliche Bilder',prev:'Wie davor',series:'Wie davor',name:'Aus dem Dateinamen',hab:'Oft gewählt'},SRCS={ai:'Erkannt',knn:'Ähnlich',prev:'Wie davor',series:'Wie davor',name:'Name',hab:'Oft gewählt'},SRCI={ai:'eye',knn:'sparkle',prev:'copy',series:'copy',name:'tag',hab:'repeat'};
+function sugSrc(id){const w=S.why&&S.why.get(id);if(w)return w.src;const t=S.hint&&S.hint.get(id);if(t)return t.src;return habOf(id)?'hab':'';}
+const srcTag=(k,tip)=>h('small',{class:'ivsrc s-'+k},ico(SRCI[k]||'sparkle'),tip&&k==='ai'?'Unsicher erkannt':SRCL[k]||'Vorschlag');
+function sugOff(id){S.ais.delete(id);S.soft.delete(id);S.why.delete(id);S.hint.delete(id);S.rej.add(id);}
+const hairFolder=()=>S.faecher.find(x=>norm(x.name)==='haarfarbe'&&kidsOf(x.id).length)||null;
+/* what was recognised and what similar pictures say; for each kind of folder the surer source decides; only what is sure is ticked */
 function aiSoft(f){
-  if(!f)return false;const PP=ppSet(),a=EA.get(f.id)||(f.ai&&f.ai.v===AIV?cleanAI(f.ai):null),cand=[];
-  if(a&&a.n&&(a.c||0)>=0.6&&PP.size){
-    if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,cf=S.faecher.find(x=>x.pn===want);if(cf)cand.push([cf.id,Math.min(1,a.c+.1),'ai',null]);setCount(Math.min(12,a.n));}
-    const hf=S.faecher.find(x=>PP.has(x.id)&&norm(x.name)===norm('Haarfarbe')),kids=hf?kidsOf(hf.id):[];
-    (a.hair||[]).slice(0,S.pers.length).forEach((nm,i)=>{if(!nm)return;const k=kids.find(x=>norm(x.name)===norm(nm));if(k)cand.push([k.id,a.c*.9,'ai',i]);});
+  if(!f)return false;const a=EA.get(f.id)||(f.ai&&f.ai.v===AIV?cleanAI(f.ai):null),cand=[];
+  if(a&&a.n&&(a.c||0)>=SUG_TIP){
+    if(a.n>=2){const want=a.n>=6?6:a.n>=4?4:a.n,cf=S.faecher.find(x=>x.pn===want);if(cf)cand.push([cf.id,a.c,'ai']);}
+    const hf=hairFolder(),kids=hf?kidsOf(hf.id):[],seen=new Set();
+    (a.hair||[]).forEach((nm,i)=>{if(!nm)return;const k=kids.find(x=>norm(x.name)===norm(nm));if(!k||seen.has(k.id))return;seen.add(k.id);cand.push([k.id,Math.min(a.c,a.hq&&a.hq[i]!=null?a.hq[i]:.6),'ai']);});
   }
-  const one=S.pers.length===1&&!(a&&a.n>=2&&(a.c||0)>=0.6),nb=knn(f.id,sortedPool(),10);
-  if(nb.length>=2){const prev=nb[0][0].id===S.last&&nb[0][1]>=.8;for(const [id,v] of knnVote(nb,one))cand.push([id,v.c,prev?'prev':'knn',PP.has(id)?0:null]);}
-  const grp=new Map();for(const x of cand){const fa=fachById(x[0]);if(!fa)continue;const k=(fa.p||'~')+'|'+(x[3]==null?'':x[3]);if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x);}
+  const nb=knn(f.id,sortedPool(),10);
+  if(nb.length>=2){const prev=nb[0][0].id===S.last&&nb[0][1]>=.85;for(const [id,v] of knnVote(nb,true))cand.push([id,v.c,prev?'prev':'knn']);}
+  const grp=new Map();for(const x of cand){const fa=fachById(x[0]);if(!fa||S.rej.has(x[0]))continue;const k=fa.p||'~';if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x);}
   let did=false;
   for(const xs of grp.values()){const top=new Map();for(const x of xs)top.set(x[2],Math.max(top.get(x[2])||0,x[1]));let bs=null,bv=-1;for(const [s,v] of top)if(v>bv){bv=v;bs=s;}
-    for(const [id,c,src,pi] of xs){if(src!==bs||c<.35)continue;if(pi==null){S.ais.add(id);S.why.set(id,{src,c});}else{const P=S.pers[pi];if(!P)continue;P.soft.add(id);(P.why||(P.why=new Map())).set(id,{src,c});}did=true;}}
+    for(const [id,c,src] of xs){if(src!==bs||c<SUG_TIP)continue;if(c>=SUG_PRE){S.ais.add(id);S.why.set(id,{src,c});S.hint.delete(id);}else if(!S.ais.has(id))S.hint.set(id,{src,c});did=true;}}
   return did;
 }
 function aiApplyCur(){
   const f=S.files.get(S.cur);if(!f||S.selFor!==f.id||S.edit)return;
-  if(S.hard.size||S.ais.size||S.pers.length>1||S.pers.some(p=>p.ids.size||p.prof)||IV.touch)return;
-  if(aiSoft(f)){habFill();IV.for=null;if(S.view==='in'&&!F.on&&!anySheet())renderIn();}
+  if(S.hard.size||S.ais.size||IV.touch)return;
+  if(aiSoft(f)){IV.for=null;if(S.view==='in'&&!F.on&&!anySheet())renderIn();}
 }
-/* your own tap wins over what was recognised for the same kind of folder */
-function aiOver(id,P){const cat=x=>(fachById(x)||{}).p||null,c=cat(id);for(const x of [...S.ais])if(x===id||cat(x)===c)S.ais.delete(x);if(P)for(const x of [...P.soft])if(x===id||cat(x)===c)P.soft.delete(x);}
+/* your own tap wins over what came by itself for the same kind of folder; on the top level, where many fit, nothing goes */
+function aiOver(id){const cat=x=>(fachById(x)||{}).p||null,c=cat(id);for(const x of [...S.ais])if(x===id||(c&&cat(x)===c))S.ais.delete(x);for(const x of [...S.soft])if(x===id||(c&&cat(x)===c))S.soft.delete(x);}
 /* what you answer almost always is chosen in advance: only where a question gets an answer most of the time, and never for age */
 function habits(){
   const m=new Map(),PP=ppSet(),OK=guessable(),LN=lineage(),cats=new Map(),samples=[];
@@ -4265,12 +4283,13 @@ function habits(){
   }
   return m;
 }
-function habFill(){
-  const H=habits();if(!H.size)return;const LN=lineage(),PP=ppSet();
-  /* never through a yes-or-no that is still open: a habit for Bart must not answer Mann */
-  for(const [cid,{ids,gate}] of H){const inC=x=>(LN.get(x)||[]).includes(cid)&&x!==cid,inG=xs=>!gate||xs.some(x=>(LN.get(x)||[x]).includes(gate));
-    if(PP.has(cid)){S.pers.forEach(P=>{const pr=P.prof&&profById(P.prof),xs=[...P.ids,...P.soft];if((pr&&pr.attrs.length)||xs.some(inC)||!inG(xs))return;for(const id of ids){P.soft.add(id);(P.why||(P.why=new Map())).set(id,{src:'hab',c:.5});}});}
-    else{const xs=[...S.hard,...S.soft,...S.ais];if(xs.some(inC)||!inG(xs))continue;for(const id of ids){S.soft.add(id);S.why.set(id,{src:'hab',c:.5});}}}
+/* what you answer almost always, as a tip on that answer: never ticked by itself */
+let HABC={k:'',m:new Map()};
+function habOf(id){
+  const k=S.ver+'|'+S.faecher.length;if(HABC.k!==k)HABC={k,m:habits()};
+  const fa=fachById(id),x=fa&&fa.p&&HABC.m.get(fa.p);if(!x||!x.ids.includes(id))return false;
+  if(x.gate){const LN=lineage();if(![...S.hard,...S.ais,...S.soft].some(y=>(LN.get(y)||[y]).includes(x.gate)))return false;}
+  return true;
 }
 /* how sure a suggestion is, from where it came */
 function confOf(id,pi){const W=pi==null?S.why:(S.pers[pi]&&S.pers[pi].why);const w=W&&W.get(id);return w?w.c:S.soft.has(id)?.5:0;}
@@ -4284,7 +4303,7 @@ function aiPanelBody(){
     h('div',{class:'row'},h('button',{class:'btn'+(AI.on?'':' wh'),type:'button',id:'aib',onclick:()=>aiSet(!AI.on)},ico(AI.on?'x':'face'),AI.on?'Ausschalten':'Einschalten'),
       AI.on&&AI.st==='err'?h('button',{class:'btn sm',type:'button',id:'aire',onclick:()=>{AI.st='off';AI.lastIn=0;aiKick(0);aiDraw();}},ico('restore'),'Nochmal'):null)];
 }
-function aiPanel(){if(!S.faecher.some(x=>x.pn)&&!ppSet().size)return null;return h('div',{class:'panel gls tplp',id:'aip'},...aiPanelBody());}
+function aiPanel(){if(!S.faecher.length)return null;return h('div',{class:'panel gls tplp',id:'aip'},...aiPanelBody());}
 function aiDraw(){const el=$('#aip');if(el)el.replaceChildren(...aiPanelBody().filter(Boolean));}
 
 /* ---------- Code-Sperre ---------- */
@@ -4504,7 +4523,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
