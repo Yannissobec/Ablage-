@@ -1831,9 +1831,8 @@ function prepSel(f){
   if(S.selFor===f.id)return;
   S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.why=new Map();S.hint=new Map();S.rej=new Set();S.lvl=null;S.pers=[newPer()];S.pi=0;
   if(S.edit&&S.edit.id===f.id){editLoad(f);return;}
-  /* ticked by itself only for the same moment as the picture before, or when the recognition is sure; the rest is a tip */
-  if(S.series&&S.series.ids.includes(f.id))S.series.folders.forEach(id=>{if(fachById(id)){S.soft.add(id);S.why.set(id,{src:'series',c:.92});}});
-  else{const sg=suggest(f);if(sg&&sg.sure)S.hint.set(sg.id,{src:'name',c:.7});aiSoft(f);}
+  /* suggestions come from the picture recognition only: ticked when it is sure, otherwise a tip */
+  aiSoft(f);
 }
 /* correcting a file that is already sorted: its folders are the starting answers */
 function editLoad(f){S.hard=new Set(minSel(manualOf(f)));S.pers=[newPer()];}
@@ -1845,11 +1844,11 @@ function tapHole(id,self){
   if(!self&&(hasKids(id)||(fachById(id)||{}).g)){buzz();S.lvl=id;S.navT=now;S.lastTap={id:null,t:0};renderIn();return;}
   const H=S.hard;
   const dbl=S.lastTap.id===id&&now-S.lastTap.t<350;S.lastTap={id,t:now};
-  if(dbl){if(!selected().includes(id)){pickF(id,H);aiOver(id);}S.lastTap={id:null,t:0};sortCur();return;}
+  if(dbl){if(!selected().includes(id))pickF(id,H);S.lastTap={id:null,t:0};sortCur();return;}
   buzz();
   if(H.has(id))H.delete(id);
   else if(S.ais.has(id)||S.soft.has(id))sugOff(id);   /* ticked by itself: one tap takes it away */
-  else{pickF(id,H);aiOver(id);S.hint.delete(id);}
+  else{pickF(id,H);S.hint.delete(id);}   /* your own pick adds to what is there; nothing else goes away */
   renderIn();
 }
 function pickF(id,H){H=H||S.hard;const LN=lineage();for(const x of [...H]){if(x!==id&&(LN.get(x)||[]).includes(id))H.delete(x);}for(const a of (LN.get(id)||[]).slice(1))H.delete(a);H.add(id);}
@@ -4572,8 +4571,7 @@ function ivPick(q,o){
   const s=ivSel(q);
   if(H.has(o.id))H.delete(o.id);
   else if(s.sug.includes(o.id))sugOff(o.id);   /* ticked by itself: one tap takes it away */
-  else{if(!s.sug.some(c=>(LN.get(c)||[]).includes(o.id)))ivDrop(q);   /* an own answer instead of what came by itself: from here on only the ticks count */
-    pickF(o.id,H);S.hint.delete(o.id);}
+  else{pickF(o.id,H);S.hint.delete(o.id);}   /* your own pick adds to what is there; nothing else goes away */
   renderIn();
 }
 function ivGate(q,yes){
@@ -4645,8 +4643,8 @@ function ivSummary(qs){
   return h('div',{class:'ivq ivsum',id:'ivq'},...out);
 }
 const qk=q=>q.key+'|'+q.pi;
-/* sure: answered already (when correcting), or ticked by itself from the same moment as the picture before; the recognition alone never skips a question */
-function ivSure(q){const s=ivSel(q);if(q.kind==='who')return false;if(s.chosen.length)return true;return s.sug.length>0&&s.sug.every(id=>{const w=S.why.get(id);return !!w&&(w.src==='series'||w.src==='prev')&&w.c>=.85;});}
+/* no question is ever skipped; only when correcting a filed picture does it open on the overview */
+function ivSure(q){return !!S.edit&&ivSel(q).chosen.length>0;}
 function ivList(){const all=ivQs();return IV.sure&&IV.sure.size?all.filter(q=>!IV.sure.has(qk(q))):all;}
 function renderIv(box,f,inb,ctr,ctl,strip){
   if(IV.for!==f.id){IV.for=f.id;IV.i=S.edit?1e9:0;IV.anim=0;IV.no=new Set();IV.touch=false;IV.sumT=0;IV.sure=new Set(ivQs().filter(ivSure).map(qk));}
@@ -5133,7 +5131,7 @@ function sugSrc(id){const w=S.why&&S.why.get(id);if(w)return w.src;const t=S.hin
 const srcTag=(k,tip)=>h('small',{class:'ivsrc s-'+k},ico(SRCI[k]||'sparkle'),tip&&k==='ai'?'Unsicher erkannt':SRCL[k]||'Vorschlag');
 function sugOff(id){S.ais.delete(id);S.soft.delete(id);S.why.delete(id);S.hint.delete(id);S.rej.add(id);}
 const hairFolder=()=>S.faecher.find(x=>norm(x.name)==='haarfarbe'&&kidsOf(x.id).length)||null;
-/* what was recognised and what similar pictures say; for each kind of folder the surer source decides; only what is sure is ticked */
+/* what the picture recognition sees; only what is sure is ticked, the rest is a tip */
 function aiSoft(f){
   if(!f)return false;const a=EA.get(f.id)||(f.ai&&f.ai.v===AIV?cleanAI(f.ai):null),cand=[];
   if(a&&a.n&&(a.c||0)>=SUG_TIP){
@@ -5141,8 +5139,6 @@ function aiSoft(f){
     const hf=hairFolder(),kids=hf?kidsOf(hf.id):[],seen=new Set();
     (a.hair||[]).forEach((nm,i)=>{if(!nm)return;const k=kids.find(x=>norm(x.name)===norm(nm));if(!k||seen.has(k.id))return;seen.add(k.id);cand.push([k.id,Math.min(a.c,a.hq&&a.hq[i]!=null?a.hq[i]:.6),'ai']);});
   }
-  const nb=knn(f.id,sortedPool(),10);
-  if(nb.length>=2){const prev=nb[0][0].id===S.last&&nb[0][1]>=.85;for(const [id,v] of knnVote(nb,true))cand.push([id,v.c,prev?'prev':'knn']);}
   const grp=new Map();for(const x of cand){const fa=fachById(x[0]);if(!fa||S.rej.has(x[0]))continue;const k=fa.p||'~';if(!grp.has(k))grp.set(k,[]);grp.get(k).push(x);}
   let did=false;
   for(const xs of grp.values()){const top=new Map();for(const x of xs)top.set(x[2],Math.max(top.get(x[2])||0,x[1]));let bs=null,bv=-1;for(const [s,v] of top)if(v>bv){bv=v;bs=s;}
@@ -5170,14 +5166,8 @@ function habits(){
   }
   return m;
 }
-/* what you answer almost always, as a tip on that answer: never ticked by itself */
-let HABC={k:'',m:new Map()};
-function habOf(id){
-  const k=S.ver+'|'+S.faecher.length;if(HABC.k!==k)HABC={k,m:habits()};
-  const fa=fachById(id),x=fa&&fa.p&&HABC.m.get(fa.p);if(!x||!x.ids.includes(id))return false;
-  if(x.gate){const LN=lineage();if(![...S.hard,...S.ais,...S.soft].some(y=>(LN.get(y)||[y]).includes(x.gate)))return false;}
-  return true;
-}
+/* habits no longer suggest anything: only the picture recognition does */
+function habOf(){return false;}
 /* how sure a suggestion is, from where it came */
 function confOf(id,pi){const W=pi==null?S.why:(S.pers[pi]&&S.pers[pi].why);const w=W&&W.get(id);return w?w.c:S.soft.has(id)?.5:0;}
 function srcOf(id,pi){const W=pi==null?S.why:(S.pers[pi]&&S.pers[pi].why);const w=W&&W.get(id);return w?w.src:'';}
