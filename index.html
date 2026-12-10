@@ -2276,6 +2276,60 @@ img.bqin{animation:bqSharp .48s var(--out)}
 .fsrh b{display:inline-flex;align-items:center;gap:7px}.fsrh b svg{width:18px;height:18px;color:#64d2ff}
 .fsen{margin:-4px 0 8px}
 #f-sem:not(:empty){margin-top:18px}
+.xpl .xbox{position:relative;flex:1;min-height:0;background:#000}
+.xpl .xfr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;opacity:0;transition:opacity .25s}
+.xpl .xbox.on .xfr{opacity:1}
+.xpl .xload{position:absolute;inset:0;margin:0;display:grid;place-items:center;padding:24px;text-align:center;color:var(--mut);font:500 16px var(--tx);pointer-events:none}
+.xpl .xbox.on .xload{display:none}
+.xpl .xerr{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;padding:10px 14px;border-radius:14px;background:rgba(255,105,97,.92);color:#fff;font:600 14px/1.35 var(--tx)}
+.xpl #xlike[aria-pressed=true]{color:#ff375f}
+.xsech{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
+.xsech .svh2{margin:0}
+.xsech .btn svg{width:17px;height:17px;color:#bf5af2}
+.kip .kib{flex:1;min-height:0;overflow-y:auto;padding:4px 16px calc(28px + env(safe-area-inset-bottom))}
+.kis{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:20px}
+.kis>div{flex:1;min-width:0}
+.kis b{display:block;font:700 19px/1.25 var(--rd)}
+.kis small{display:block;margin-top:4px;color:var(--mut);font:500 14.5px/1.4 var(--tx)}
+.kisi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(150deg,#bf5af2,#3730a3)}
+.kisi svg{width:24px;height:24px}
+.kisi.warn{background:linear-gradient(150deg,#ff9f0a,#9a3412)}
+.kis.busy .kisi{animation:kipulse 1.6s ease-in-out infinite}
+@keyframes kipulse{50%{opacity:.55}}
+.kibar{display:block;height:6px;margin-top:10px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.kibar i{display:block;height:100%;border-radius:3px;background:#bf5af2}
+.kiacts{margin-top:12px;flex-wrap:wrap}
+.kiin{display:block;width:100%;min-height:64px;padding:12px 14px;border:0;border-radius:14px;background:rgba(255,255,255,.08);color:#fff;font:500 16px/1.4 var(--tx);resize:vertical}
+.kiin:focus{outline:2px solid #bf5af2;outline-offset:1px}
+#kiw .row{margin:10px 0 4px}
+.kiwl{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.kiwr{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:14px;background:rgba(255,255,255,.06);font:500 15px/1.35 var(--tx)}
+.kiwr span{flex:1;min-width:0}
+.kip .fb.sm{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:0;background:rgba(255,255,255,.1);color:#fff}
+.kip .fb.sm svg{width:17px;height:17px}
+.kip .fb.sm.on{color:#ff375f;background:rgba(255,55,95,.16)}
+.kix{display:flex;align-items:center;gap:8px;padding:6px 0}
+.kix+.kix{border-top:1px solid rgba(255,255,255,.08)}
+.kixo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:4px 0;border:0;background:none;color:#fff;text-align:left}
+.kixi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--g)}
+.kixi svg{width:21px;height:21px}
+.kixt{flex:1;min-width:0}
+.kixt b{display:block;font:650 16px var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kixt small{display:block;margin-top:2px;color:var(--mut);font:500 13px/1.35 var(--tx)}
+.kix.gone{opacity:.7}
+#kix>.btn{margin-top:10px}
+.kicard{padding:2px 14px;border-radius:18px}
+.kip .lrow>.tgl{flex:0 0 51px;width:51px}
+.kiseg{margin:16px 0 0}
+.kiseg>small{display:block;margin:0 0 8px;color:var(--mut);font:600 13px var(--tx)}
+.kichips{display:flex;flex-wrap:wrap;gap:8px}
+.kinote{margin:14px 0 0}
+.kih{display:flex;align-items:center;gap:12px;padding:10px 0}
+.kih+.kih{border-top:1px solid rgba(255,255,255,.08)}
+.kihi{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.kihi svg{width:15px;height:15px}
+.kih.ok .kihi{background:rgba(48,209,88,.2);color:#30d158}
+.kih.no .kihi{background:rgba(255,105,97,.18);color:#ff6961}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -2511,6 +2565,7 @@ const SV={bubbles:['M3 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0','M15 6.5a3 3 0 1 0 6 0a
   photo:['M6 4.5h12A2.5 2.5 0 0 1 20.5 7v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7A2.5 2.5 0 0 1 6 4.5z','M8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z','m4 17 4.8-4.3 3.4 3 3-2.5L20 17'],
   phone:['M7.5 3h9A1.5 1.5 0 0 1 18 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3z','M10.5 5.6h3'],
   laptop:['M5.5 5h13A1.5 1.5 0 0 1 20 6.5V16H4V6.5A1.5 1.5 0 0 1 5.5 5z','M2.5 16h19l-1 2.5a1 1 0 0 1-.9.6H4.4a1 1 0 0 1-.9-.6z'],
+  spark:['M11 3.5l1.9 5.1 5.1 1.9-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z','M18.5 14.5l.8 2 2 .7-2 .8-.8 2-.7-2-2-.8 2-.7z'],
   calendar:['M5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5z','M4 9.5h16M8 3v4M16 3v4'],
   clock:['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z','M12 7.5V12l3 2'],
   text:['M5.5 6.5h13M12 6.5v12M9.5 18.5h5'],chart:['M5 20v-8','M12 20V5','M19 20v-11'],tag:['M3.5 12.3V5A1.5 1.5 0 0 1 5 3.5h7.3l8.2 8.2a1.6 1.6 0 0 1 0 2.3l-6.6 6.6a1.6 1.6 0 0 1-2.3 0z','M8.3 8.3h.01'],ring:['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z','M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'],quiz:['M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6.5L8 21v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z','M10 9.3a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.3','M12 14.8h.01'],dice:['M6.5 3.5h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3z','M8.6 8.6h.01','M15.4 15.4h.01','M12 12h.01','M15.4 8.6h.01','M8.6 15.4h.01'],duel:['M3.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z','M12.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z'],crown:['M4 8.5l3.5 3.5L12 5.5l4.5 6.5L20 8.5l-1.6 9H5.6z','M6 20.5h12'],equal:['M6 9.5h12','M6 14.5h12'],bracket:['M4 5h4.5v6H4','M4 13h4.5v6H4','M8.5 8h4v8h-4','M12.5 12H20'],book:['M12 6.5c-2.2-1.6-5-2-8-1.4v13.4c3-.6 5.8-.2 8 1.4 2.2-1.6 5-2 8-1.4V5.1c-3-.6-5.8-.2-8 1.4z','M12 6.5v13.4'],trophy:['M8 4h8v5.5a4 4 0 0 1-8 0z','M8 6H5.5a2.5 2.5 0 0 0 2.6 4','M16 6h2.5a2.5 2.5 0 0 1-2.6 4','M12 13.5V17','M8.5 20.5h7','M10 17h4'],people:['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z','M2.5 20c.4-3.4 3.1-6 6.5-6s6.1 2.6 6.5 6','M16 4.3a3.3 3.3 0 0 1 0 6.4','M18 14.4c2 .8 3.3 2.9 3.5 5.6'],note:['M9 17.5V5.5l10-2v12','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M16.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],noteoff:['M9 12V5.5l10-2v9','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M4 4l16 16'],sliders:['M4 7h9M17 7h3','M4 17h3M11 17h9','M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z','M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
@@ -3069,6 +3124,7 @@ function storagePanel(){
       S.faceAvail?h('button',{class:'lrow',type:'button',id:'facerow',role:'switch','aria-checked':S.face?'true':'false',onclick:()=>S.face?faceOff():faceOn()},h('span',{class:'li',style:'--c:#30d158'},ico('face')),h('span',{text:'Mit '+FID+' entsperren'}),h('span',{class:'tgl'+(S.face?' on':'')})):null,
       bdgRow(),
       srvRow(),
+      kiRow(),
       h('button',{class:'lrow',type:'button',onclick:()=>{S.edit=true;window.scrollTo(0,0);renderFach();}},h('span',{class:'li',style:'--c:#ff9f0a'},ico('pencil')),h('span',{text:'Ordner bearbeiten'}),ico('chev','chev'))));
 }
 function openFolder(id){let ch=false;for(const a of upOf(id))if(FOLD.delete(a))ch=true;if(ch)try{localStorage.setItem('ablage.fold',JSON.stringify([...FOLD]));}catch(e){}S.open=id;S.edit=false;S.selMode=false;S.selIds.clear();window.scrollTo(0,0);renderFach();drawSelbar();}
@@ -4319,7 +4375,7 @@ function seePlay(C){
     card('puzb','puzzle','Puzzle','Ein Bild als Schiebepuzzle',L.length>0,openPuzzle,null,{g:grd('#ff375f','#7f1d1d')}),
     card('dblc','copy','Doppelte',dupSub(),L.length>1,openDups,null,{g:grd('#64d2ff','#1e3a8a')}),
     card('tidyb','broom','Ausmisten',amSub(),amList().length>0,openTidy,null,{g:grd('#8e8e93','#1c1c1e')}),
-    card('rateb','star','Schnell bewerten',rateSub(),rateKids().length>0&&rateList().length>0,openRate,null,{g:grd('#ffd60a','#b45309')}),...playCards23(C))];
+    card('rateb','star','Schnell bewerten',rateSub(),rateKids().length>0&&rateList().length>0,openRate,null,{g:grd('#ffd60a','#b45309')}),...playCards23(C)),...xCards()];
 }
 function seeArt(C){
   const {L}=C,out=[],ab=albBanner(C.G),ph=L.filter(f=>!isVid(f)),fav=L.filter(f=>f.fav);if(ab)out.push(ab);
@@ -9115,6 +9171,8 @@ async function srvPoll(){
     const cur=S.cur&&S.files.get(S.cur),next=[cur,...inbox()].filter(f=>f&&!aiBy(f.id)&&!AIDEV.has(f.id)).slice(0,12).map(f=>f.id);
     const r=await srvJ('/api/ping?v='+AIV+'&zs='+ZSV+(next.length?'&prio='+next.join(','):''),{},12000);
     SRV.okT=Date.now();if(SRV.err){SRV.err='';srvSave();}
+    /* new extras from the KI on the laptop */
+    if(r.ki){XL.sum=r.ki;if((r.ki.tv||0)!==XL.tv)xListLoad();else{const kr=$('#kirow .lv');if(kr)kr.textContent=kiSum();}}
     if(r.ai){const prev=SRV.ai;SRV.ai={done:+r.ai.done||0,todo:+r.ai.todo||0,err:+r.ai.err||0,rev:r.ai.rev,t:Date.now()};
       if(!prev||prev.rev!==r.ai.rev){const n=await srvAI();if(n&&S.view==='in')render();}}
     /* what changed here goes over within the next half minute */
@@ -9375,6 +9433,294 @@ async function srvSearchLoop(){
       await srvF('/api/search/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:j.id,vec:Array.from(v,x=>Math.round(x*1e5)/1e5),en})},15000);}
     catch(e){try{await srvF('/api/search/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:j.id,err:'Die Suche ging gerade nicht'})},15000);}catch(x){}}}
 }
+/* ---------- KI vom Laptop: kleine Extras, die eine KI auf dem Laptop selbst baut. Sie laufen abgeschottet in einem
+   eigenen Rahmen: ohne Internet, ohne Zugriff auf die App, sie dürfen deine Bilder nur zeigen ---------- */
+const XCSP="default-src 'none'; img-src blob: data:; media-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:";
+const XCSS=':root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:#f5f5f7;font:16px/1.4 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}body{padding:12px 14px calc(18px + env(safe-area-inset-bottom))}button{font:600 16px -apple-system,system-ui,sans-serif;color:#fff;background:#2c2c2e;border:0;border-radius:12px;padding:12px 16px;min-height:44px;cursor:pointer}button:active{transform:scale(.97)}img,video,canvas{max-width:100%}h1{font-size:26px;line-height:1.15;margin:4px 0 12px}h2{font-size:20px;margin:16px 0 8px}';
+const XSHIM=`(()=>{let n=0,errs=0,api=0,rdy=false;const W=new Map(),U=new Map(),post=m=>parent.postMessage(Object.assign({ab:'x'},m),'*');
+const call=(t,d)=>new Promise((res,rej)=>{const id=++n;W.set(id,[res,rej]);post({id,t,d});});
+addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data;if(!m||m.ab!=='x')return;
+ if(m.t==='probe'){post({t:'probe',d:probe()});return;}
+ if(m.t==='poke'){poke().then(()=>post({t:'poked',d:{errs}}));return;}
+ const w=W.get(m.re);if(!w)return;W.delete(m.re);if(m.err)w[1](new Error(m.err));else w[0](m.v);});
+const url=(t,id)=>{const k=t+':'+id;if(!U.has(k))U.set(k,call(t,{id:String(id)}).then(b=>b?URL.createObjectURL(b):''));return U.get(k);};
+const A={files:o=>{api++;return call('files',o||{});},folders:()=>{api++;return call('folders',{});},thumb:id=>url('thumb',id),full:id=>url('full',id),
+ save:(k,v)=>call('save',{k:String(k),v:JSON.stringify(v===undefined?null:v)}),
+ load:k=>call('load',{k:String(k)}).then(v=>{try{return v==null?null:JSON.parse(v);}catch(e){return null;}}),
+ toast:t=>{post({t:'toast',d:{t:String(t).slice(0,140)}});},ready:()=>{if(!rdy){rdy=true;post({t:'ready'});}},close:()=>post({t:'close'})};
+Object.defineProperty(window,'ablage',{value:Object.freeze(A),writable:false});
+const rep=m=>{errs++;post({t:'err',d:{m:String(m||'Fehler').slice(0,300)}});};
+addEventListener('error',e=>{if(e.target&&e.target!==window)return;rep(e.message);});
+addEventListener('unhandledrejection',e=>{const r=e.reason;rep(r&&r.message||r);});
+const vis=el=>{const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&r.bottom>0&&r.right>0&&r.top<innerHeight*2&&getComputedStyle(el).visibility!=='hidden';};
+function probe(){const b=document.body;if(!b)return {el:0};const all=[...b.querySelectorAll('*')],bgi=x=>{try{return /blob:/.test(getComputedStyle(x).backgroundImage);}catch(e){return false;}};
+ return {txt:(b.innerText||'').trim().length,el:all.length,img:all.filter(x=>x.tagName==='IMG'&&x.naturalWidth>0&&vis(x)).length,cv:all.filter(x=>x.tagName==='CANVAS'&&vis(x)).length,
+  vid:all.filter(x=>x.tagName==='VIDEO').length,bg:all.filter(x=>bgi(x)&&vis(x)).length,btn:all.filter(x=>(x.tagName==='BUTTON'||x.onclick||x.getAttribute('onclick'))&&vis(x)).length,api,errs,rdy};}
+async function poke(){const c=[...document.querySelectorAll('button,[onclick],[role=button],img,canvas,li')].filter(x=>vis(x)&&!x.closest('a[href]')).slice(0,8);
+ for(const el of c){try{for(const t of ['pointerdown','pointerup'])el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true}));el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));}catch(e){rep(e.message);}
+  await new Promise(r=>setTimeout(r,350));}}
+})();`;
+function xDoc(html){return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="'+XCSP+'"><style>'+XCSS+'</style><script>'+XSHIM+'<\/script></head><body>'+String(html||'')+'</body></html>';}
+
+/* what an extra may ask for, answered here; nothing in it can change, move or delete a file */
+function xFileOut(f){return {id:f.id,kind:isVid(f)?'video':'image',w:f.vw||0,h:f.vh||0,dur:Math.round(f.dur||0),fav:!!f.fav,
+  folders:f.folders.map(id=>fachById(id)).filter(fa=>fa&&!fa.auto).map(fa=>fa.name),date:f.date||f.added||0,views:seenN(f.id)};}
+function xFiles(o,X){
+  let L=X.fake?X.fake.files.slice():allLive();
+  const kind=f=>X.fake?f.kind:(isVid(f)?'video':'image');
+  if(o.kind==='image'||o.kind==='video')L=L.filter(f=>kind(f)===o.kind);
+  if(o.fav===true)L=L.filter(f=>!!f.fav);
+  if(typeof o.folder==='string'&&o.folder.trim()){const n=norm(o.folder.trim());
+    L=L.filter(f=>X.fake?f.folders.some(x=>norm(x)===n):f.folders.some(id=>[id,...upOf(id)].some(x=>{const fa=fachById(x);return fa&&norm(fa.name)===n;})));}
+  if(o.random){for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]];}}
+  else L.sort((a,b)=>(b.date||b.added||0)-(a.date||a.added||0));
+  L=L.slice(0,Math.max(1,Math.min(2000,parseInt(o.limit,10)||300)));
+  return X.fake?L.map(f=>Object.assign({},f)):L.map(xFileOut);
+}
+function xFolders(X){
+  if(X.fake)return X.fake.folders.map(f=>Object.assign({},f));
+  const L=allLive();
+  return S.faecher.filter(fa=>!fa.auto).map(fa=>{const sub=new Set([fa.id,...subOf(fa.id)]),par=fa.p&&fachById(fa.p);return {name:fa.name,parent:par?par.name:null,count:L.filter(f=>f.folders.some(x=>sub.has(x))).length};});
+}
+async function xBlob(kind,id,X){
+  if(X.fake)return X.fake.blob(kind,id);
+  const f=S.files.get(id);if(!f||!live(f))throw new Error('Diese Datei gibt es nicht');
+  let b=await getOne(kind==='thumb'?'thumbs':'blobs',id);
+  if(!b&&kind==='thumb'&&!isVid(f))b=await getOne('blobs',id);
+  return b||null;
+}
+function xStore(X,k,v){
+  k=String(k||'').slice(0,60);
+  if(X.fake){X.mem=X.mem||{};if(v===undefined)return k in X.mem?X.mem[k]:null;X.mem[k]=String(v).slice(0,20000);return true;}
+  const key='ablage.x.'+X.id;let o={};try{o=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}
+  if(v===undefined)return k in o?o[k]:null;
+  o[k]=String(v).slice(0,20000);const s=JSON.stringify(o);if(s.length>40000)throw new Error('Zu viel gespeichert');
+  try{localStorage.setItem(key,s);}catch(e){throw new Error('Speichern ging nicht');}return true;
+}
+function xHostMsg(fr,X){return async e=>{
+  if(!fr.contentWindow||e.source!==fr.contentWindow)return;const m=e.data;if(!m||m.ab!=='x')return;
+  const reply=(v,err)=>{try{fr.contentWindow.postMessage({ab:'x',re:m.id,v:v===undefined?null:v,err:err||null},'*');}catch(x){}};
+  try{
+    if(X.calls&&m.t in X.calls)X.calls[m.t]++;
+    switch(m.t){
+      case 'files':return reply(xFiles(m.d||{},X));
+      case 'folders':return reply(xFolders(X));
+      case 'thumb':case 'full':return reply(await xBlob(m.t,String(m.d&&m.d.id||''),X));
+      case 'save':return reply(xStore(X,m.d&&m.d.k,String(m.d&&m.d.v)));
+      case 'load':return reply(xStore(X,m.d&&m.d.k));
+      case 'toast':if(!X.fake)toast(String(m.d&&m.d.t||'').slice(0,140));return;
+      case 'ready':if(X.onReady)X.onReady();return;
+      case 'close':if(X.onClose)X.onClose();return;
+      case 'err':if(X.onErr)X.onErr(String(m.d&&m.d.m||'Fehler'));return;
+      case 'probe':case 'poked':if(X.onProbe)X.onProbe(m.t,m.d);return;
+    }
+  }catch(err){reply(null,String(err&&err.message||err));}
+};}
+
+/* ---------- on the laptop: every new extra runs once with made-up pictures before you ever see it ---------- */
+const XTM=/^#xtest=/.test(location.hash);
+async function xFake(){
+  const names=['Strand','Bikini','Dessous','Licht','Garten'],files=[];
+  for(let i=0;i<24;i++)files.push({id:'demo'+(i+1),kind:i%8===7?'video':'image',w:i%3?1080:1920,h:i%3?1440:1080,dur:i%8===7?12:0,fav:i%4===0,folders:[names[i%5]],date:Date.now()-i*3*86400000,views:i%5});
+  const T=new Map(),mk=(i,w,hh)=>new Promise(res=>{const c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d'),hue=(i*47)%360,gr=g.createLinearGradient(0,0,w,hh);
+    gr.addColorStop(0,'hsl('+hue+',70%,55%)');gr.addColorStop(1,'hsl('+((hue+60)%360)+',70%,30%)');g.fillStyle=gr;g.fillRect(0,0,w,hh);
+    g.fillStyle='rgba(255,255,255,.85)';g.font='bold '+Math.round(w/4)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(i+1),w/2,hh/2);c.toBlob(res,'image/png');});
+  return {files,folders:names.map(n=>({name:n,parent:null,count:files.filter(f=>f.folders.includes(n)).length})),
+    blob:async(kind,id)=>{const i=files.findIndex(f=>f.id===id);if(i<0)throw new Error('Diese Datei gibt es nicht');const k=kind+id;if(!T.has(k))T.set(k,await mk(i,kind==='thumb'?240:900,kind==='thumb'?320:1200));return T.get(k);}};
+}
+const xWait=ms=>new Promise(r=>setTimeout(r,ms));
+async function xTest(html){
+  const fake=await xFake(),R={errs:[],ready:false,probe:null,poked:null};
+  const fr=h('iframe',{sandbox:'allow-scripts',style:'position:fixed;left:0;top:0;width:390px;height:780px;border:0;background:#000'});
+  const X={id:'test',fake,calls:{files:0,folders:0,thumb:0,full:0,save:0,load:0},onReady:()=>{R.ready=true;},onErr:m=>{R.errs.push(m);},onProbe:(t,d)=>{R[t==='probe'?'probe':'poked']=d||{};}};
+  const fn=xHostMsg(fr,X);addEventListener('message',fn);
+  fr.srcdoc=xDoc(html);document.body.append(fr);
+  const ask=async(t,ms)=>{R[t==='probe'?'probe':'poked']=null;try{fr.contentWindow.postMessage({ab:'x',t},'*');}catch(e){}
+    const end=Date.now()+ms;while(Date.now()<end&&!R[t==='probe'?'probe':'poked'])await xWait(100);return R[t==='probe'?'probe':'poked'];};
+  await xWait(4500);
+  const p1=await ask('probe',2500);
+  const pk=p1?await ask('poke',8000):null;
+  const p2=pk?await ask('probe',2500):null;
+  removeEventListener('message',fn);
+  const used=X.calls.files+X.calls.folders,shown=!!p1&&p1.el>=3&&((p1.img+p1.cv+p1.bg)>0||p1.txt>=40);
+  const why=!p1?'Die Seite antwortet nicht, sie hängt wohl':R.errs.length?'Fehler: '+R.errs[0]:!used?'Es holt sich keine Bilder (ablage.files fehlt)':!shown?'Es zeigt nichts an':!p2?'Nach dem Antippen hängt es':'';
+  return {ok:!why,why,errs:R.errs.slice(0,5),p1,p2,ready:R.ready,calls:X.calls};
+}
+async function xTestMain(){
+  SRV.url=location.origin;SRV.key=decodeURIComponent(location.hash.slice(7));SRV.on=true;
+  document.body.replaceChildren();document.body.style.background='#000';
+  let j=null;try{j=await srvJ('/api/werk/test/next',{},20000);}catch(e){}
+  if(!j||!j.id)return;
+  let r;try{r=await xTest(String(j.html||''));}catch(e){r={ok:false,why:'Der Test selbst ging nicht: '+(e&&e.message)};}
+  try{await srvJ('/api/werk/test/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({id:j.id},r))},20000);}catch(e){}
+}
+
+/* ---------- the extras from the laptop, kept here so they show at once next time ---------- */
+const XL={items:[],tv:0,sum:null};
+try{const c=JSON.parse(localStorage.getItem('ablage.xl')||'null');if(c&&Array.isArray(c.items)){XL.items=c.items;XL.tv=c.tv||0;}}catch(e){}
+const XCATP={spiel:'Spiele',ansicht:'Ansichten',statistik:'Statistiken',diashow:'Diashows',ueberraschung:'Überraschungen'};
+const XCAT={spiel:['Spiel','dice','#ff9f0a','#9a3412'],ansicht:['Ansicht','grid','#64d2ff','#1e3a8a'],statistik:['Statistik','chart','#30d158','#115e59'],
+  diashow:['Diashow','film','#bf5af2','#3730a3'],ueberraschung:['Überraschung','gem','#ff375f','#7f1d1d']};
+function xKeep(items,tv){
+  XL.items=(items||[]).filter(x=>x&&x.on!==false&&!x.weg);if(tv!=null)XL.tv=tv;
+  try{localStorage.setItem('ablage.xl',JSON.stringify({items:XL.items.map(x=>({id:x.id,name:x.name,info:x.info,cat:x.cat,v:x.v,use:x.use,like:x.like,new:x.new,t:x.t,tv:x.tv,on:x.on,weg:x.weg})),tv:XL.tv}));}catch(e){}
+}
+async function xListLoad(){
+  if(!srvReady())return;
+  try{const r=await srvJ('/api/extras',{},15000);xKeep(Array.isArray(r.items)?r.items:[],r.tv||0);xRefresh();}catch(e){}
+}
+function xRefresh(){
+  if(S.view==='see'&&!SEE.sub&&SEE.tab==='play'&&!PL.on){const b=$('#svbody');if(b)seeFill(b,seeCtx());}
+  const r=$('#kirow .lv');if(r)r.textContent=kiSum();
+}
+function xCards(){
+  if(!srvBase())return [];
+  const L=XL.items.slice(0,30);
+  const head=h('div',{class:'xsech'},h('h2',{class:'svh2',text:'Neu vom Laptop'}),h('button',{class:'btn sm',type:'button',id:'xkib',onclick:kiOpen},ico('spark'),'KI'));
+  if(!L.length)return [head,h('p',{class:'svnote',text:'Hier landet, was die KI auf deinem Laptop für dich baut: Spiele, Ansichten, Statistiken und Diashows. Unter KI siehst du, woran sie gerade arbeitet.'})];
+  return [head,h('div',{class:'svfs'},...L.map(it=>{const c=XCAT[it.cat]||XCAT.ueberraschung;
+    return card('xc-'+it.id,c[1],it.name,it.info||c[0],true,()=>xOpen(it),null,{g:grd(c[2],c[3]),n:it.new?'Neu':null});}))];
+}
+async function xAct(it,act,val){
+  try{const r=await srvJ('/api/extra/'+it.id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({act,val})},15000);
+    if(r&&r.item){Object.assign(it,r.item);const i=XL.items.findIndex(x=>x.id===it.id);if(i>=0)XL.items[i]=Object.assign({},XL.items[i],r.item);xKeep(XL.items);}
+    return r;}catch(e){if(act!=='open'&&act!=='err')toast(String(e&&e.message||'Ging nicht'));return null;}
+}
+const XO={off:null,it:null,errd:false};
+async function xOpen(it,v){
+  buzz();XO.errd=false;
+  const lb=h('button',{class:'fb',type:'button',id:'xlike','aria-label':'Gefällt mir','aria-pressed':it.like>0?'true':'false',onclick:()=>xLike(it,lb)},ico('heart'));
+  const el=plOpen('xpl',it.name,(XCAT[it.cat]||XCAT.ueberraschung)[0]+(it.v>1?', Version '+(v||it.use||it.v):''),{cls:'xpl',btns:[lb],onclose:()=>{if(XO.off)XO.off();XO.off=null;XO.it=null;}});
+  const box=h('div',{class:'xbox'},h('p',{class:'xload',text:'Lädt …'}));el.append(box);
+  let html='';
+  try{html=await (await srvF('/api/extra/'+it.id+(v?'?v='+v:''),{},20000)).text();}
+  catch(e){if(PL.id==='xpl')box.replaceChildren(h('p',{class:'xload',text:'Der Laptop ist gerade nicht erreichbar. Ist er an?'}));return;}
+  if(!PL.on||PL.id!=='xpl')return;
+  const fr=h('iframe',{class:'xfr',sandbox:'allow-scripts',title:it.name,referrerpolicy:'no-referrer'});
+  const X={id:it.id,onReady:()=>box.classList.add('on'),onClose:()=>plClose(),onErr:m=>xBroke(it,m,box)};
+  const fn=xHostMsg(fr,X);addEventListener('message',fn);XO.off=()=>removeEventListener('message',fn);XO.it=it;
+  fr.srcdoc=xDoc(html);box.replaceChildren(fr,h('p',{class:'xload',text:'Lädt …'}));setTimeout(()=>box.classList.add('on'),1800);
+  if(it.new){it.new=false;xKeep(XL.items);}
+  xAct(it,'open');
+}
+function xLike(it,b){
+  const v=it.like>0?0:1;it.like=v;if(b)b.setAttribute('aria-pressed',v>0?'true':'false');buzz();
+  toast(v>0?'Gemerkt: Davon baut die KI öfter etwas':'Nicht mehr als Favorit');xAct(it,'like',v);
+}
+function xBroke(it,m,box){
+  if(XO.errd)return;XO.errd=true;
+  if(box&&!box.querySelector('.xerr'))box.append(h('p',{class:'xerr',role:'status',text:'Hier ist ein Fehler passiert. Die KI repariert das demnächst.'}));
+  xAct(it,'err',m);
+}
+
+/* ---------- the point KI: see what she does, tell her what to build, set how often ---------- */
+const KIS={st:null,err:'',iv:0,inp:null,gone:false};
+const KIPH={start:'Startet',download:'Lädt Ollama herunter',install:'Installiert Ollama',serve:'Startet die KI',model:'Lädt das KI-Modell',
+  wartet:'Bereit',pause:'Pause',arbeitet:'Baut gerade',test:'Testet gerade',aus:'Aus',fehler:'Problem'};
+function kiSum(){
+  if(!srvReady())return 'Laptop fehlt';const k=XL.sum;if(!k)return '';
+  if(k.p==='arbeitet'||k.p==='test')return 'Baut gerade';if(k.p==='wartet')return k.new?k.new+' neu':'Bereit';
+  return KIPH[k.p]||'';
+}
+function kiRow(){return h('button',{class:'lrow',type:'button',id:'kirow',onclick:kiOpen},h('span',{class:'li',style:'--c:#bf5af2'},ico('spark')),h('span',{text:'KI'}),h('small',{class:'lv',text:kiSum()}),ico('chev','chev'));}
+function kiOpen(){
+  buzz();if(!$('#srvs').hidden)hideSheet('srvs');
+  const el=plOpen('kip','KI','Baut Extras auf deinem Laptop',{cls:'kip',onclose:()=>{clearInterval(KIS.iv);KIS.iv=0;}});
+  el.append(h('div',{class:'kib',id:'kib'}));kiDraw();kiLoad();
+  clearInterval(KIS.iv);KIS.iv=setInterval(()=>{if(document.visibilityState==='visible'&&PL.id==='kip')kiLoad();},4000);
+}
+async function kiLoad(){
+  if(!srvReady()){KIS.err='Verbinde zuerst den Laptop unter Ordner › Laptop.';kiDraw();return;}
+  try{const r=await srvJ('/api/ki',{},15000);KIS.st=r;KIS.err='';XL.sum=Object.assign({},XL.sum,{p:r.phase});xKeep(r.items||[]);}
+  catch(e){KIS.err=e&&e.nf?'Der Laptop braucht dafür noch ein Update. Er holt es sich innerhalb einer Stunde von selbst.':String(e&&e.message||'Fehler')+'. Ist der Laptop an?';}
+  kiDraw();
+}
+async function kiPost(path,body){
+  try{const r=await srvJ(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})},15000);if(r&&r.phase){KIS.st=r;xKeep(r.items||[]);}return r;}
+  catch(e){toast(String(e&&e.message||'Ging nicht'));return null;}
+  finally{kiDraw();}
+}
+const kiSet=o=>{buzz();return kiPost('/api/ki/set',o);};
+function kiDraw(){
+  const box=$('#kib');if(!box)return;
+  if(!box.firstChild)box.append(h('div',{id:'kist'}),h('div',{id:'kiw'}),h('div',{id:'kix'}),h('div',{id:'kiset'}),h('div',{id:'kih'}));
+  const st=KIS.st;
+  $('#kist').replaceChildren(kiStatEl());
+  if(!st){for(const id of ['kiw','kix','kiset','kih'])$('#'+id).replaceChildren();return;}
+  kiWishEl();$('#kix').replaceChildren(...kiXEl());$('#kiset').replaceChildren(...kiSetEl());$('#kih').replaceChildren(...kiHistEl());
+}
+function kiStatEl(){
+  const st=KIS.st;
+  if(KIS.err)return h('div',{class:'kis gls'},h('span',{class:'kisi warn'},ico('laptop')),h('div',null,h('b',{text:'Nicht erreichbar'}),h('small',{text:KIS.err})));
+  if(!st)return h('div',{class:'kis gls'},h('span',{class:'kisi'},ico('spark')),h('div',null,h('b',{text:'Fragt den Laptop …'})));
+  const b=st.busy,ph=st.phase,mins=s=>s<90?'gerade eben':'seit '+Math.round(s/60)+' Min.';
+  let title=KIPH[ph]||'KI',sub=st.msg||'',acts=[];
+  if((ph==='arbeitet'||ph==='test')&&b){title=(ph==='test'?'Testet „':'Baut „')+b.name+'“';
+    sub=(XCAT[b.cat]?XCAT[b.cat][0]:'Wunsch')+', '+({schreibt:'schreibt',repariert:'verbessert den ersten Versuch',testet:'probiert es aus'}[b.step]||b.step)+' '+mins(b.secs||0)+(b.tok?', '+b.tok+' Wörter':'');
+    acts.push(h('button',{class:'btn sm',type:'button',id:'kistop',onclick:()=>{buzz();kiPost('/api/ki/stop');toast('Wird abgebrochen');}},'Abbrechen'));}
+  else if(ph==='wartet'){title='Bereit';acts.push(h('button',{class:'btn wh sm',type:'button',id:'kinow',onclick:()=>{buzz();kiPost('/api/ki/now');toast('Sie fängt gleich an');}},ico('spark'),'Jetzt eins bauen'));}
+  else if(ph==='pause'){acts.push(h('button',{class:'btn wh sm',type:'button',id:'kigo',onclick:()=>kiSet({pause:0})},'Weitermachen'));}
+  else if(ph==='aus'){sub='Die KI baut gerade nichts.';acts.push(h('button',{class:'btn wh sm',type:'button',id:'kion',onclick:()=>kiSet({on:true})},'Einschalten'));}
+  else if(ph==='fehler'){acts.push(h('button',{class:'btn wh sm',type:'button',id:'kiretry',onclick:()=>{buzz();kiPost('/api/ki/now');}},'Nochmal versuchen'));}
+  const bar=st.pct!=null&&(ph==='download'||ph==='model')?h('span',{class:'kibar',role:'progressbar','aria-valuenow':String(st.pct),'aria-valuemin':'0','aria-valuemax':'100'},h('i',{style:'width:'+Math.max(2,Math.min(100,st.pct))+'%'})):null;
+  return h('div',{class:'kis gls'+(ph==='arbeitet'||ph==='test'?' busy':'')},h('span',{class:'kisi'+(ph==='fehler'?' warn':'')},ico('spark')),
+    h('div',null,h('b',{text:title}),sub?h('small',{text:sub}):null,bar,acts.length?h('div',{class:'row kiacts'},...acts):null));
+}
+function kiWishEl(){
+  const box=$('#kiw');
+  if(!KIS.wbox){
+    KIS.inp=h('textarea',{class:'kiin',id:'kiwin',rows:'2',maxlength:'300',placeholder:'Was soll sie bauen? Zum Beispiel ein Quiz, welcher Ordner die meisten Videos hat.','aria-label':'Dein Wunsch an die KI'});
+    KIS.wl=h('div',{class:'kiwl'});
+    KIS.wbox=h('div',null,h('h2',{class:'svh2',text:'Wünsch dir was'}),KIS.inp,
+      h('div',{class:'row'},h('button',{class:'btn wh sm',type:'button',id:'kiwish',onclick:async()=>{const t=KIS.inp.value.trim();if(!t){KIS.inp.focus();return;}buzz();
+        const r=await kiPost('/api/ki/wish',{text:t});if(r&&r.phase){KIS.inp.value='';toast('Gewünscht. Wünsche kommen zuerst dran.');}}},'Wünschen')),KIS.wl);
+  }
+  /* the same box again and again, so what you are typing stays while the rest updates */
+  if(!box.contains(KIS.wbox))box.replaceChildren(KIS.wbox);
+  const W=(KIS.st&&KIS.st.wishes)||[];
+  KIS.wl.replaceChildren(...W.map((w,i)=>h('div',{class:'kiwr'},h('span',{text:(i===0?'Als Nächstes: ':'')+w.text}),
+    h('button',{class:'fb sm',type:'button','aria-label':'Wunsch löschen: '+w.text,onclick:async()=>{buzz();await kiPost('/api/ki/wish/del',{id:w.id});toast('Wunsch gelöscht','Rückgängig',()=>kiPost('/api/ki/wish',{text:w.text}));}},ico('x')))));
+}
+function kiXEl(){
+  const all=(KIS.st&&KIS.st.items)||[],L=all.filter(x=>!x.weg),G=all.filter(x=>x.weg);
+  const out=[h('h2',{class:'svh2',text:L.length?'Extras ('+L.length+')':'Extras'})];
+  if(!L.length)out.push(h('p',{class:'svnote',text:'Noch keine. Die erste Runde dauert auf dem Laptop eine Weile, danach kommen sie von allein.'}));
+  for(const it of L)out.push(kiXRow(it));
+  if(G.length){out.push(h('button',{class:'btn sm',type:'button',id:'kigone',onclick:()=>{KIS.gone=!KIS.gone;buzz();kiDraw();}},KIS.gone?'Entfernte ausblenden':'Entfernte zeigen ('+G.length+')'));
+    if(KIS.gone)for(const it of G)out.push(h('div',{class:'kix gone'},h('span',{class:'kixt'},h('b',{text:it.name}),h('small',{text:'Entfernt'})),
+      h('button',{class:'btn sm',type:'button',onclick:async()=>{buzz();await xAct(it,'zurueck');kiLoad();toast('Wieder da');}},'Zurückholen')));}
+  return out;
+}
+function kiXRow(it){
+  const c=XCAT[it.cat]||XCAT.ueberraschung,d=new Date((it.tv||it.t||0)*1000),cur=it.use||it.v;
+  const sub=c[0]+(it.wunsch?', dein Wunsch':'')+(it.v>1?', Version '+cur+(it.use&&it.use<it.v?' (die neueste ist '+it.v+')':''):'')+', '+d.getDate()+'.'+(d.getMonth()+1)+'.'+(it.errs?', hatte einen Fehler':'');
+  return h('div',{class:'kix'},
+    h('button',{class:'kixo',type:'button','aria-label':it.name+' öffnen',onclick:()=>xOpen(it)},h('span',{class:'kixi',style:'--g:'+grd(c[2],c[3])},ico(c[1])),h('span',{class:'kixt'},h('b',{text:it.name}),h('small',{text:sub}))),
+    h('button',{class:'fb sm'+(it.like>0?' on':''),type:'button','aria-label':'Gefällt mir: '+it.name,'aria-pressed':it.like>0?'true':'false',onclick:()=>{xLike(it,null);setTimeout(kiLoad,400);}},ico('heart')),
+    it.v>1?h('button',{class:'fb sm',type:'button','aria-label':(it.use&&it.use<it.v?'Neueste Version nehmen: ':'Vorige Version nehmen: ')+it.name,onclick:async()=>{buzz();const back=!(it.use&&it.use<it.v);await xAct(it,'version',back?cur-1:0);toast(back?'Vorige Version ist wieder aktiv':'Neueste Version ist aktiv');kiLoad();}},ico('undo')):null,
+    h('button',{class:'fb sm',type:'button','aria-label':'Entfernen: '+it.name,onclick:async()=>{buzz();await xAct(it,'weg');kiLoad();xListLoad();toast('„'+it.name+'“ entfernt','Rückgängig',async()=>{await xAct(it,'zurueck');kiLoad();xListLoad();});}},ico('trash')));
+}
+function kiSetEl(){
+  const s=KIS.st.set,M=KIS.st.models||[],seg=(id,lab,opts,cur,fn)=>h('div',{class:'kiseg'},h('small',{text:lab}),h('div',{class:'aiseg',role:'radiogroup','aria-label':lab,id},
+    ...opts.map(([v,t])=>h('button',{type:'button',role:'radio','aria-checked':cur===v?'true':'false',class:cur===v?'on':'',onclick:()=>fn(v)},t))));
+  const cats=s.cats||[];
+  return [h('h2',{class:'svh2',text:'Einstellungen'}),
+    h('div',{class:'gls kicard'},
+      h('button',{class:'lrow',type:'button',id:'kitog',role:'switch','aria-checked':s.on?'true':'false',onclick:()=>kiSet({on:!s.on})},h('span',{class:'li',style:'--c:#bf5af2'},ico('spark')),h('span',{text:'KI baut Extras'}),h('span',{class:'tgl'+(s.on?' on':'')})),
+      h('button',{class:'lrow',type:'button',id:'kinacht',role:'switch','aria-checked':s.nacht?'true':'false',onclick:()=>kiSet({nacht:!s.nacht})},h('span',{class:'li',style:'--c:#5e5ce6'},ico('moon')),h('span',{text:'Nur nachts, 22 bis 7 Uhr'}),h('span',{class:'tgl'+(s.nacht?' on':'')})),
+      h('button',{class:'lrow',type:'button',id:'kipause',onclick:()=>kiSet({pause:s.pause>Date.now()/1000?0:Date.now()/1000+3*3600})},h('span',{class:'li',style:'--c:#8e8e93'},ico('clock')),h('span',{text:s.pause>Date.now()/1000?'Pause beenden':'3 Stunden Pause'}),ico('chev','chev'))),
+    h('div',{class:'kiseg'},h('small',{text:'Was sie baut'}),h('div',{class:'kichips'},
+      ...Object.keys(XCAT).map(k=>h('button',{class:'chip',type:'button','aria-pressed':cats.includes(k)?'true':'false',onclick:()=>{const n=cats.includes(k)?cats.filter(x=>x!==k):cats.concat(k);if(!n.length){toast('Mindestens eins muss an bleiben');return;}kiSet({cats:n});}},ico(XCAT[k][1],'ci'),XCATP[k])))),
+    seg('kitempo','Wie oft',[['ruhig','Alle 3 Std.'],['normal','Jede Stunde'],['immer','Durchgehend']],s.tempo,v=>kiSet({tempo:v})),
+    seg('kimodel','Wie schlau (größer ist besser, aber langsamer)',[['auto','Automatisch'],...M.map(m=>[m.id,m.label])],s.model||'auto',v=>kiSet({model:v})),
+    h('p',{class:'svnote kinote',text:(KIS.st.ram?'Dein Laptop hat '+KIS.st.ram+' GB Arbeitsspeicher. ':'')+'Automatisch nimmt '+((M.find(m=>m.id===KIS.st.auto)||{}).label||'')+' ('+((M.find(m=>m.id===KIS.st.auto)||{}).gb||'?')+' GB). Sie arbeitet nur, wenn die Bilderkennung nichts zu tun hat, und baut nur Extras, die deine Bilder ansehen. Die App selbst und deine Dateien fasst sie nie an.'})];
+}
+function kiHistEl(){
+  const H=(KIS.st&&KIS.st.hist)||[];if(!H.length)return [];
+  return [h('h2',{class:'svh2',text:'Zuletzt'}),h('div',{class:'gls kicard'},...H.slice(0,10).map(x=>{const d=new Date((x.t||0)*1000),tm=d.getDate()+'.'+(d.getMonth()+1)+'. '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+    return h('div',{class:'kih '+(x.ok?'ok':x.ok===false?'no':'mid')},h('span',{class:'kihi'},ico(x.ok?'check':x.ok===false?'x':'clock')),
+      h('span',{class:'kixt'},h('b',{text:(x.kind==='besser'?'Verbessert: ':x.kind==='reparieren'?'Repariert: ':'')+(x.name||'Extra')}),h('small',{text:tm+(x.min?', '+x.min+' Min.':'')+(x.why?', '+x.why:'')})));}))];
+}
 async function srvMain(){
   SRV.url=location.origin;SRV.key=decodeURIComponent(location.hash.slice(5));SRV.on=true;
   const out=h('pre',{id:'srvlog',style:'margin:0;padding:20px;color:#ddd;font:14px ui-monospace,monospace;white-space:pre-wrap'}),lines=[];
@@ -9410,6 +9756,7 @@ function aiFree0(e){AI.eng=null;AI.load=null;if(e&&e._w)aiwStop();for(const k of
 async function srvDrop(id){try{await tx(['files','blobs','thumbs','meta'],t=>{t.objectStore('files').delete(id);t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id);t.objectStore('meta').delete('e:'+id);});}catch(e){}S.files.delete(id);dropURLs(id);EA.delete(id);EM.delete(id);}
 async function boot(){
   if(SRVM){srvMain();return;}
+  if(XTM){xTestMain();return;}
   openLock('unlock');render();
   try{if(!window.indexedDB)throw new Error('kein Speicher');DBH=await idbOpen();}
   catch(e){pinReady();S.ready=true;S.note='Der Speicher auf diesem Gerät ist nicht verfügbar. Im privaten Safari-Fenster geht das nicht.';render();return;}
@@ -9436,7 +9783,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
