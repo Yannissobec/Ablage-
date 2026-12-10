@@ -385,7 +385,7 @@ body.selm .dock{display:none}
 .dock{position:fixed;left:0;right:0;bottom:var(--dockb);z-index:40;display:flex;justify-content:center;align-items:center;gap:10px;padding:0 max(14px,var(--sal)) 0 max(14px,var(--sar));pointer-events:none}
 .dock>*{pointer-events:auto}
 .tabs{position:relative;display:flex;flex:1;max-width:392px;padding:4px;border-radius:30px;gap:0;background:rgba(32,32,38,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08),0 18px 40px -16px rgba(0,0,0,.95)}
-.tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/4);border-radius:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--amb) 36%,rgba(255,255,255,.22)),color-mix(in srgb,var(--amb) 20%,rgba(255,255,255,.08)));box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.1),0 8px 22px -10px color-mix(in srgb,var(--amb) 85%,transparent);transform:translateX(calc(var(--ti,0) * 100%));transition:transform .6s var(--spring),opacity .3s}
+.tabs::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/5);border-radius:26px;background:linear-gradient(180deg,color-mix(in srgb,var(--amb) 36%,rgba(255,255,255,.22)),color-mix(in srgb,var(--amb) 20%,rgba(255,255,255,.08)));box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.1),0 8px 22px -10px color-mix(in srgb,var(--amb) 85%,transparent);transform:translateX(calc(var(--ti,0) * 100%));transition:transform .6s var(--spring),opacity .3s}
 .tabs:not(.ready)::before{transition:none}
 .tabs.noti::before{opacity:0}
 @media(max-width:360px){.dock{gap:8px;padding:0 max(10px,var(--sal)) 0 max(10px,var(--sar))}}
@@ -1905,7 +1905,7 @@ body.silk.slowx .shs{transition-duration:2.8s}
   .dock{left:0;right:auto;top:0;bottom:0;flex-direction:column;justify-content:center;gap:10px;padding:max(8px,var(--sat)) 0 max(8px,var(--sab)) max(10px,var(--sal))}
   .dock::before{display:none}
   .tabs{flex:none;flex-direction:column;width:62px;max-width:none;padding:4px;border-radius:31px}
-  .tabs::before{left:4px;right:4px;top:4px;bottom:auto;width:auto;height:calc((100% - 8px)/4);transform:translateY(calc(var(--ti,0) * 100%))}
+  .tabs::before{left:4px;right:4px;top:4px;bottom:auto;width:auto;height:calc((100% - 8px)/5);transform:translateY(calc(var(--ti,0) * 100%))}
   .tab{flex:none;width:54px;height:50px;font-size:0;gap:0;padding:0}
   .tab svg{width:22px;height:22px}
   .dock .fnd{width:56px;height:56px}
@@ -2284,6 +2284,21 @@ img.bqin{animation:bqSharp .48s var(--out)}
 .xpl .xerr{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;padding:10px 14px;border-radius:14px;background:rgba(255,105,97,.92);color:#fff;font:600 14px/1.35 var(--tx)}
 .xpl #xlike[aria-pressed=true]{color:#ff375f}
 .xpl .pltop .fb+.fb{margin-left:8px}
+.tabs.tight .tab{font-size:9.5px;letter-spacing:-.02em;padding:0}
+.tabs.tighter .tab{font-size:9px;letter-spacing:-.03em;padding:0}
+.tabs.icons .tab{font-size:0;gap:0}
+@media (max-width:699px){.dock{gap:8px;padding:0 max(10px,var(--sal)) 0 max(10px,var(--sar))}}
+#v-set .setp .lst:first-of-type{margin-top:10px}
+#v-set .panel{margin-top:18px}
+#v-set .hd+.panel{margin-top:8px}
+.aidet{margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:4px}
+.aidet summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none;color:#fff;font:600 16px var(--tx)}
+.aidet summary::-webkit-details-marker{display:none}
+.aidet summary .chev{width:18px;height:18px;color:var(--dim);transform:rotate(90deg);transition:transform .2s}
+.aidet[open] summary .chev{transform:rotate(-90deg)}
+.aidet p{margin:6px 0 10px}
+#aip .aiwho+.aist{margin-top:12px}
+#aip .row{margin-top:12px}
 #kiw .row .btn[hidden]{display:none}
 .xsech{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
 .xsech .svh2{margin:0}
@@ -2354,6 +2369,7 @@ img.bqin{animation:bqSharp .48s var(--out)}
       <div id="f-res"></div>
     </section>
     <section id="v-bin" hidden><div id="bin-body"></div></section>
+    <section id="v-set" hidden><div id="set-body"></div></section>
   </main>
 </div>
 
@@ -2363,6 +2379,7 @@ img.bqin{animation:bqSharp .48s var(--out)}
     <button class="tab" type="button" data-v="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 8.8v6.4l5.3-3.2z" fill="currentColor"/></svg>Ansehen</button>
     <button class="tab" type="button" data-v="fach"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Ordner</button>
     <button class="tab" type="button" data-v="bin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Papierkorb</button>
+    <button class="tab" type="button" data-v="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 5.5L10.1 2.8L13.9 2.8L14.4 5.5L14.8 5.7L17.2 4.2L19.8 6.8L18.3 9.2L18.5 9.6L21.2 10.1L21.2 13.9L18.5 14.4L18.3 14.8L19.8 17.2L17.2 19.8L14.8 18.3L14.4 18.5L13.9 21.2L10.1 21.2L9.6 18.5L9.2 18.3L6.8 19.8L4.2 17.2L5.7 14.8L5.5 14.4L2.8 13.9L2.8 10.1L5.5 9.6L5.7 9.2L4.2 6.8L6.8 4.2L9.2 5.7Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Einstellungen</button>
   </div>
   <button class="fnd gls" id="fnd" type="button" aria-label="Suche"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.8 18a7.2 7.2 0 1 0 0-14.4 7.2 7.2 0 0 0 0 14.4zM16 16l4.6 4.6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg></button>
 </nav>
@@ -2583,7 +2600,7 @@ const S={ready:false,files:new Map(),faecher:[],dirty:false,ver:0,pv:0,lv:0,drag
 let DBH=null,toastT=0,setT=0,lastAdded=0,pinReady=null;
 const PINP=new Promise(r=>{pinReady=r;});
 const TU=new Map(),TP=new Map(),FU=new Map();
-try{const v=localStorage.getItem('ablage.view');if(['in','see','fach','find','bin'].includes(v))S.view=v;S.hideInstall=localStorage.getItem('ablage.hideInstall')==='1';}catch(e){}
+try{const v=localStorage.getItem('ablage.view');if(['in','see','fach','find','bin','set'].includes(v))S.view=v;S.hideInstall=localStorage.getItem('ablage.hideInstall')==='1';}catch(e){}
 
 /* ---------- Helfer ---------- */
 function h(t,a,...c){const e=document.createElement(t);if(a)for(const k in a){const v=a[k];if(v==null||v===false)continue;if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k==='value')e.value=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on')&&typeof v==='function')e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?'':v);}for(const x of c.flat(Infinity)){if(x==null||x===false||x==='')continue;e.append(x.nodeType?x:document.createTextNode(String(x)));}return e;}
@@ -3092,7 +3109,7 @@ function renderFach(){
   if(S.open)return renderFolder(box);
   const cnt=counts();
   const head=h('div',{class:'hd'},h('h1',{text:'Ordner'}),h('span',{class:'sp'}),!S.edit&&S.faecher.length&&allLive().length?h('button',{class:'cb gls',type:'button',id:'mapb','aria-label':'Ordner-Landkarte',onclick:openMap},ico('bubbles')):null,h('button',{class:'cb gls',type:'button','aria-label':S.edit?'Fertig':'Ordner bearbeiten',onclick:()=>{S.edit=!S.edit;S.delF=null;renderFach();}},ico(S.edit?'check':'pencil')));
-  if(S.edit){putFach(box,[head,editList(cnt),tplPanel(),aiPanel()].filter(Boolean));return;}
+  if(S.edit){putFach(box,[head,editList(cnt),tplPanel()].filter(Boolean));return;}
   const g=h('div',{class:'fgrid'});
   const firstCard=S.faecher.length?null:h('div',{class:'empty gls nfc',style:'margin:0 0 14px'},h('h3',{text:'Noch keine Ordner'}),h('p',{text:'Leg deine eigenen an. Es kommen keine von selbst dazu.'}),nfPanel(renderFach));
   const LN=lineage(),nw={};for(const f of S.files.values()){if(!live(f))continue;const ks=[];for(const id of f.folders){const l=LN.get(id);if(l)for(const a of l)if(!ks.includes(a))ks.push(a);}if(!ks.length)ks.push('in');if(f.fav)ks.push('fav');for(const k of ks){const o=nw[k];if(!o||byNew(f,o)<0)nw[k]=f;}}
@@ -3104,31 +3121,44 @@ function renderFach(){
     const open=!FOLD.has(fa.id);
     g.append(h('div',{class:'fcw'},c,h('button',{class:'ftog',type:'button','aria-expanded':open?'true':'false','aria-label':'Unterordner von '+fa.name+(open?' einklappen':' zeigen'),onclick:()=>{foldT(fa.id);renderFach();}},ico('chev'))));
     if(open)g.append(h('div',{class:'fshelf',style:fvars(fa),'data-f':fa.id},h('div',{class:'fsh'},h('span',{text:fa.emoji}),h('b',{text:fa.name}),h('span',{text:plural(ks.length,'Unterordner','Unterordner')})),h('div',{class:'subs'},...ks.map(k=>subChip(k,cnt)))));}
-  putFach(box,[head,firstCard,g,storagePanel()].filter(Boolean));
+  putFach(box,[head,firstCard,g].filter(Boolean));
 }
 function fcard(fa,n,first,sub){
   return h('button',{class:'fc',type:'button',style:fvars(fa),'aria-label':fa.name+', '+(sub||plural(n,'Datei','Dateien')),onclick:()=>{S.open=fa.id;S.selMode=false;S.selIds.clear();window.scrollTo(0,0);renderFach();}},
     first?lazyImg(first):h('span',{class:'big'},femo(fa)),
     h('span',{class:'fcb'},h('span',{class:'fce'},femo(fa)),h('span',{class:'fct'},h('b',{text:fa.name}),h('small',{text:sub||(n?plural(n,'Datei','Dateien'):'leer')}))));
 }
-function storagePanel(){
-  const L=allLive(),total=L.reduce((a,f)=>a+f.size,0);
-  return h('div',{class:'panel gls'},
-    h('h3',{text:'Nur auf diesem '+DEV}),
-    h('p',{text:plural(L.length,'Datei','Dateien')+', zusammen '+fsize(total)+(S.est&&S.est.quota?', noch etwa '+fsize(Math.max(0,S.est.quota-S.est.usage))+' frei':'')+'. Nichts davon verlässt dein Gerät.'}),
-    (()=>{const pend=L.filter(f=>!f.bk),ps=pend.reduce((a,f)=>a+f.size,0);return h('p',{id:'bkinfo',text:'Letzte Sicherung: '+(S.lastBackup?fdate(S.lastBackup):'noch nie')+(L.length?(pend.length?'. Noch nicht gesichert: '+plural(pend.length,'Datei','Dateien')+', '+fsize(ps):'. Alles ist gesichert'):'')+'. Wenn du die App löschst, sind ohne Sicherung auch die Dateien weg.'});})(),
-    h('div',{class:'row'},h('button',{class:'btn wh',type:'button',disabled:!L.length,onclick:startBackup},ico('archive'),'Sicherung erstellen'),h('label',{class:'btn',for:'fi-zip',onclick:extOpen},'Sicherung laden'),PAD||BIG()?h('label',{class:'btn',for:'fi-sync',id:'syncb',onclick:extOpen},ico('restore'),'Mit iPhone abgleichen'):null),
-    PAD||BIG()?h('p',{class:'muted',style:'margin:10px 0 0;font-size:13px',text:'Abgleichen: Wähle alle Sicherungsdateien vom iPhone aus iCloud Drive. Neue Fotos kommen dazu, was du auf dem iPhone umsortierst, wird übernommen, und was du dort löschst, landet hier im Papierkorb. Was du hier umsortierst oder löschst, bleibt so.'}):null,
-    h('div',{class:'lst'},
-      h('button',{class:'lrow',type:'button',id:'sprow',onclick:openSpace},h('span',{class:'li',style:'--c:#636366'},ico('box')),h('span',{text:'Speicher'}),h('small',{class:'lv',text:fsize([...S.files.values()].filter(f=>!S.pp.has(f.id)).reduce((a,f)=>a+f.size,0))}),ico('chev','chev')),
+/* ---------- Einstellungen: Speicher, Sicherung, Laptop, KI, Bilderkennung, Code und Aussehen an einem Ort ---------- */
+function renderSet(){
+  const box=$('#set-body');if(!box)return;resetIO();setAmb(null);
+  const L=allLive(),total=L.reduce((a,f)=>a+f.size,0),pend=L.filter(f=>!f.bk),ps=pend.reduce((a,f)=>a+f.size,0);
+  const card=(id,title,...rows)=>{const r=rows.filter(Boolean);return r.length?h('div',{class:'panel gls setp',id},h('h3',{text:title}),h('div',{class:'lst'},...r)):null;};
+  box.replaceChildren(...[
+    h('div',{class:'hd'},h('h1',{text:'Einstellungen'})),
+    h('div',{class:'panel gls setp',id:'set-sp'},
+      h('h3',{text:'Speicher und Sicherung'}),
+      h('p',{text:plural(L.length,'Datei','Dateien')+' auf diesem '+DEV+', zusammen '+fsize(total)+(S.est&&S.est.quota?', noch etwa '+fsize(Math.max(0,S.est.quota-S.est.usage))+' frei':'')+'.'}),
+      h('p',{id:'bkinfo',text:'Letzte Sicherung: '+(S.lastBackup?fdate(S.lastBackup):'noch nie')+(L.length?(pend.length?'. Noch nicht gesichert: '+plural(pend.length,'Datei','Dateien')+', '+fsize(ps):'. Alles ist gesichert'):'')+'. Wenn du die App löschst, sind ohne Sicherung auch die Dateien weg.'}),
+      h('div',{class:'row'},h('button',{class:'btn wh',type:'button',disabled:!L.length,onclick:startBackup},ico('archive'),'Sicherung erstellen'),h('label',{class:'btn',for:'fi-zip',onclick:extOpen},'Sicherung laden'),PAD||BIG()?h('label',{class:'btn',for:'fi-sync',id:'syncb',onclick:extOpen},ico('restore'),'Mit iPhone abgleichen'):null),
+      PAD||BIG()?h('p',{class:'muted',style:'margin:10px 0 0;font-size:13px',text:'Abgleichen: Wähle alle Sicherungsdateien vom iPhone aus iCloud Drive. Neue Fotos kommen dazu, was du auf dem iPhone umsortierst, wird übernommen, und was du dort löschst, landet hier im Papierkorb. Was du hier umsortierst oder löschst, bleibt so.'}):null,
+      h('div',{class:'lst'},h('button',{class:'lrow',type:'button',id:'sprow',onclick:openSpace},h('span',{class:'li',style:'--c:#636366'},ico('box')),h('span',{text:'Speicher'}),h('small',{class:'lv',text:fsize([...S.files.values()].filter(f=>!S.pp.has(f.id)).reduce((a,f)=>a+f.size,0))}),ico('chev','chev')))),
+    card('set-lk','Laptop und KI',srvRow(),kiRow()),
+    S.faecher.length?aiPanel():h('div',{class:'panel gls setp',id:'aip0'},h('h3',{text:'Bilderkennung'}),h('p',{text:'Leg zuerst Ordner an, dann schlägt die Erkennung beim Sortieren passende vor.'})),
+    card('set-sec','Sicherheit',
       h('button',{class:'lrow',type:'button',onclick:()=>openLock('old')},h('span',{class:'li',style:'--c:#5e5ce6'},ico('lock')),h('span',{text:'Code ändern'}),ico('chev','chev')),
+      S.faceAvail?h('button',{class:'lrow',type:'button',id:'facerow',role:'switch','aria-checked':S.face?'true':'false',onclick:()=>S.face?faceOff():faceOn()},h('span',{class:'li',style:'--c:#30d158'},ico('face')),h('span',{text:'Mit '+FID+' entsperren'}),h('span',{class:'tgl'+(S.face?' on':'')})):null),
+    card('set-app','Aussehen',
       h('button',{class:'lrow',type:'button',id:'mdrow',onclick:openMood},h('span',{class:'li',style:'--c:#ff375f'},ico('moon')),h('span',{text:'Stimmung'}),h('small',{class:'lv',text:mdSum()}),ico('chev','chev')),
-      S.faceAvail?h('button',{class:'lrow',type:'button',id:'facerow',role:'switch','aria-checked':S.face?'true':'false',onclick:()=>S.face?faceOff():faceOn()},h('span',{class:'li',style:'--c:#30d158'},ico('face')),h('span',{text:'Mit '+FID+' entsperren'}),h('span',{class:'tgl'+(S.face?' on':'')})):null,
-      bdgRow(),
-      srvRow(),
-      kiRow(),
-      h('button',{class:'lrow',type:'button',onclick:()=>{S.edit=true;window.scrollTo(0,0);renderFach();}},h('span',{class:'li',style:'--c:#ff9f0a'},ico('pencil')),h('span',{text:'Ordner bearbeiten'}),ico('chev','chev'))));
+      bdgRow())
+  ].filter(Boolean));
 }
+/* five tabs: if a word does not fit, the words get smaller, on a very narrow screen only the symbols stay */
+function fitTabs(){const tb=document.querySelector('.tabs');if(!tb)return;tb.classList.remove('tight','tighter','icons');
+  const over=()=>[...tb.querySelectorAll('.tab')].some(b=>b.scrollWidth>b.clientWidth+1);
+  for(const c of ['tight','tighter','icons']){if(!over())break;tb.classList.add(c);}}
+addEventListener('resize',()=>fitTabs());
+try{document.fonts&&document.fonts.ready.then(fitTabs);}catch(e){}
+setTimeout(fitTabs,0);
 function openFolder(id){let ch=false;for(const a of upOf(id))if(FOLD.delete(a))ch=true;if(ch)try{localStorage.setItem('ablage.fold',JSON.stringify([...FOLD]));}catch(e){}S.open=id;S.edit=false;S.selMode=false;S.selIds.clear();window.scrollTo(0,0);renderFach();drawSelbar();}
 function closeFolder(){S.open=null;S.selMode=false;S.selIds.clear();renderFach();drawSelbar();}
 function renderFolder(box){
@@ -6857,17 +6887,22 @@ function srcOf(id,pi){const W=pi==null?S.why:(S.pers[pi]&&S.pers[pi].why);const 
 function aiPanelBody(){
   const L=S.ready?allLive():[],inb=L.filter(isIn),ok=f=>{const a=EA.get(f.id);return !!a&&a.v===AIV;},done=L.filter(ok).length,di=inb.filter(ok).length;
   const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!L.length?'Noch keine Dateien.':done>=L.length?'Alle '+plural(L.length,'Datei ist','Dateien sind')+' erkannt.':di<inb.length?'Unsortierte zuerst: '+di+' von '+inb.length+' erkannt'+(AI.busy?' …':''):'Erkannt: '+done+' von '+plural(L.length,'Datei','Dateien')+(AI.busy?' …':'');
-  return [h('h3',{text:'Bilderkennung'}),aiWhoEl(),aiHitEl(),
+  /* tidy: what she does now and the switch first, how she works folded away */
+  const det=h('details',{class:'aidet',id:'aidet'},h('summary',null,'So arbeitet sie',ico('chev','chev')),
     h('p',{text:'Zählt die Personen, schaut sich jede vergrößert an und erkennt Haarfarbe, Haarlänge und Brille. Sie schaut gründlich, das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Mit „Erkennung“ auf dem Bild siehst du, was sie gesehen hat. Sie lernt mit: was du Blond oder Braun nennst, wo sie oft danebenliegt, und bei anderen Ordnern, wie deine Dateien darin aussehen („Gelernt“, nur wo das bei deinen sortierten Dateien nachweislich meistens stimmt). Läuft auf diesem Gerät oder, wenn verbunden, auf deinem Laptop. Deine Bilder gehen nirgends sonst hin. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
     AI.eng?h('p',{class:'muted',id:'aiwhere',text:'Rechnet gerade '+aiWhere()+'.'}):null,
     S.faecher.some(x=>norm(x.name)==='ort')||S.faecher.some(x=>norm(x.name)==='spiegel-selfie')?h('p',{text:'Sie schlägt auch Orte vor (Bett, Sofa, Bad, Küche, Auto) und ein Spiegel-Selfie, wenn sie ein Handy im Bild sieht. Draußen lernt sie aus deinen eigenen Beispielen.'}):null,
     womenRoot()?h('p',{text:'Im Ordnersystem für Frauen: Sieht sie eine Person, schlägt sie 1 Frau vor. Bei mehreren Personen wählst du, wie viele Frauen es sind, und was sie an Haaren und Brille sieht, ist dann nur ein Tipp. Wer Frau oder Mann ist und wie alt jemand ist, entscheidet sie nie.'}):null,
-    aiLite()?h('p',{class:'aist',text:AIPHONE?'Auf dem iPhone schaut sie sparsamer hin, damit der Speicher reicht: aus der Vorschau, ohne Spiegelbild und zweites Haarmodell.':'Auf diesem Gerät schaut sie sparsamer hin, weil die App beim Erkennen abgestürzt war.'}):null,
-    AI.off?h('p',{class:'aist',text:'Die Erkennung hat sich ausgeschaltet, weil die App zweimal beim Erkennen abgestürzt ist. Die Dateien, bei denen das passiert ist, lässt sie künftig aus.'}):null,
+    aiLite()?h('p',{class:'aist',text:AIPHONE?'Auf dem iPhone schaut sie sparsamer hin, damit der Speicher reicht: aus der Vorschau, ohne Spiegelbild und zweites Haarmodell.':'Auf diesem Gerät schaut sie sparsamer hin, weil die App beim Erkennen abgestürzt war.'}):null);
+  if(AIDET.open)det.open=true;det.addEventListener('toggle',()=>{AIDET.open=det.open;});
+  return [h('h3',{text:'Bilderkennung'}),aiWhoEl(),
     st?h('p',{class:'aist',id:'aist',text:st}):null,
+    AI.off?h('p',{class:'aist',text:'Die Erkennung hat sich ausgeschaltet, weil die App zweimal beim Erkennen abgestürzt ist. Die Dateien, bei denen das passiert ist, lässt sie künftig aus.'}):null,
     h('div',{class:'row'},h('button',{class:'btn'+(AI.on?'':' wh'),type:'button',id:'aib',onclick:()=>aiSet(!AI.on)},ico(AI.on?'x':'face'),AI.on?'Ausschalten':'Einschalten'),
-      AI.on&&AI.st==='err'?h('button',{class:'btn sm',type:'button',id:'aire',onclick:()=>{AI.st='off';AI.lastIn=0;aiKick(0);aiDraw();}},ico('restore'),'Nochmal'):null)];
+      AI.on&&AI.st==='err'?h('button',{class:'btn sm',type:'button',id:'aire',onclick:()=>{AI.st='off';AI.lastIn=0;aiKick(0);aiDraw();}},ico('restore'),'Nochmal'):null),
+    aiHitEl(),det];
 }
+const AIDET={open:false};
 function aiPanel(){if(!S.faecher.length)return null;return h('div',{class:'panel gls tplp',id:'aip'},...aiPanelBody());}
 function aiDraw(){const el=$('#aip');if(el)el.replaceChildren(...aiPanelBody().filter(Boolean));lpSync();}
 
@@ -6934,7 +6969,7 @@ window.addEventListener('pagehide',()=>{flushSettings();flushPurge();});
 /* ---------- Face ID (Passkey auf diesem iPhone) ---------- */
 const b64u=buf=>{let t='';for(const x of new Uint8Array(buf))t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;};
-async function faceCheck(){try{S.faceAvail=!!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(e){S.faceAvail=false;}if(S.faceAvail&&S.view==='fach'&&!S.open&&!S.edit&&!F.on)renderFach();}
+async function faceCheck(){try{S.faceAvail=!!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(e){S.faceAvail=false;}if(S.faceAvail&&S.view==='set'&&!F.on)renderSet();}
 async function faceOn(){
   try{
     extOpen();
@@ -6942,9 +6977,9 @@ async function faceOn(){
     S.ext=0;if(!cred)throw new Error('leer');
     S.face={id:b64u(cred.rawId)};await tx(['meta'],t=>t.objectStore('meta').put(S.face,'face'));tell('pin');buzz();toast(FID+' ist an');
   }catch(e){S.ext=0;toast(e&&e.name==='NotAllowedError'?FID+' wurde nicht eingerichtet':FID+' geht hier leider nicht');}
-  if(S.view==='fach')renderFach();
+  if(S.view==='set')renderSet();
 }
-async function faceOff(){S.face=null;try{await tx(['meta'],t=>t.objectStore('meta').delete('face'));}catch(e){}tell('pin');toast(FID+' ist aus');if(S.view==='fach')renderFach();}
+async function faceOff(){S.face=null;try{await tx(['meta'],t=>t.objectStore('meta').delete('face'));}catch(e){}tell('pin');toast(FID+' ist aus');if(S.view==='set')renderSet();}
 async function faceUnlock(auto){
   if(!S.face||L.faceBusy||L.mode!=='unlock'||$('#lock').hidden||S.unlocked)return;L.faceBusy=true;
   try{
@@ -7013,19 +7048,19 @@ function drawMsg(){
 function setView(v){if(v!==S.view){S.selMode=false;S.selIds.clear();}S.view=v;try{localStorage.setItem('ablage.view',v);}catch(e){}window.scrollTo(0,0);render();}
 function render(){
   document.body.dataset.v=S.view;
-  for(const [k,id] of [['in','v-in'],['see','v-see'],['fach','v-fach'],['find','v-find'],['bin','v-bin']])$('#'+id).hidden=S.view!==k;
+  for(const [k,id] of [['in','v-in'],['see','v-see'],['fach','v-fach'],['find','v-find'],['bin','v-bin'],['set','v-set']])$('#'+id).hidden=S.view!==k;
   document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view?'page':'false'));
-  {const ti=['in','see','fach','bin'].indexOf(S.view),tb=document.querySelector('.tabs');tb.style.setProperty('--ti',String(Math.max(0,ti)));tb.classList.toggle('noti',ti<0);if(!tb.classList.contains('ready'))requestAnimationFrame(()=>requestAnimationFrame(()=>tb.classList.add('ready')));}
+  {const ti=['in','see','fach','bin','set'].indexOf(S.view),tb=document.querySelector('.tabs');tb.style.setProperty('--ti',String(Math.max(0,ti)));tb.classList.toggle('noti',ti<0);if(!tb.classList.contains('ready'))requestAnimationFrame(()=>requestAnimationFrame(()=>tb.classList.add('ready')));}
   $('#fnd').setAttribute('aria-current',S.view==='find'?'page':'false');
   homeGlow();updBadges();drawMsg();
-  if(S.view==='in')renderIn();else if(S.view==='see')renderSee();else if(S.view==='fach')renderFach();else if(S.view==='find')renderFind();else renderBin();
+  if(S.view==='in')renderIn();else if(S.view==='see')renderSee();else if(S.view==='fach')renderFach();else if(S.view==='find')renderFind();else if(S.view==='set')renderSet();else renderBin();
   sortVid();
   drawSelbar();
 }
 let glowK='';
 function homeGlow(){const cs=[...new Set(kidsOf(null).map(fa=>fa.color).filter(Boolean))],k=cs.slice(0,3).join();if(k===glowK)return;glowK=k;const a=document.documentElement;['--g1','--g2','--g3'].forEach((v,i)=>cs[i]?a.style.setProperty(v,cs[i]):a.style.removeProperty(v));}
 function updBadges(){const n=S.ready?inbox().length:0,bd=$('#badge');bd.hidden=!n;bd.textContent=n>999?'999+':n;}
-async function refreshEst(){try{if(navigator.storage&&navigator.storage.estimate)S.est=await navigator.storage.estimate();}catch(e){}if(S.view==='fach'&&!S.open&&!S.edit&&!F.on)renderFach();}
+async function refreshEst(){try{if(navigator.storage&&navigator.storage.estimate)S.est=await navigator.storage.estimate();}catch(e){}if(S.view==='set'&&!F.on)renderSet();}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist();}catch(e){}}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{buzz();const v=b.dataset.v;if(v===S.view){if(v==='fach'){S.open=null;S.edit=false;}if(v==='bin')S.bin='deck';if(v==='see')SEE.sub=null;}setView(v);}));
 $('#fnd').addEventListener('click',()=>{buzz();setView('find');});
@@ -9641,7 +9676,7 @@ function kiOpen(){
   clearInterval(KIS.iv);KIS.iv=setInterval(()=>{if(document.visibilityState==='visible'&&PL.id==='kip')kiLoad();},4000);
 }
 async function kiLoad(){
-  if(!srvReady()){KIS.err='Verbinde zuerst den Laptop unter Ordner › Laptop.';kiDraw();return;}
+  if(!srvReady()){KIS.err='Verbinde zuerst den Laptop unter Einstellungen › Laptop.';kiDraw();return;}
   try{const r=await srvJ('/api/ki',{},15000);KIS.st=r;KIS.err='';XL.sum=Object.assign({},XL.sum,{p:r.phase});xKeep(r.items||[]);}
   catch(e){KIS.err=e&&e.nf?'Der Laptop braucht dafür noch ein Update. Er holt es sich innerhalb einer Stunde von selbst.':String(e&&e.message||'Fehler')+'. Ist der Laptop an?';}
   kiDraw();
@@ -9805,7 +9840,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
