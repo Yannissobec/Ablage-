@@ -6006,14 +6006,19 @@ function ivSel(q){
 function ivDrop(q){const ids=new Set(q.opts.map(o=>o.id)),LN=lineage(),inQ=x=>ids.has(x)||(LN.get(x)||[]).some(a=>ids.has(a));
   for(const x of [...S.ais])if(inQ(x))S.ais.delete(x);for(const x of [...S.soft])if(inQ(x))S.soft.delete(x);}
 /* a tap ticks or unticks; nothing jumps on by itself, the big Weiter does that */
+/* one tap picks the answer and goes on to the next question. Where several answers can be true at once, the question stays, and Weiter goes on */
+const ivMulti=q=>{if(q.key==='~plain')return true;const fa=fachById(q.key);return !!fa&&['nackt zu sehen','was passiert','ansicht','haut','stoff'].map(norm).includes(norm(fa.name));};
+function ivAuto(q){const k=qk(q),id=IV.for;setTimeout(()=>{const qs=ivList(),c=qs[IV.i];if(IV.for!==id||!c||qk(c)!==k)return;IV.i++;IV.anim=1;renderIn();},180);}
 function ivPick(q,o){
   const H=S.hard,LN=lineage();buzz();IV.touch=true;
-  if(q.kind==='yn'){const was=H.has(o.id);for(const x of q.opts)H.delete(x.id);ivDrop(q);if(!was)pickF(o.id,H);renderIn();return;}
-  const s=ivSel(q);
-  if(H.has(o.id))H.delete(o.id);
-  else if(s.sug.includes(o.id))sugOff(o.id);   /* ticked by itself: one tap takes it away */
-  else{pickF(o.id,H);S.hint.delete(o.id);}   /* your own pick adds to what is there; nothing else goes away */
-  renderIn();
+  if(q.kind==='yn'){const was=H.has(o.id);for(const x of q.opts)H.delete(x.id);ivDrop(q);if(!was)pickF(o.id,H);renderIn();if(!was)ivAuto(q);return;}
+  const s=ivSel(q),multi=ivMulti(q);
+  /* your own pick: a second tap takes it away again */
+  if(H.has(o.id)){H.delete(o.id);if(s.sug.includes(o.id))sugOff(o.id);renderIn();return;}
+  /* a tap on what she ticked by herself means: yes, that is right. Another answer instead means her tick was wrong */
+  if(!multi)for(const x of s.sug)if(x!==o.id&&!(LN.get(x)||[]).includes(o.id))sugOff(x);
+  pickF(o.id,H);S.hint.delete(o.id);
+  renderIn();if(!multi)ivAuto(q);
 }
 function ivGate(q,yes){
   const P=ivSet(q.pi),H=P?P.ids:S.hard,X=q.gate,LN=lineage(),inX=x=>(LN.get(x)||[x]).includes(X.id),nk=q.key+'|'+q.pi;buzz();IV.touch=true;
