@@ -2370,6 +2370,9 @@ img.bqin{animation:bqSharp .48s var(--out)}
 @media(orientation:landscape) and (max-height:540px){
   .sortv.iv>.zrow{display:none}
 }
+/* Raster: liegt schon in einer anderen Antwort dieser Frage */
+.rqt.oth::after{box-shadow:inset 0 0 0 3px #ffd60a}
+.rqt.oth.on::after{box-shadow:inset 0 0 0 3px #ffd60a,inset 0 0 0 7px var(--ok)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -2648,7 +2651,8 @@ function lineage(){const P=new Map(S.faecher.map(fa=>[fa.id,fa.p||null])),m=new 
 function upOf(id){const o=[];let fa=fachById(id),n=0;while(fa&&fa.p&&n++<MAXD+2){fa=fachById(fa.p);if(fa)o.push(fa.id);}return o;}
 function subOf(id){const o=[],st=[id];while(st.length){const x=st.pop();for(const fa of S.faecher)if(fa.p===x&&!o.includes(fa.id)){o.push(fa.id);st.push(fa.id);}}return o;}
 const pathName=id=>[...upOf(id).reverse(),id].map(x=>fachById(x)).filter(Boolean).map(fa=>fa.name).join(' › ');
-const inTree=(f,id,LN)=>f.folders.some(x=>{const l=LN.get(x);return !!l&&l.includes(id);});
+/* what you put into a folder in the grid counts there at once, also while the file still waits in Sortieren for its other questions */
+const inTree=(f,id,LN)=>f.folders.some(x=>{const l=LN.get(x);return !!l&&l.includes(id);})||(!!f.pre&&f.pre.some(x=>{const l=LN.get(x);return !!l&&l.includes(id);}));
 /* when sorting: what is chosen further down makes the folder above superfluous */
 function minSel(ids){const LN=lineage();return ids.filter(id=>!ids.some(x=>x!==id&&(LN.get(x)||[]).includes(id)));}
 const live=f=>!f.trash&&!S.pp.has(f.id);
@@ -2664,7 +2668,7 @@ const allLive=()=>[...S.files.values()].filter(live);
 const inbox=()=>allLive().filter(f=>!valid(f).length).sort((a,b)=>a.date-b.date||a.added-b.added);
 function listFor(id){const L=allLive();if(id==='in')return L.filter(f=>!valid(f).length).sort(byNew);if(id==='fav')return L.filter(f=>f.fav).sort(byNew);const LN=lineage();return L.filter(f=>inTree(f,id,LN)).sort(byNew);}
 const trashList=()=>[...S.files.values()].filter(f=>f.trash&&!S.pp.has(f.id)).sort((a,b)=>b.trash-a.trash);
-function counts(){const c={in:0,fav:0},LN=lineage();for(const f of S.files.values()){if(!live(f))continue;const all=new Set();for(const id of f.folders){const l=LN.get(id);if(l)for(const a of l)all.add(a);}if(!all.size)c.in++;for(const id of all)c[id]=(c[id]||0)+1;if(f.fav)c.fav++;}return c;}
+function counts(){const c={in:0,fav:0},LN=lineage();for(const f of S.files.values()){if(!live(f))continue;const all=new Set();for(const id of f.folders){const l=LN.get(id);if(l)for(const a of l)all.add(a);}if(!all.size)c.in++;for(const id of f.pre||[]){const l=LN.get(id);if(l)for(const a of l)all.add(a);}for(const id of all)c[id]=(c[id]||0)+1;if(f.fav)c.fav++;}return c;}
 const HAP=(()=>{if(!isIOS)return null;try{const l=document.createElement('label');l.setAttribute('aria-hidden','true');l.style.display='none';const i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;l.append(i);document.body.append(l);return l;}catch(e){return null;}})();
 function buzz(){try{if(navigator.vibrate)navigator.vibrate(10);else if(HAP)HAP.click();}catch(e){}}
 function extOpen(){S.ext=Date.now();}
@@ -3330,7 +3334,7 @@ function drawFS(){
   $('#fs-list').replaceChildren(...order.map(([fa,d])=>{const n=files.filter(f=>f.folders.includes(fa.id)).length,st=n===0?'false':n===files.length?'true':'mixed';
     return h('button',{class:'tg',type:'button',role:'checkbox','aria-checked':st,style:fvars(fa)+(d?';margin-left:'+(d*20)+'px;width:calc(100% - '+(d*20)+'px)':''),'data-f':fa.id,onclick:()=>{setFolder(files,fa.id,st!=='true');drawFS();}},h('span',{class:'te',text:fa.emoji}),h('span',{class:'tn',text:fa.name}),h('span',{class:'tk'},st==='true'?ico('check'):null));}));
 }
-function setFolder(files,fid,add){buzz();for(const f of files){const has=f.folders.includes(fid);if(add&&!has){f.folders.push(fid);learnF(f,fid,1);if(!f.sorted)f.sorted=Date.now();}else if(!add&&has){f.folders=f.folders.filter(x=>x!==fid);learnF(f,fid,-1);}}const PPf=ppSet().has(fid);for(const f of files){if(f.people&&PPf){if(add){if(!f.people.some(p=>p.ids.includes(fid)))f.people[0].ids.push(fid);}else{for(const p of f.people)p.ids=p.ids.filter(x=>x!==fid);const pp=normPeople(f.people);if(pp)f.people=pp;else delete f.people;}}if(!manualOf(f).length)f.folders=f.folders.filter(id=>!(fachById(id)||{}).auto);else autoAdd(f);}saveMany(files);S.fsChanged=true;}
+function setFolder(files,fid,add){buzz();for(const f of files){const has=f.folders.includes(fid);if(add&&!has){f.folders.push(fid);learnF(f,fid,1);if(!f.sorted)f.sorted=Date.now();}else if(!add&&has){f.folders=f.folders.filter(x=>x!==fid);learnF(f,fid,-1);}if(!add&&f.pre&&f.pre.includes(fid)){f.pre=f.pre.filter(x=>x!==fid);if(!f.pre.length)delete f.pre;}}const PPf=ppSet().has(fid);for(const f of files){if(f.people&&PPf){if(add){if(!f.people.some(p=>p.ids.includes(fid)))f.people[0].ids.push(fid);}else{for(const p of f.people)p.ids=p.ids.filter(x=>x!==fid);const pp=normPeople(f.people);if(pp)f.people=pp;else delete f.people;}}if(!manualOf(f).length)f.folders=f.folders.filter(id=>!(fachById(id)||{}).auto);else autoAdd(f);}saveMany(files);S.fsChanged=true;}
 function fsClosed(){if(!S.fsChanged)return;S.fsChanged=false;if(S.selMode){S.selMode=false;S.selIds.clear();}toast('Ordner gespeichert');if(F.on)overlay();else render();}
 function fsAdd(){const fa=addFach($('#fs-new').value,true);if(!fa)return;$('#fs-new').value='';const files=(S.fsIds||[]).map(id=>S.files.get(id)).filter(Boolean);setFolder(files,fa.id,true);drawFS();}
 
@@ -8155,15 +8159,21 @@ const rqOpts=q=>q.kind==='gate'?[q.gate]:q.opts;
 /* a question counts as answered by a folder of its own, or by an answer given earlier in the grid */
 function rqHas(f,q,LN){const ids=new Set(rqOpts(q).map(o=>o.id)),all=[...f.folders,...(f.pre||[])];
   return all.some(x=>(LN.get(x)||[]).some(a=>ids.has(a)));}
-function rqPool(q){const LN=lineage(),seen=RQ.seen.get(RQ.opt)||new Set(),src=RQ.all?allLive().sort(byNew):inbox();return src.filter(f=>!seen.has(f.id)&&!rqHas(f,q,LN));}
+/* already in this very answer (or further down in it): not shown again */
+function rqIn(f,opt,LN){return [...f.folders,...(f.pre||[])].some(x=>(LN.get(x)||[]).includes(opt));}
+/* in another answer of the same question: which one, for the yellow border */
+function rqOther(f,q,opt,LN){const all=[...f.folders,...(f.pre||[])];for(const o of rqOpts(q)){if(o.id===opt)continue;if(all.some(x=>(LN.get(x)||[]).includes(o.id)))return o.name;}return '';}
+function rqPool(q){const LN=lineage(),seen=RQ.seen.get(RQ.opt)||new Set(),src=RQ.all?allLive().sort(byNew):inbox();return src.filter(f=>!seen.has(f.id)&&!rqIn(f,RQ.opt,LN));}
 /* how sure the picture recognition is that this answer fits; learned guesses stay out here */
 function rqScore(f,opt){let m=0;for(const [id,c0,src,tip] of aiCands(f,true)){if(id!==opt)continue;const v=Math.min(tip?SUG_PRE-.01:.99,c0*aiTrust(id));if(v>m)m=v;}return m;}
 function rqFill(){
   const q=rqQ();if(!q){RQ.on=false;return;}
-  const pool=rqPool(q),sc=new Map(pool.map(f=>[f.id,rqScore(f,RQ.opt)]));
-  const top=pool.filter(f=>sc.get(f.id)>=SUG_TIP),rest=pool.filter(f=>sc.get(f.id)<SUG_TIP);
-  RQ.page=top.concat(rest).slice(0,RQN()).map(f=>f.id);RQ.left=pool.length;
-  RQ.sug=new Map(RQ.page.map(id=>[id,sc.get(id)]));RQ.sel=new Set(RQ.page.filter(id=>sc.get(id)>=SUG_PRE));
+  const LN=lineage(),pool=rqPool(q),sc=new Map(pool.map(f=>[f.id,rqScore(f,RQ.opt)])),oth=new Map(pool.map(f=>[f.id,rqOther(f,q,RQ.opt,LN)]));
+  /* first what has no answer here yet, then what already lies in another answer; what the recognition finds comes first in each */
+  const grp=(t,o)=>pool.filter(f=>(sc.get(f.id)>=SUG_TIP)===t&&!!oth.get(f.id)===o);
+  RQ.page=[...grp(true,false),...grp(true,true),...grp(false,false),...grp(false,true)].slice(0,RQN()).map(f=>f.id);RQ.left=pool.length;
+  RQ.sug=new Map(RQ.page.map(id=>[id,sc.get(id)]));RQ.oth=new Map(RQ.page.filter(id=>oth.get(id)).map(id=>[id,oth.get(id)]));
+  RQ.sel=new Set(RQ.page.filter(id=>sc.get(id)>=SUG_PRE&&!oth.get(id)));
 }
 function rqOpen(q){
   if(!q||q.kind==='who')return;const os=rqOpts(q),s=ivSel(q),pre=os.find(o=>s.chosen.includes(o.id)||s.sug.includes(o.id));
@@ -8177,7 +8187,7 @@ function rqApply(){
   const q=rqQ(),opt=RQ.opt,fa=fachById(opt);if(!q||!fa)return;
   const LN=lineage(),up=(LN.get(opt)||[]).slice(1),ids=RQ.page.filter(id=>RQ.sel.has(id)),fs=[],u=[],page=RQ.page.slice();
   for(const id of ids){const f=S.files.get(id);if(!f||!live(f))continue;u.push(snap(f));
-    /* what waits in Sortieren keeps the answer for its interview; what is already filed gets the folder at once */
+    /* what waits in Sortieren is in the folder at once and keeps the answer ticked for its other questions; what is already filed gets the folder at once */
     if(isIn(f)){f.pre=[...new Set([...(f.pre||[]).filter(x=>!up.includes(x)),opt])];}
     else{f.folders=[...f.folders.filter(x=>!up.includes(x)),...(f.folders.includes(opt)?[]:[opt])];learnF(f,opt,1);autoAdd(f);}
     fs.push(f);}
@@ -8206,12 +8216,12 @@ function rqRender(box){
       h('button',{class:'btn wh',type:'button',id:'rqback',onclick:rqClose},'Zurück zum Sortieren')));
     box.replaceChildren(h('div',{class:'rqv'},...out.filter(Boolean)));return;}
   const ids=RQ.page.slice();
-  const tile=(id,i)=>{const f=S.files.get(id);if(!f)return null;const on=RQ.sel.has(id),sg=RQ.sug.get(id)||0;
-    return h('button',{class:'rqt'+(on?' on':''),type:'button','data-id':id,'aria-pressed':on?'true':'false','aria-label':(isVid(f)?'Video':'Foto')+(sg>=SUG_TIP?', die Erkennung meint: passt':'')+'. Gedrückt halten zum Ansehen',onclick:()=>rqPick(id),onpointerdown:e=>rqHold(e,ids,i)},
+  const tile=(id,i)=>{const f=S.files.get(id);if(!f)return null;const on=RQ.sel.has(id),sg=RQ.sug.get(id)||0,ot=(RQ.oth&&RQ.oth.get(id))||'';
+    return h('button',{class:'rqt'+(on?' on':'')+(ot?' oth':''),type:'button','data-id':id,'aria-pressed':on?'true':'false','aria-label':(isVid(f)?'Video':'Foto')+(ot?', liegt schon in „'+ot+'“':'')+(sg>=SUG_TIP?', die Erkennung meint: passt':'')+'. Gedrückt halten zum Ansehen',title:ot?'Liegt schon in „'+ot+'“':null,onclick:()=>rqPick(id),onpointerdown:e=>rqHold(e,ids,i)},
       lazyImg(f),isVid(f)?h('span',{class:'vd'},ico('play'),f.dur?fdur(f.dur):''):null,
       sg>=SUG_TIP?h('span',{class:'rqs'+(sg>=SUG_PRE?'':' tip'),title:sg>=SUG_PRE?'Erkannt':'Unsicher erkannt'},ico('eye')):null,h('span',{class:'rqk'},ico('check')));};
   out.push(h('div',{class:'rqg',role:'group','aria-label':'Bilder zum Antippen'},...ids.map(tile).filter(Boolean)));
-  out.push(h('div',{class:'rqf'},h('p',{class:'rqn',text:(RQ.left>ids.length?'Noch '+(RQ.left-ids.length)+' danach. ':'')+'Antippen, was passt. Der Rest kommt bei der nächsten Antwort wieder.'}),
+  out.push(h('div',{class:'rqf'},h('p',{class:'rqn',text:(RQ.left>ids.length?'Noch '+(RQ.left-ids.length)+' danach. ':'')+'Antippen, was passt. Der Rest kommt bei der nächsten Antwort wieder.'+(ids.some(id=>RQ.oth&&RQ.oth.get(id))?' Gelb umrandet: liegt schon in einer anderen Antwort dieser Frage.':'')}),
     h('button',{class:'go rqok',type:'button',id:'rqok',onclick:rqApply})));
   box.replaceChildren(h('div',{class:'rqv'},...out.filter(Boolean)));rqFoot();requestAnimationFrame(fitLayout);
 }
@@ -10313,7 +10323,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
