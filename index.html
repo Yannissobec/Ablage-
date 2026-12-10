@@ -9130,7 +9130,7 @@ setTimeout(()=>srvRun(Date.now()-SRV.last>60000),5000);
 
 /* ---------- Laptop-Modus: dieselbe App läuft unsichtbar auf dem Laptop und erkennt dort alles ---------- */
 /* ---------- Erkennung auf dem Laptop: alles, was sich im Bild sehen lässt (CLIP). Sie sieht das ganze Bild und seine Teile an, das Handy liest daraus Vorschläge in Grün, Gelb, Rot ---------- */
-const ZSV=4,TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
+const ZSV=5,TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
 /* which eyes the laptop uses: the sharpest that it can carry and that is quick enough, otherwise the next */
 const ZSPLAN=[{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'fp32',tag:'L336f',max:7000},{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'q8',tag:'L336q',max:9000},{id:'Xenova/clip-vit-large-patch14',px:224,dt:'q8',tag:'L224q'}];
 /* what the laptop looks for. p: your folder, id: short name of the question
@@ -9145,7 +9145,7 @@ const P_=s=>Array.isArray(s)?s:[s];
 const ZSG=[
   {id:'hm',int:1,k:'pres',v:'S',all:1,o:[['mensch',['a photo of a person','a photo of people','a photo of a human body','a nude photo of a person','a close-up of human skin and body'],['a photo of an object','a landscape photo with nobody in it','a screenshot with text','a photo of an animal','a photo of food','a drawing or a cartoon','a photo of an empty room or a building']]]},
   {id:'pc',int:1,k:'one',v:'F',o:[['1',['a photo of one person alone','a solo photo of a single person']],['2',['a photo of two people together','a photo of a couple, two people']],['3',['a photo of three people together']],['4',['a photo of a group of four or more people']]],x:[]},
-  {id:'gs',p:'Gesicht zu sehen',k:'yn',v:'S',o:[['Ja',['a photo showing the face of a person','a portrait with the face clearly visible','a person looking at the camera, face visible'],['a photo of a body with the head out of the frame','a person seen from behind, face hidden','a close-up of a body part','a person hiding the face']]]},
+  {id:'gs',p:'Gesicht zu sehen',k:'yn',v:'S',o:[['Ja',['a photo showing the face of a person','a portrait with the face clearly visible','a person looking at the camera, face visible'],['a photo of a body with the head out of the frame','a person seen from behind, face hidden']]]},
   {id:'ort',p:'Ort',k:'one',v:'S',all:1,o:[
     ['Bett',['a person on a bed','a photo taken on a bed with sheets and pillows','in bed, in a bedroom']],
     ['Sofa',['a person on a sofa','a photo taken on a couch with cushions in a living room']],
@@ -9200,14 +9200,14 @@ const ZSG=[
     ['Amateur',['an amateur photo taken with a smartphone at home','a casual homemade snapshot']],
     ['Professionell',['a professional photo shoot with perfect lighting','a high-end studio production','a glossy magazine photo']]],x:[]},
   {id:'po',p:'Pose',k:'one',v:'B',o:[
-    ['Stehend',['a person standing upright','a standing person']],
-    ['Sitzend',['a person sitting','a person seated on a chair, a bed or the floor']],
-    ['Liegend',['a person lying down','a person lying on the back or on the stomach']],
+    ['Stehend',['a person standing upright','a standing person, full length']],
+    ['Sitzend',['a person sitting','a person seated on a chair, a bed or the floor','a person sitting with the legs apart']],
+    ['Liegend',['a person lying down','a person lying on a bed or on the floor','a person reclining on the back']],
     ['Kniend',['a person kneeling upright on the knees']],
     ['Auf allen Vieren',['a person on all fours','a person on hands and knees']],
     ['Hockend',['a person squatting','a person crouching down']]],
-    x:['a close-up where the pose of the body can not be seen','a person bending over forward']},
-  {id:'ex',p:'Ausdruck',k:'one',v:'C',face:1,o:[
+    x:['a close-up where the pose of the body can not be seen']},
+  {id:'ex',p:'Ausdruck',k:'one',v:'C',face:1,weak:1,o:[
     ['Lächelt',['a smiling face','a person with a gentle smile']],
     ['Lacht',['a person laughing','a laughing face with an open mouth and teeth showing']],
     ['Ernst',['a serious face','a person with a neutral serious expression']],
@@ -9289,11 +9289,11 @@ const ZSG=[
     ['Bunt',['a person wearing colorful patterned clothing','a multicolored outfit']]],
     x:['a naked body with no clothing','a person wearing grey, beige or green clothing']},
   {id:'wp',p:'Was passiert',k:'multi',v:'F',mx:1,o:[
-    ['Posieren',['a person posing alone for the camera','a solo glamour or nude pose']],
+    ['Posieren',['a person posing alone for the camera','a solo nude pose','a person alone showing the body to the camera']],
     ['Selbstbefriedigung',['a person masturbating','a person touching the own genitals with the hand']],
-    ['Oral',['oral sex','a person performing oral sex on a partner']],
-    ['Sex',['a couple having sex','sexual intercourse between two people']],
-    ['Anal',['a couple having anal sex','anal penetration']],
+    ['Oral',['oral sex between two people','a person performing oral sex on a partner']],
+    ['Sex',['two people having sex','sexual intercourse between two people']],
+    ['Anal',['two people having anal sex','anal intercourse between two people']],
     ['Spielzeug',['a person using a sex toy','a dildo or a vibrator in use']],
     ['Küssen',['two people kissing','a kiss on the lips']],
     ['Ausziehen',['a person undressing','a person taking off a bra or pulling down panties']],
@@ -9563,6 +9563,8 @@ function aiZsCand(a,cand,id){
   if(!a||a.zsv!==ZSV||!a.zl||typeof a.zl!=='object')return;
   const C=zsCal(),P=zsProbs(a,id),pOf=(gid,nm)=>{const g=ZSGI.get(gid),p=P[gid];if(!g||!p)return 0;const j=g.o.findIndex(o=>norm(o[0])===norm(nm));return j<0?0:p[j];};
   const person=a.n>0||!P.hm||P.hm[0]>=.35,face=a.nf>0||!!(P.gs&&P.gs[0]>=.5);
+  /* someone alone: what needs two people is not suggested */
+  if(P.wp&&(a.n===1||(!a.n&&P.pc&&P.pc[0]>=.6))){const G=ZSGI.get('wp');G.o.forEach((o,j)=>{if(['Oral','Sex','Anal','Küssen','Massage'].includes(o[0]))P.wp[j]=0;});}
   /* what the counting and hair models already answered stays theirs */
   const have=new Set(cand.map(x=>(fachById(x[0])||{}).p).filter(Boolean)),CC={g:.9,y:.66,r:.5};
   const push=(fid,p,lv)=>{if(fid&&lv)cand.push([fid,CC[lv],'ai',0,Math.round(p*100)/100]);};
