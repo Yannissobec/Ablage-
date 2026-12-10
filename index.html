@@ -9150,6 +9150,7 @@ const ZSPLAN=[{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'fp32',tag:'L336
    all: also without a person; face: only with a face; need / not: only when that other answer fits (or does not)
    weak: a matter of judgement, never ticked by itself before she has learned from you; rare: few pictures have it
    mx: in a video, once is enough; int: only for her own use, no folder
+   mute: her own guess is not reliable here (sizes, shapes): she says nothing until you have answered that question eight times, then she goes by your answers
    never: age, who someone is, whether someone is a man or a woman */
 const P_=s=>Array.isArray(s)?s:[s];
 const ZSG=[
@@ -9252,18 +9253,18 @@ const ZSG=[
     ['Vagina',['a photo showing an exposed vulva','an explicit nude photo with a visible vagina'],['a person wearing panties','a crotch covered by clothing or by a hand','a photo showing only the upper body','a nude upper body, cropped at the waist','a person with the legs closed, the genitals hidden','a nude person seen from behind with the legs together','a photo of a face']],
     ['Po',['a photo showing a bare butt','naked buttocks'],['a butt covered by panties or clothing','a person seen from the front','a nude person seen from the front','a photo showing only the upper body','a nude upper body, cropped at the waist','a photo of a face']],
     ['Anus',['an explicit photo showing an exposed anus','spread buttocks with the anus visible'],['a bare butt with closed cheeks','a person seen from the front','a butt covered by clothing','a photo showing only the upper body','a photo of a face']]]},
-  {id:'bg',p:'Brustgröße',k:'one',v:'B',weak:1,need:['nz','Brüste',.5],o:[
+  {id:'bg',p:'Brustgröße',k:'one',v:'B',weak:1,mute:1,need:['nz','Brüste',.5],o:[
     ['Klein',['a nude person with small breasts','a topless person with a small flat chest']],['Mittel',['a nude person with medium sized breasts','a topless person with average sized breasts']],
     ['Groß',['a nude person with large breasts','a topless person with big full breasts']],['Sehr groß',['a nude person with very large breasts','a topless person with huge heavy breasts']]],x:[]},
   {id:'ir',p:'Intimrasur',k:'one',v:'D',weak:1,need:['nz','Vagina',.5],o:[
     ['Rasiert',['a completely shaved pubic area','smooth hairless genitals']],['Gestutzt',['neatly trimmed short pubic hair','a small strip of pubic hair']],['Behaart',['a full bush of natural pubic hair','hairy unshaved genitals']]],
     x:['a photo where the pubic area is not visible']},
-  {id:'pf',p:'Po-Form',k:'one',v:'B',weak:1,need:['nz','Po',.5],o:[
+  {id:'pf',p:'Po-Form',k:'one',v:'B',weak:1,mute:1,need:['nz','Po',.5],o:[
     ['Klein',['a nude person with a small flat butt','a small narrow bare butt']],['Rund',['a nude person with a round firm butt','a round bare bubble butt']],['Groß',['a nude person with a very large wide butt','big heavy bare buttocks']]],x:[]},
   {id:'ha',p:'Haut',k:'pres',v:'D',rare:1,o:[
     ['Nass',['a person with wet skin covered in water drops','a wet body under the shower','wet hair and dripping skin'],['a person with dry skin','a nude person with dry skin','a photo of a person']],
     ['Geölt',['a body glistening with oil','shiny oiled skin'],['a person with matte dry skin','a nude person with matte dry skin','a photo of a person']]]},
-  {id:'fi',p:'Figur',k:'one',v:'B',weak:1,o:[
+  {id:'fi',p:'Figur',k:'one',v:'B',weak:1,mute:1,o:[
     ['Schlank',['a slim slender person','a person with a thin body','a nude person with a slim thin body']],['Sportlich',['an athletic fit person','a person with a toned sporty body','a nude person with an athletic toned body']],
     ['Kurvig',['a curvy person with wide hips','an hourglass figure with full curves','a nude person with a curvy body']],['Muskulös',['a very muscular person','a bodybuilder physique','a nude person with a very muscular body']],
     ['Kräftig',['a heavyset plus-size person','a chubby person with a big belly','a nude person with a heavy plus-size body']]],
@@ -9581,7 +9582,7 @@ function aiZsCand(a,cand,id){
   const push=(fid,p,lv)=>{if(fid&&lv)cand.push([fid,CC[lv],'ai',0,Math.round(p*100)/100]);};
   for(const g of ZSG){
     if(g.int)continue;const cal=C.g.get(g.id),p=P[g.id];if(!cal||!p)continue;
-    if(!g.all&&!person)continue;if(g.face&&!face)continue;
+    if(!g.all&&!person)continue;if(g.face&&!face)continue;if(g.mute&&cal.nl<8)continue;
     if(g.id==='gs'&&a.n>=1&&(a.c||0)>=SUG_TIP)continue;
     if(g.need&&P_(g.need[1]).reduce((s,nm)=>s+pOf(g.need[0],nm),0)<(g.need[2]||.5))continue;
     if(g.not&&pOf(g.not[0],g.not[1])>=g.not[2])continue;
