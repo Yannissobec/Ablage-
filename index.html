@@ -9449,8 +9449,8 @@ const A={files:o=>{api++;return call('files',o||{});},folders:()=>{api++;return 
  load:k=>call('load',{k:String(k)}).then(v=>{try{return v==null?null:JSON.parse(v);}catch(e){return null;}}),
  toast:t=>{post({t:'toast',d:{t:String(t).slice(0,140)}});},ready:()=>{if(!rdy){rdy=true;post({t:'ready'});}},close:()=>post({t:'close'})};
 Object.defineProperty(window,'ablage',{value:Object.freeze(A),writable:false});
-const rep=m=>{errs++;post({t:'err',d:{m:String(m||'Fehler').slice(0,300)}});};
-addEventListener('error',e=>{if(e.target&&e.target!==window)return;rep(e.message);});
+const rep=(m,l)=>{errs++;post({t:'err',d:{m:String(m||'Fehler').slice(0,300),l:l|0}});};
+addEventListener('error',e=>{if(e.target&&e.target!==window)return;rep(e.message,e.lineno);});
 addEventListener('unhandledrejection',e=>{const r=e.reason;rep(r&&r.message||r);});
 const vis=el=>{const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&r.bottom>0&&r.right>0&&r.top<innerHeight*2&&getComputedStyle(el).visibility!=='hidden';};
 function probe(){const b=document.body;if(!b)return {el:0};const all=[...b.querySelectorAll('*')],bgi=x=>{try{return /blob:/.test(getComputedStyle(x).backgroundImage);}catch(e){return false;}};
@@ -9511,7 +9511,7 @@ function xHostMsg(fr,X){return async e=>{
       case 'toast':if(!X.fake)toast(String(m.d&&m.d.t||'').slice(0,140));return;
       case 'ready':if(X.onReady)X.onReady();return;
       case 'close':if(X.onClose)X.onClose();return;
-      case 'err':if(X.onErr)X.onErr(String(m.d&&m.d.m||'Fehler'));return;
+      case 'err':if(X.onErr)X.onErr(String(m.d&&m.d.m||'Fehler'),+(m.d&&m.d.l)||0);return;
       case 'probe':case 'poked':if(X.onProbe)X.onProbe(m.t,m.d);return;
     }
   }catch(err){reply(null,String(err&&err.message||err));}
@@ -9532,7 +9532,9 @@ const xWait=ms=>new Promise(r=>setTimeout(r,ms));
 async function xTest(html){
   const fake=await xFake(),R={errs:[],ready:false,probe:null,poked:null};
   const fr=h('iframe',{sandbox:'allow-scripts',style:'position:fixed;left:0;top:0;width:390px;height:780px;border:0;background:#000'});
-  const X={id:'test',fake,calls:{files:0,folders:0,thumb:0,full:0,save:0,load:0},onReady:()=>{R.ready=true;},onErr:m=>{R.errs.push(m);},onProbe:(t,d)=>{R[t==='probe'?'probe':'poked']=d||{};}};
+  /* a line in the page minus the lines in front of the extra is the line in the extra itself */
+  const off=xDoc('').split('\n').length-1;
+  const X={id:'test',fake,calls:{files:0,folders:0,thumb:0,full:0,save:0,load:0},onReady:()=>{R.ready=true;},onErr:(m,l)=>{R.errs.push(m);if(R.line==null&&l>off)R.line=l-off;},onProbe:(t,d)=>{R[t==='probe'?'probe':'poked']=d||{};}};
   const fn=xHostMsg(fr,X);addEventListener('message',fn);
   fr.srcdoc=xDoc(html);document.body.append(fr);
   const ask=async(t,ms)=>{R[t==='probe'?'probe':'poked']=null;try{fr.contentWindow.postMessage({ab:'x',t},'*');}catch(e){}
@@ -9543,8 +9545,8 @@ async function xTest(html){
   const p2=pk?await ask('probe',2500):null;
   removeEventListener('message',fn);
   const used=X.calls.files+X.calls.folders,shown=!!p1&&p1.el>=3&&((p1.img+p1.cv+p1.bg)>0||p1.txt>=40);
-  const why=!p1?'Die Seite antwortet nicht, sie hängt wohl':R.errs.length?'Fehler: '+R.errs[0]:!used?'Es holt sich keine Bilder (ablage.files fehlt)':!shown?'Es zeigt nichts an':!p2?'Nach dem Antippen hängt es':'';
-  return {ok:!why,why,errs:R.errs.slice(0,5),p1,p2,ready:R.ready,calls:X.calls};
+  const why=!p1?'Die Seite antwortet nicht, sie hängt wohl':R.errs.length?'Fehler'+(R.line?' in Zeile '+R.line:'')+': '+R.errs[0]:!used?'Es holt sich keine Bilder (ablage.files fehlt)':!shown?'Es zeigt nichts an':!p2?'Nach dem Antippen hängt es':'';
+  return {ok:!why,why,line:R.line||null,errs:R.errs.slice(0,5),p1,p2,ready:R.ready,calls:X.calls};
 }
 async function xTestMain(){
   SRV.url=location.origin;SRV.key=decodeURIComponent(location.hash.slice(7));SRV.on=true;
