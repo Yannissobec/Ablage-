@@ -2283,6 +2283,8 @@ img.bqin{animation:bqSharp .48s var(--out)}
 .xpl .xbox.on .xload{display:none}
 .xpl .xerr{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));margin:0;padding:10px 14px;border-radius:14px;background:rgba(255,105,97,.92);color:#fff;font:600 14px/1.35 var(--tx)}
 .xpl #xlike[aria-pressed=true]{color:#ff375f}
+.xpl .pltop .fb+.fb{margin-left:8px}
+#kiw .row .btn[hidden]{display:none}
 .xsech{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}
 .xsech .svh2{margin:0}
 .xsech .btn svg{width:17px;height:17px;color:#bf5af2}
@@ -9441,7 +9443,7 @@ const XSHIM=`(()=>{let n=0,errs=0,api=0,rdy=false;const W=new Map(),U=new Map(),
 const call=(t,d)=>new Promise((res,rej)=>{const id=++n;W.set(id,[res,rej]);post({id,t,d});});
 addEventListener('message',e=>{if(e.source!==parent)return;const m=e.data;if(!m||m.ab!=='x')return;
  if(m.t==='probe'){post({t:'probe',d:probe()});return;}
- if(m.t==='poke'){poke().then(()=>post({t:'poked',d:{errs}}));return;}
+ if(m.t==='poke'){poke().then(r=>post({t:'poked',d:Object.assign({errs},r)}));return;}
  const w=W.get(m.re);if(!w)return;W.delete(m.re);if(m.err)w[1](new Error(m.err));else w[0](m.v);});
 const url=(t,id)=>{const k=t+':'+id;if(!U.has(k))U.set(k,call(t,{id:String(id)}).then(b=>b?URL.createObjectURL(b):''));return U.get(k);};
 const A={files:o=>{api++;return call('files',o||{});},folders:()=>{api++;return call('folders',{});},thumb:id=>url('thumb',id),full:id=>url('full',id),
@@ -9456,9 +9458,14 @@ const vis=el=>{const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&
 function probe(){const b=document.body;if(!b)return {el:0};const all=[...b.querySelectorAll('*')],bgi=x=>{try{return /blob:/.test(getComputedStyle(x).backgroundImage);}catch(e){return false;}};
  return {txt:(b.innerText||'').trim().length,el:all.length,img:all.filter(x=>x.tagName==='IMG'&&x.naturalWidth>0&&vis(x)).length,cv:all.filter(x=>x.tagName==='CANVAS'&&vis(x)).length,
   vid:all.filter(x=>x.tagName==='VIDEO').length,bg:all.filter(x=>bgi(x)&&vis(x)).length,btn:all.filter(x=>(x.tagName==='BUTTON'||x.onclick||x.getAttribute('onclick'))&&vis(x)).length,api,errs,rdy};}
-async function poke(){const c=[...document.querySelectorAll('button,[onclick],[role=button],img,canvas,li')].filter(x=>vis(x)&&!x.closest('a[href]')).slice(0,8);
- for(const el of c){try{for(const t of ['pointerdown','pointerup'])el.dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true}));el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true}));}catch(e){rep(e.message);}
-  await new Promise(r=>setTimeout(r,350));}}
+const seen=el=>{for(let x=el;x&&x!==document.body;x=x.parentElement){const cs=getComputedStyle(x);if(cs.opacity==='0'||cs.display==='none')return false;}return true;};
+/* like a finger: the tap lands on whatever is really on top at that spot */
+async function poke(){const c=[...document.querySelectorAll('button,[onclick],[role=button],img,canvas,li')].filter(x=>vis(x)&&seen(x)&&!x.closest('a[href]')).slice(0,8);let hit=0,blocked=0;
+ for(const el of c){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)continue;
+  const t=document.elementFromPoint(x,y);if(!t||!(t===el||el.contains(t)||t.contains(el))){blocked++;continue;}hit++;
+  try{for(const k of ['pointerdown','pointerup'])t.dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,clientX:x,clientY:y}));t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));}catch(e){rep(e.message);}
+  await new Promise(r=>setTimeout(r,350));}
+ return {hit,blocked};}
 })();`;
 function xDoc(html){return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="'+XCSP+'"><style>'+XCSS+'</style><script>'+XSHIM+'<\/script></head><body>'+String(html||'')+'</body></html>';}
 
@@ -9545,7 +9552,8 @@ async function xTest(html){
   const p2=pk?await ask('probe',2500):null;
   removeEventListener('message',fn);
   const used=X.calls.files+X.calls.folders,shown=!!p1&&p1.el>=3&&((p1.img+p1.cv+p1.bg)>0||p1.txt>=40);
-  const why=!p1?'Die Seite antwortet nicht, sie hängt wohl':R.errs.length?'Fehler'+(R.line?' in Zeile '+R.line:'')+': '+R.errs[0]:!used?'Es holt sich keine Bilder (ablage.files fehlt)':!shown?'Es zeigt nichts an':!p2?'Nach dem Antippen hängt es':'';
+  const why=!p1?'Die Seite antwortet nicht, sie hängt wohl':R.errs.length?'Fehler'+(R.line?' in Zeile '+R.line:'')+': '+R.errs[0]:!used?'Es holt sich keine Bilder (ablage.files fehlt)':!shown?'Es zeigt nichts an':
+    pk&&!pk.hit&&pk.blocked?'Tippen kommt nicht an, etwas Unsichtbares liegt über allem':!p2?'Nach dem Antippen hängt es':'';
   return {ok:!why,why,line:R.line||null,errs:R.errs.slice(0,5),p1,p2,ready:R.ready,calls:X.calls};
 }
 async function xTestMain(){
@@ -9592,7 +9600,8 @@ const XO={off:null,it:null,errd:false};
 async function xOpen(it,v){
   buzz();XO.errd=false;
   const lb=h('button',{class:'fb',type:'button',id:'xlike','aria-label':'Gefällt mir','aria-pressed':it.like>0?'true':'false',onclick:()=>xLike(it,lb)},ico('heart'));
-  const el=plOpen('xpl',it.name,(XCAT[it.cat]||XCAT.ueberraschung)[0]+(it.v>1?', Version '+(v||it.use||it.v):''),{cls:'xpl',btns:[lb],onclose:()=>{if(XO.off)XO.off();XO.off=null;XO.it=null;}});
+  const fb=h('button',{class:'fb',type:'button',id:'xfix','aria-label':'Der KI sagen, was sie ändern soll',onclick:()=>{plClose(true);kiFix(it);}},ico('pencil'));
+  const el=plOpen('xpl',it.name,(XCAT[it.cat]||XCAT.ueberraschung)[0]+(it.v>1?', Version '+(v||it.use||it.v):''),{cls:'xpl',btns:[fb,lb],onclose:()=>{if(XO.off)XO.off();XO.off=null;XO.it=null;}});
   const box=h('div',{class:'xbox'},h('p',{class:'xload',text:'Lädt …'}));el.append(box);
   let html='';
   try{html=await (await srvF('/api/extra/'+it.id+(v?'?v='+v:''),{},20000)).text();}
@@ -9671,18 +9680,28 @@ function kiStatEl(){
 function kiWishEl(){
   const box=$('#kiw');
   if(!KIS.wbox){
-    KIS.inp=h('textarea',{class:'kiin',id:'kiwin',rows:'2',maxlength:'300',placeholder:'Was soll sie bauen? Zum Beispiel ein Quiz, welcher Ordner die meisten Videos hat.','aria-label':'Dein Wunsch an die KI'});
-    KIS.wl=h('div',{class:'kiwl'});
-    KIS.wbox=h('div',null,h('h2',{class:'svh2',text:'Wünsch dir was'}),KIS.inp,
+    KIS.inp=h('textarea',{class:'kiin',id:'kiwin',rows:'2',maxlength:'300','aria-label':'Dein Wunsch an die KI'});
+    KIS.wl=h('div',{class:'kiwl'});KIS.wt=h('h2',{class:'svh2'});
+    KIS.wx=h('button',{class:'btn sm',type:'button',id:'kiwx',onclick:()=>{KIS.fix=null;buzz();kiWishEl();}},'Abbrechen');
+    KIS.wbox=h('div',null,KIS.wt,KIS.inp,
       h('div',{class:'row'},h('button',{class:'btn wh sm',type:'button',id:'kiwish',onclick:async()=>{const t=KIS.inp.value.trim();if(!t){KIS.inp.focus();return;}buzz();
-        const r=await kiPost('/api/ki/wish',{text:t});if(r&&r.phase){KIS.inp.value='';toast('Gewünscht. Wünsche kommen zuerst dran.');}}},'Wünschen')),KIS.wl);
+        const fx=KIS.fix;let ok=false;
+        if(fx){const r=await xAct(fx,'besser',t);ok=!!(r&&r.ok);if(ok){KIS.fix=null;await kiLoad();}}
+        else{const r=await kiPost('/api/ki/wish',{text:t});ok=!!(r&&r.phase);}
+        if(ok){KIS.inp.value='';kiWishEl();toast(fx?'Gemerkt. Sie baut „'+fx.name+'“ als Nächstes um, die alte Version bleibt.':'Gewünscht. Wünsche kommen zuerst dran.');}}},'Wünschen'),KIS.wx),KIS.wl);
   }
   /* the same box again and again, so what you are typing stays while the rest updates */
   if(!box.contains(KIS.wbox))box.replaceChildren(KIS.wbox);
+  const fx=KIS.fix;
+  KIS.wt.textContent=fx?'Was soll an „'+fx.name+'“ anders werden?':'Wünsch dir was';
+  KIS.inp.placeholder=fx?'Zum Beispiel: Die Bilder sollen größer sein und langsamer wechseln.':'Was soll sie bauen? Zum Beispiel ein Quiz, welcher Ordner die meisten Videos hat.';
+  KIS.wx.hidden=!fx;
   const W=(KIS.st&&KIS.st.wishes)||[];
-  KIS.wl.replaceChildren(...W.map((w,i)=>h('div',{class:'kiwr'},h('span',{text:(i===0?'Als Nächstes: ':'')+w.text}),
-    h('button',{class:'fb sm',type:'button','aria-label':'Wunsch löschen: '+w.text,onclick:async()=>{buzz();await kiPost('/api/ki/wish/del',{id:w.id});toast('Wunsch gelöscht','Rückgängig',()=>kiPost('/api/ki/wish',{text:w.text}));}},ico('x')))));
+  KIS.wl.replaceChildren(...W.map((w,i)=>h('div',{class:'kiwr'},h('span',{text:(i===0?'Als Nächstes: ':'')+(w.xid?'„'+(w.name||'Extra')+'“ ändern: ':'')+w.text}),
+    h('button',{class:'fb sm',type:'button','aria-label':'Wunsch löschen: '+w.text,onclick:async()=>{buzz();await kiPost('/api/ki/wish/del',{id:w.id});
+      toast('Wunsch gelöscht','Rückgängig',()=>{const x=w.xid&&((KIS.st&&KIS.st.items)||[]).find(y=>y.id===w.xid);if(x)xAct(x,'besser',w.text).then(kiLoad);else kiPost('/api/ki/wish',{text:w.text});});}},ico('x')))));
 }
+function kiFix(it){KIS.fix=it;buzz();if(PL.id!=='kip')kiOpen();else kiDraw();setTimeout(()=>{const b=$('#kiw');if(b)b.scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});if(KIS.inp)KIS.inp.focus();},120);}
 function kiXEl(){
   const all=(KIS.st&&KIS.st.items)||[],L=all.filter(x=>!x.weg),G=all.filter(x=>x.weg);
   const out=[h('h2',{class:'svh2',text:L.length?'Extras ('+L.length+')':'Extras'})];
@@ -9698,6 +9717,7 @@ function kiXRow(it){
   const sub=c[0]+(it.wunsch?', dein Wunsch':'')+(it.v>1?', Version '+cur+(it.use&&it.use<it.v?' (die neueste ist '+it.v+')':''):'')+', '+d.getDate()+'.'+(d.getMonth()+1)+'.'+(it.errs?', hatte einen Fehler':'');
   return h('div',{class:'kix'},
     h('button',{class:'kixo',type:'button','aria-label':it.name+' öffnen',onclick:()=>xOpen(it)},h('span',{class:'kixi',style:'--g:'+grd(c[2],c[3])},ico(c[1])),h('span',{class:'kixt'},h('b',{text:it.name}),h('small',{text:sub}))),
+    h('button',{class:'fb sm',type:'button','aria-label':'Ändern lassen: '+it.name,onclick:()=>kiFix(it)},ico('pencil')),
     h('button',{class:'fb sm'+(it.like>0?' on':''),type:'button','aria-label':'Gefällt mir: '+it.name,'aria-pressed':it.like>0?'true':'false',onclick:()=>{xLike(it,null);setTimeout(kiLoad,400);}},ico('heart')),
     it.v>1?h('button',{class:'fb sm',type:'button','aria-label':(it.use&&it.use<it.v?'Neueste Version nehmen: ':'Vorige Version nehmen: ')+it.name,onclick:async()=>{buzz();const back=!(it.use&&it.use<it.v);await xAct(it,'version',back?cur-1:0);toast(back?'Vorige Version ist wieder aktiv':'Neueste Version ist aktiv');kiLoad();}},ico('undo')):null,
     h('button',{class:'fb sm',type:'button','aria-label':'Entfernen: '+it.name,onclick:async()=>{buzz();await xAct(it,'weg');kiLoad();xListLoad();toast('„'+it.name+'“ entfernt','Rückgängig',async()=>{await xAct(it,'zurueck');kiLoad();xListLoad();});}},ico('trash')));
