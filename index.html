@@ -9130,7 +9130,7 @@ setTimeout(()=>srvRun(Date.now()-SRV.last>60000),5000);
 
 /* ---------- Laptop-Modus: dieselbe App läuft unsichtbar auf dem Laptop und erkennt dort alles ---------- */
 /* ---------- Erkennung auf dem Laptop: alles, was sich im Bild sehen lässt (CLIP). Sie sieht das ganze Bild und seine Teile an, das Handy liest daraus Vorschläge in Grün, Gelb, Rot ---------- */
-const ZSV=5,TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
+const ZSV=6,TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
 /* which eyes the laptop uses: the sharpest that it can carry and that is quick enough, otherwise the next */
 const ZSPLAN=[{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'fp32',tag:'L336f',max:7000},{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'q8',tag:'L336q',max:9000},{id:'Xenova/clip-vit-large-patch14',px:224,dt:'q8',tag:'L224q'}];
 /* what the laptop looks for. p: your folder, id: short name of the question
@@ -9145,7 +9145,7 @@ const P_=s=>Array.isArray(s)?s:[s];
 const ZSG=[
   {id:'hm',int:1,k:'pres',v:'S',all:1,o:[['mensch',['a photo of a person','a photo of people','a photo of a human body','a nude photo of a person','a close-up of human skin and body'],['a photo of an object','a landscape photo with nobody in it','a screenshot with text','a photo of an animal','a photo of food','a drawing or a cartoon','a photo of an empty room or a building']]]},
   {id:'pc',int:1,k:'one',v:'F',o:[['1',['a photo of one person alone','a solo photo of a single person']],['2',['a photo of two people together','a photo of a couple, two people']],['3',['a photo of three people together']],['4',['a photo of a group of four or more people']]],x:[]},
-  {id:'gs',p:'Gesicht zu sehen',k:'yn',v:'S',o:[['Ja',['a photo showing the face of a person','a portrait with the face clearly visible','a person looking at the camera, face visible'],['a photo of a body with the head out of the frame','a person seen from behind, face hidden']]]},
+  {id:'gs',p:'Gesicht zu sehen',k:'yn',v:'S',o:[['Ja',['a photo showing the face of a person','a portrait with the face clearly visible','a person looking at the camera, face visible','a nude person with the face visible'],['a photo of a body with the head out of the frame','a person seen from behind, face hidden']]]},
   {id:'ort',p:'Ort',k:'one',v:'S',all:1,o:[
     ['Bett',['a person on a bed','a photo taken on a bed with sheets and pillows','in bed, in a bedroom']],
     ['Sofa',['a person on a sofa','a photo taken on a couch with cushions in a living room']],
@@ -9200,12 +9200,12 @@ const ZSG=[
     ['Amateur',['an amateur photo taken with a smartphone at home','a casual homemade snapshot']],
     ['Professionell',['a professional photo shoot with perfect lighting','a high-end studio production','a glossy magazine photo']]],x:[]},
   {id:'po',p:'Pose',k:'one',v:'B',o:[
-    ['Stehend',['a person standing upright','a standing person, full length']],
-    ['Sitzend',['a person sitting','a person seated on a chair, a bed or the floor','a person sitting with the legs apart']],
-    ['Liegend',['a person lying down','a person lying on a bed or on the floor','a person reclining on the back']],
-    ['Kniend',['a person kneeling upright on the knees']],
+    ['Stehend',['a person standing upright','a standing person, full length','a nude person standing']],
+    ['Sitzend',['a person sitting','a person seated on a chair, a bed or the floor','a nude person sitting with the legs apart']],
+    ['Liegend',['a person lying down','a person lying on a bed or on the floor','a nude person lying on the back','a naked person lying on the stomach']],
+    ['Kniend',['a person kneeling upright on the knees','a nude person kneeling upright']],
     ['Auf allen Vieren',['a person on all fours','a person on hands and knees']],
-    ['Hockend',['a person squatting','a person crouching down']]],
+    ['Hockend',['a person squatting','a nude person crouching down']]],
     x:['a close-up where the pose of the body can not be seen']},
   {id:'ex',p:'Ausdruck',k:'one',v:'C',face:1,weak:1,o:[
     ['Lächelt',['a smiling face','a person with a gentle smile']],
@@ -9266,13 +9266,13 @@ const ZSG=[
     ['Netzstrümpfe',['a person wearing fishnet stockings','legs in fishnet tights']],
     ['Strumpfhose',['a person wearing sheer pantyhose','nylon tights covering the legs up to the waist']],
     ['Kniestrümpfe',['a person wearing knee-high socks','long socks up to the knees']]],
-    x:['a person with bare legs','a photo where the legs are not visible','a person wearing trousers or jeans','a person wearing short socks']},
+    x:['a person with bare legs','a nude person with bare legs','a naked body with nothing on the legs','a photo where the legs are not visible','a person wearing trousers or jeans','a person wearing short socks']},
   {id:'sh',p:'Schuhe',k:'one',v:'D',o:[
     ['High Heels',['a person wearing high heels','stiletto heels on the feet']],
     ['Stiefel',['a person wearing boots','knee-high or thigh-high boots']],
     ['Sneaker',['a person wearing sneakers','sports shoes on the feet']],
-    ['Barfuß',['a person with bare feet','naked feet and toes visible']]],
-    x:['a photo where the feet are not visible','a photo cropped above the feet','feet in socks','a person wearing sandals or slippers']},
+    ['Barfuß',['a person with bare feet','naked feet and toes visible','a nude person with bare feet']]],
+    x:['a photo where the feet are not visible','a photo cropped above the feet','a nude person, the feet out of the picture','feet in socks','a person wearing sandals or slippers']},
   {id:'sf',p:'Stoff',k:'one',v:'B',not:['of','Nackt',.6],o:[
     ['Spitze',['clothing made of lace','a lace bra or lace panties']],
     ['Latex & Leder',['clothing made of latex or leather','a shiny latex outfit or a leather harness']],
