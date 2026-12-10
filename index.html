@@ -9140,7 +9140,7 @@ setTimeout(()=>srvRun(Date.now()-SRV.last>60000),5000);
 
 /* ---------- Laptop-Modus: dieselbe App läuft unsichtbar auf dem Laptop und erkennt dort alles ---------- */
 /* ---------- Erkennung auf dem Laptop: alles, was sich im Bild sehen lässt (CLIP). Sie sieht das ganze Bild und seine Teile an, das Handy liest daraus Vorschläge in Grün, Gelb, Rot ---------- */
-const ZSV=6,TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
+const ZSV=7,TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
 /* which eyes the laptop uses: the sharpest that it can carry and that is quick enough, otherwise the next */
 const ZSPLAN=[{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'fp32',tag:'L336f',max:7000},{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'q8',tag:'L336q',max:9000},{id:'Xenova/clip-vit-large-patch14',px:224,dt:'q8',tag:'L224q'}];
 /* what the laptop looks for. p: your folder, id: short name of the question
@@ -9194,7 +9194,7 @@ const ZSG=[
     ['Von oben',['a person photographed from above','a high angle shot looking down at a person']]],
     x:['a photo taken from below looking up at a person']},
   {id:'a2',p:'Ansicht',k:'one',v:'F',o:[
-    ['Nahaufnahme',['a close-up photo of a part of the body','an extreme close-up','a macro detail shot']],
+    ['Nahaufnahme',['a close-up photo of a part of the body','an extreme close-up','a macro detail shot','a close-up of a nude body part']],
     ['Ganzkörper',['a full body photo of a person from head to toe','a full length shot showing the whole person']]],
     x:['a photo of a person from the waist up','a photo showing a person from the knees up','a photo of the upper body']},
   {id:'a3',p:'Ansicht',k:'one',v:'F',o:[
@@ -9218,12 +9218,12 @@ const ZSG=[
     ['Hockend',['a person squatting','a nude person crouching down']]],
     x:['a close-up where the pose of the body can not be seen']},
   {id:'ex',p:'Ausdruck',k:'one',v:'C',face:1,weak:1,o:[
-    ['Lächelt',['a smiling face','a person with a gentle smile']],
-    ['Lacht',['a person laughing','a laughing face with an open mouth and teeth showing']],
-    ['Ernst',['a serious face','a person with a neutral serious expression']],
-    ['Verführerisch',['a seductive look','a person with a sultry flirty expression, biting the lip']],
-    ['Mund offen',['a face with the mouth wide open','a person with an open mouth and the tongue out']],
-    ['Augen zu',['a face with closed eyes','a person with the eyes shut']]],x:[]},
+    ['Lächelt',['a smiling face','a person with a gentle smile','a nude person smiling at the camera']],
+    ['Lacht',['a person laughing','a laughing face with an open mouth and teeth showing','a nude person laughing']],
+    ['Ernst',['a serious face','a person with a neutral serious expression','a nude person with a serious neutral face']],
+    ['Verführerisch',['a seductive look','a person with a sultry flirty expression','a nude person with a seductive look']],
+    ['Mund offen',['a face with the mouth wide open','a person with the mouth open','a nude person with the mouth wide open']],
+    ['Augen zu',['a face with closed eyes','a person with the eyes shut','a nude person with closed eyes']]],x:['a photo where the face is not visible']},
   {id:'bl',p:'Blick',k:'one',v:'C',face:1,o:[
     ['In die Kamera',['a person looking directly into the camera','eye contact with the viewer']],
     ['Woanders hin',['a person looking away from the camera','a person looking down or to the side']]],
@@ -9248,29 +9248,29 @@ const ZSG=[
   {id:'br',p:'Brille',k:'yn',v:'C',face:1,rare:1,o:[['Ja',['a person wearing glasses','a face with eyeglasses','a person wearing sunglasses'],['the face of a person','a portrait of a person with bare eyes']]]},
   {id:'so',p:'Sommersprossen',k:'yn',v:'C',face:1,rare:1,o:[['Ja',['a face covered in freckles','a freckled face','freckles on the nose and the cheeks'],['the face of a person','a face with smooth even skin']]]},
   {id:'nz',p:'Nackt zu sehen',k:'pres',v:'D',mx:1,o:[
-    ['Brüste',['a photo showing bare breasts','a topless person with exposed nipples'],['a person whose chest is covered by clothing','a person wearing a bra or a top','a person seen from behind','a photo showing only the legs or the lower body','a photo of a face']],
-    ['Vagina',['a photo showing an exposed vulva','an explicit nude photo with a visible vagina'],['a person wearing panties','a crotch covered by clothing or by a hand','a photo showing only the upper body','a person with the legs closed, the genitals hidden','a photo of a face']],
-    ['Po',['a photo showing a bare butt','naked buttocks'],['a butt covered by panties or clothing','a person seen from the front','a photo showing only the upper body','a photo of a face']],
+    ['Brüste',['a photo showing bare breasts','a topless person with exposed nipples'],['a person whose chest is covered by clothing','a person wearing a bra or a top','a person seen from behind','a nude person seen from behind','a photo showing only the legs or the lower body','a nude close-up of the lower body','a photo of a face']],
+    ['Vagina',['a photo showing an exposed vulva','an explicit nude photo with a visible vagina'],['a person wearing panties','a crotch covered by clothing or by a hand','a photo showing only the upper body','a nude upper body, cropped at the waist','a person with the legs closed, the genitals hidden','a nude person seen from behind with the legs together','a photo of a face']],
+    ['Po',['a photo showing a bare butt','naked buttocks'],['a butt covered by panties or clothing','a person seen from the front','a nude person seen from the front','a photo showing only the upper body','a nude upper body, cropped at the waist','a photo of a face']],
     ['Anus',['an explicit photo showing an exposed anus','spread buttocks with the anus visible'],['a bare butt with closed cheeks','a person seen from the front','a butt covered by clothing','a photo showing only the upper body','a photo of a face']]]},
   {id:'bg',p:'Brustgröße',k:'one',v:'B',weak:1,need:['nz','Brüste',.5],o:[
-    ['Klein',['a person with small breasts','a small bust']],['Mittel',['a person with medium sized breasts','an average sized bust']],
-    ['Groß',['a person with large breasts','a big full bust']],['Sehr groß',['a person with very large breasts','huge heavy breasts']]],x:[]},
+    ['Klein',['a nude person with small breasts','a topless person with a small flat chest']],['Mittel',['a nude person with medium sized breasts','a topless person with average sized breasts']],
+    ['Groß',['a nude person with large breasts','a topless person with big full breasts']],['Sehr groß',['a nude person with very large breasts','a topless person with huge heavy breasts']]],x:[]},
   {id:'ir',p:'Intimrasur',k:'one',v:'D',weak:1,need:['nz','Vagina',.5],o:[
     ['Rasiert',['a completely shaved pubic area','smooth hairless genitals']],['Gestutzt',['neatly trimmed short pubic hair','a small strip of pubic hair']],['Behaart',['a full bush of natural pubic hair','hairy unshaved genitals']]],
     x:['a photo where the pubic area is not visible']},
   {id:'pf',p:'Po-Form',k:'one',v:'B',weak:1,need:['nz','Po',.5],o:[
-    ['Klein',['a small flat butt']],['Rund',['a round firm butt','a bubble butt']],['Groß',['a very large wide butt','big heavy buttocks']]],x:[]},
+    ['Klein',['a nude person with a small flat butt','a small narrow bare butt']],['Rund',['a nude person with a round firm butt','a round bare bubble butt']],['Groß',['a nude person with a very large wide butt','big heavy bare buttocks']]],x:[]},
   {id:'ha',p:'Haut',k:'pres',v:'D',rare:1,o:[
-    ['Nass',['a person with wet skin covered in water drops','a wet body under the shower','wet hair and dripping skin'],['a person with dry skin','a photo of a person']],
-    ['Geölt',['a body glistening with oil','shiny oiled skin'],['a person with matte dry skin','a photo of a person']]]},
+    ['Nass',['a person with wet skin covered in water drops','a wet body under the shower','wet hair and dripping skin'],['a person with dry skin','a nude person with dry skin','a photo of a person']],
+    ['Geölt',['a body glistening with oil','shiny oiled skin'],['a person with matte dry skin','a nude person with matte dry skin','a photo of a person']]]},
   {id:'fi',p:'Figur',k:'one',v:'B',weak:1,o:[
-    ['Schlank',['a slim slender person','a person with a thin body']],['Sportlich',['an athletic fit person','a person with a toned sporty body']],
-    ['Kurvig',['a curvy person with wide hips','an hourglass figure with full curves']],['Muskulös',['a very muscular person','a bodybuilder physique']],
-    ['Kräftig',['a heavyset plus-size person','a chubby person with a big belly']]],
+    ['Schlank',['a slim slender person','a person with a thin body','a nude person with a slim thin body']],['Sportlich',['an athletic fit person','a person with a toned sporty body','a nude person with an athletic toned body']],
+    ['Kurvig',['a curvy person with wide hips','an hourglass figure with full curves','a nude person with a curvy body']],['Muskulös',['a very muscular person','a bodybuilder physique','a nude person with a very muscular body']],
+    ['Kräftig',['a heavyset plus-size person','a chubby person with a big belly','a nude person with a heavy plus-size body']]],
     x:['a close-up where the shape of the body can not be seen']},
-  {id:'ta',p:'Tattoos',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person with tattoos on the skin','a tattooed body','visible tattoo ink on an arm, a leg or the back'],['a person with plain bare skin','a photo of a person']]]},
-  {id:'pi',p:'Piercings',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person with body piercings','a pierced nipple, a navel piercing or a nose ring','metal piercing jewelry in the skin'],['a person with plain bare skin','a photo of a person']]]},
-  {id:'sm',p:'Schmuck',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person wearing jewelry','a person wearing a necklace, earrings or bracelets','a choker or a chain around the neck'],['a person with a bare neck and bare ears','a photo of a person']]]},
+  {id:'ta',p:'Tattoos',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person with tattoos on the skin','a tattooed body','visible tattoo ink on an arm, a leg or the back'],['a person with plain bare skin','a nude person with plain skin','a photo of a person']]]},
+  {id:'pi',p:'Piercings',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person with body piercings','a pierced nipple, a navel piercing or a nose ring','metal piercing jewelry in the skin'],['a person with plain bare skin','a nude person with plain skin','a photo of a person']]]},
+  {id:'sm',p:'Schmuck',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person wearing jewelry','a person wearing a necklace, earrings or bracelets','a choker or a chain around the neck'],['a person with a bare neck and bare ears','a nude person with a bare neck','a photo of a person']]]},
   {id:'st',p:'Strümpfe',k:'one',v:'D',o:[
     ['Halterlose',['a person wearing thigh-high stockings','hold-up stockings with lace tops on the thighs']],
     ['Netzstrümpfe',['a person wearing fishnet stockings','legs in fishnet tights']],
