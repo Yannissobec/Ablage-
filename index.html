@@ -9361,6 +9361,12 @@ async function zsEn(q){
   try{const E=await zsEngine();if(!ZT.p)ZT.p=E.T.pipeline('translation','Xenova/opus-mt-de-en',{dtype:'q8'});const tr=await ZT.p,o=await tr(q,{max_new_tokens:48});return String(o&&o[0]&&o[0].translation_text||q).trim()||q;}
   catch(e){ZT.p=null;return q;}
 }
+/* once at the start: the laptop asks itself, so the log shows whether searching in your own words works */
+async function srvSearchCheck(say){
+  try{await zsEn('Frau am Strand');const r=await srvJ('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:'Frau am Strand'})},60000);
+    say(r&&r.vec&&r.vec.length?'Suche mit eigenen Worten ist bereit („Frau am Strand“ versteht sie als „'+(r.en||'')+'“)':'Suche mit eigenen Worten geht nicht: '+(r&&r.err||'keine Antwort'),1);}
+  catch(e){say('Suche mit eigenen Worten geht nicht: '+(e&&e.message||e),1);}
+}
 async function srvSearchLoop(){
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   for(;;){let j=null;try{j=await srvJ('/api/search/next',{},40000);}catch(e){await wait(5000);continue;}
@@ -9377,7 +9383,7 @@ async function srvMain(){
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   srvSearchLoop();
   try{DBH=await idbOpen();await tx(['files','blobs','thumbs','meta'],t=>{for(const k of ['files','blobs','thumbs','meta'])t.objectStore(k).clear();});}catch(e){say('Kein Speicher: '+(e&&e.message));return;}
-  if(zsOk())zsEngine().then(()=>say('Erweiterte Erkennung ist bereit ('+ZS.model.split('/').pop()+(self.crossOriginIsolated?', mehrere Kerne':'')+')',1),e=>say('Erweiterte Erkennung lädt nicht: '+(e&&e.message||e),1));
+  if(zsOk())zsEngine().then(()=>say('Erweiterte Erkennung ist bereit ('+ZS.model.split('/').pop()+(self.crossOriginIsolated?', mehrere Kerne':'')+')',1),e=>say('Erweiterte Erkennung lädt nicht: '+(e&&e.message||e),1)).then(()=>ZS.eng&&srvSearchCheck(say));
   let eng=null,done=0;
   for(;;){
     let id=null;
