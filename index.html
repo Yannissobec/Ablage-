@@ -2937,7 +2937,7 @@ function pickCur(inb){
 function selected(){return [...new Set([...S.soft,...(S.ais||[]),...S.hard,...(S.pers||[]).flatMap(p=>[...p.ids,...(p.soft||[])])])].filter(id=>fachById(id));}
 function prepSel(f){
   if(S.selFor===f.id)return;
-  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.why=new Map();S.hint=new Map();S.rej=new Set();S.offer=new Map();S.lvl=null;S.pers=[newPer()];S.pi=0;
+  S.selFor=f.id;S.hard=new Set();S.soft=new Set();S.ais=new Set();S.why=new Map();S.hint=new Map();S.rej=new Set();S.offer=new Map();S.gc=new Map();S.lvl=null;S.pers=[newPer()];S.pi=0;
   if(S.edit&&S.edit.id===f.id){editLoad(f);return;}
   /* suggestions come from the picture recognition only: ticked when it is sure, otherwise a tip */
   aiSoft(f);
@@ -6751,10 +6751,17 @@ function lenDefault(kids,d,cut){const k=t=>kids.find(x=>t.test(norm(x.name))),Sh
   if(d<.3)return Sh?{id:Sh.id,q:Math.min(.9,.6+(.3-d)*.8)}:null;return Md?{id:Md.id,q:Math.min(.85,.55+Math.min(d-.3,1.5-d)*.6)}:null;}
 /* how often a recognised answer was right for you: kept ticks count for it, removed ones against */
 const AIT=(()=>{try{const o=JSON.parse(localStorage.getItem('ablage.aitrust')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}})();
+/* of what she ticks by herself: how often that was right for you. The goal is 85 in 100; a folder below it gets a tip instead of a tick */
+const AIGOAL=.85,AIGR=(()=>{try{const o=JSON.parse(localStorage.getItem('ablage.aigreen')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}})(),aigSave=()=>{try{localStorage.setItem('ablage.aigreen',JSON.stringify(AIGR));}catch(e){}};
+function aiGreenOk(id){const g=AIGR[id];if(!Array.isArray(g))return true;const n=g[0]+g[1];return n<3||g[0]/n>=AIGOAL;}
+function aigAll(){let r=0,w=0;for(const k in AIGR){const g=AIGR[k];if(Array.isArray(g)&&fachById(k)){r+=+g[0]||0;w+=+g[1]||0;}}return{r,w,n:r+w,p:r+w?r/(r+w):1};}
 function aiTrust(id){const x=AIT[id];if(!Array.isArray(x))return 1;const p=(x[0]+3)/(x[0]+x[1]+4);return Math.max(.55,Math.min(1.1,.55+.6*p));}
 function aiLearn(sel){
   if(!S.offer||!S.offer.size)return;const LN=lineage(),fin=new Set(sel),has=id=>fin.has(id)||[...fin].some(x=>(LN.get(x)||[]).includes(id));
   for(const [id,tick] of S.offer){const ok=has(id);if(!ok&&!tick)continue;const x=Array.isArray(AIT[id])?AIT[id]:(AIT[id]=[0,0]);x[ok?0:1]++;if(x[0]+x[1]>60){x[0]*=.8;x[1]*=.8;}}
+  /* a tick you kept was right; one you took away or replaced was wrong; a tip counts only when you answered that question differently */
+  for(const [id,t] of S.gc||[]){const fa=fachById(id);if(!fa)continue;const ok=has(id),sib=!ok&&!!fa.p&&[...fin].some(x=>{const o=fachById(x);return o&&o.p===fa.p&&x!==id;});if(!ok&&!t&&!sib)continue;const g=Array.isArray(AIGR[id])?AIGR[id]:(AIGR[id]=[0,0]);g[ok?0:1]++;if(g[0]+g[1]>40){g[0]*=.8;g[1]*=.8;}}
+  S.gc=new Map();aigSave();
   S.offer=new Map();try{localStorage.setItem('ablage.aitrust',JSON.stringify(AIT));}catch(e){}
 }
 /* what the picture recognition sees: people, hair colour and hair length; only what is sure is ticked, the rest is a tip */
@@ -6788,7 +6795,10 @@ function aiCands(f,noLearn){
 function aiSoft(f){
   if(!f)return false;const cand=aiCands(f);
   if(!S.offer)S.offer=new Map();let did=false;
-  for(const [id,c0,src0,tip,p0] of cand){const fa=fachById(id),src=src0||'ai';if(!fa||S.rej.has(id))continue;const tr=aiTrust(id),c=Math.min(tip?SUG_PRE-.01:.99,c0*tr);if(c<SUG_TIP)continue;
+  if(!S.gc)S.gc=new Map();
+  for(const [id,c0,src0,tip,p0] of cand){const fa=fachById(id),src=src0||'ai';if(!fa||S.rej.has(id))continue;const tr=aiTrust(id);let c=Math.min(tip?SUG_PRE-.01:.99,c0*tr);if(c<SUG_TIP)continue;
+    /* sure enough for a tick: only where her ticks were right often enough for you, otherwise it stays a tip */
+    if(c>=SUG_PRE&&src==='ai'){if(aiGreenOk(id))S.gc.set(id,1);else{S.gc.set(id,0);c=SUG_PRE-.01;}}
     /* how sure in percent, where the laptop measured it; what you corrected before counts against it */
     const w=p0>0?{src,c,p:Math.max(.01,Math.min(.99,p0*Math.min(1,tr)))}:{src,c};
     if(c>=SUG_PRE){S.ais.add(id);S.why.set(id,w);S.hint.delete(id);S.offer.set(id,1);}else if(!S.ais.has(id)){S.hint.set(id,w);S.offer.set(id,0);}did=true;}
@@ -6933,7 +6943,7 @@ function aiPanelBody(){
   /* tidy: what she does now and the switch first, how she works folded away */
   const det=h('details',{class:'aidet',id:'aidet'},h('summary',null,'So arbeitet sie',ico('chev','chev')),
     h('p',{text:'Zählt die Personen, schaut sich jede vergrößert an und erkennt Haarfarbe, Haarlänge und Brille. Sie schaut gründlich, das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Mit „Erkennung“ auf dem Bild siehst du, was sie gesehen hat. Sie lernt mit: was du Blond oder Braun nennst, wo sie oft danebenliegt, und bei anderen Ordnern, wie deine Dateien darin aussehen („Gelernt“, nur wo das bei deinen sortierten Dateien nachweislich meistens stimmt). Läuft auf diesem Gerät oder, wenn verbunden, auf deinem Laptop. Deine Bilder gehen nirgends sonst hin. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
-    aiLaptopMode()?h('p',{id:'aizsp',text:'Mit dem Laptop sieht sie mehr: Er schaut jedes Bild im Ganzen und in Teilen an, bei Fotos auch die Person und die Gesichter, bei Videos fünf Momente. Daraus liest sie Ort, Outfit, Pose, Ansicht und vieles mehr. Beim Sortieren steht unter dem Bild, was sie gefunden hat und wie sicher sie ist: Grün ist angekreuzt, Gelb ist vielleicht, Rot ist nur eine Vermutung. Aus jeder Datei, die du ablegst, lernt sie, wie du sortierst. Wie alt jemand ist, wer jemand ist und ob Frau oder Mann, schätzt sie nie.'}):null,
+    aiLaptopMode()?h('p',{id:'aizsp',text:'Mit dem Laptop sieht sie mehr: Er schaut jedes Bild im Ganzen und in Teilen an, bei Fotos auch die Person und die Gesichter, bei Videos fünf Momente. Daraus liest sie Ort, Outfit, Pose, Ansicht und vieles mehr. Beim Sortieren steht unter dem Bild, was sie gefunden hat und wie sicher sie ist: Grün ist angekreuzt (dabei ist sie sich zu mindestens 85 % sicher), Gelb ist vielleicht, Rot ist nur eine Vermutung. Aus jeder Datei, die du ablegst, lernt sie, wie du sortierst. Wie alt jemand ist, wer jemand ist und ob Frau oder Mann, schätzt sie nie.'}):null,
     AI.eng?h('p',{class:'muted',id:'aiwhere',text:'Rechnet gerade '+aiWhere()+'.'}):null,
     S.faecher.some(x=>norm(x.name)==='ort')||S.faecher.some(x=>norm(x.name)==='spiegel-selfie')?h('p',{text:'Sie schlägt auch Orte vor (Bett, Sofa, Bad, Küche, Auto) und ein Spiegel-Selfie, wenn sie ein Handy im Bild sieht. Draußen lernt sie aus deinen eigenen Beispielen.'}):null,
     womenRoot()?h('p',{text:'Im Ordnersystem für Frauen: Sieht sie eine Person, schlägt sie 1 Frau vor. Bei mehreren Personen wählst du, wie viele Frauen es sind, und was sie an Haaren und Brille sieht, ist dann nur ein Tipp. Wer Frau oder Mann ist und wie alt jemand ist, entscheidet sie nie.'}):null,
@@ -9482,7 +9492,7 @@ async function zsReport(say){
   }catch(e){}
 }
 /* ---------- on the phone: what the laptop measured becomes suggestions. Green when it is really sure, yellow maybe, red only a guess ---------- */
-const ZTEMP=1.5,ZTAU=1.5,ZGREEN=.8,ZYEL=.55,ZRED=.3,ZNB=1.2;
+const ZTEMP=1.5,ZTAU=1.5,ZGREEN=.85,ZYEL=.55,ZRED=.3,ZNB=1.2;
 const ZC={key:'',g:new Map(),nb:[],n:0,ns:0};
 /* hair colour, hair length and glasses: where the counting model measured them on the person, that stays */
 const ZSMP=new Set(['hf','hl','br']);
@@ -9558,10 +9568,11 @@ function zsProbs(a,id){
       return 1/(1+Math.exp(-z));});}
   return P;
 }
-const zsLv=p=>p>=ZGREEN?'g':p>=ZYEL?'y':p>=ZRED?'r':'';
+const zsLv=p=>p>=(ZC.gr||ZGREEN)?'g':p>=ZYEL?'y':p>=ZRED?'r':'';
 function aiZsCand(a,cand,id){
   if(!a||a.zsv!==ZSV||!a.zl||typeof a.zl!=='object')return;
-  const C=zsCal(),P=zsProbs(a,id),pOf=(gid,nm)=>{const g=ZSGI.get(gid),p=P[gid];if(!g||!p)return 0;const j=g.o.findIndex(o=>norm(o[0])===norm(nm));return j<0?0:p[j];};
+  const C=zsCal(),P=zsProbs(a,id);{const t=aigAll();ZC.gr=t.n>=20&&t.p<.75?.95:t.n>=20&&t.p<AIGOAL?.9:ZGREEN;}
+  const pOf=(gid,nm)=>{const g=ZSGI.get(gid),p=P[gid];if(!g||!p)return 0;const j=g.o.findIndex(o=>norm(o[0])===norm(nm));return j<0?0:p[j];};
   const person=a.n>0||!P.hm||P.hm[0]>=.35,face=a.nf>0||!!(P.gs&&P.gs[0]>=.5);
   /* someone alone: what needs two people is not suggested */
   if(P.wp&&(a.n===1||(!a.n&&P.pc&&P.pc[0]>=.6))){const G=ZSGI.get('wp');G.o.forEach((o,j)=>{if(['Oral','Sex','Anal','Küssen','Massage'].includes(o[0]))P.wp[j]=0;});}
@@ -9748,17 +9759,19 @@ function ivHintEl(q,s,hint){
 }
 function aiNo(ids){
   const was=ids.map(id=>[id,S.why.get(id),S.ais.has(id)]);
-  for(const id of ids){sugOff(id);if(S.offer)S.offer.delete(id);aitBump(id,1);}
-  aitSave();buzz();renderIn();
+  for(const id of ids){sugOff(id);if(S.offer)S.offer.delete(id);aitBump(id,1);if(S.gc&&S.gc.delete(id)){const g=Array.isArray(AIGR[id])?AIGR[id]:(AIGR[id]=[0,0]);g[1]++;}}
+  aitSave();aigSave();buzz();renderIn();
   toast('Gemerkt: '+ids.map(id=>fachById(id)).filter(Boolean).map(faLabel).join(', ')+' war falsch','Rückgängig',()=>{for(const [id,w,on] of was){S.rej.delete(id);if(on)S.ais.add(id);if(w)S.why.set(id,w);const x=AIT[id];if(x&&x[1]>=1)x[1]--;}aitSave();renderIn();});
 }
 /* how often it was right, per folder: kept ticks count for it, removed ones and „Stimmt nicht“ against */
 const AIH={all:false};
+const aigEl=()=>(t=>h('small',{class:'aiwc',id:'aigoal',text:t.n>=5?'Von selbst angekreuzt: '+Math.round(t.p*100)+' % richtig ('+Math.round(t.r)+' von '+Math.round(t.n)+'). Ziel sind mindestens 85 %: Liegt sie bei einem Ordner darunter, kreuzt sie dort nicht mehr von selbst an und gibt nur noch einen Tipp.':'Von selbst kreuzt sie nur an, wobei sie sich zu mindestens 85 % sicher ist. Liegt sie bei einem Ordner öfter daneben, gibt sie dort nur noch einen Tipp.'}))(aigAll());
 function aiHitEl(){
   const rows=Object.entries(AIT).map(([id,x])=>{const fa=fachById(id);if(!fa||!Array.isArray(x))return null;const n=x[0]+x[1];if(n<4)return null;return {fa,n,p:x[0]/n};}).filter(Boolean).sort((a,b)=>b.n-a.n);
-  if(!rows.length)return h('small',{class:'aiwc',text:'Wie oft sie bei dir richtig liegt, steht hier, sobald du ein paar erkannte Vorschläge behalten oder abgewählt hast.'});
+  if(!rows.length)return h('div',{class:'aihit',id:'aihit'},aigEl(),h('small',{class:'aiwc',text:'Wie oft sie bei dir richtig liegt, steht hier, sobald du ein paar erkannte Vorschläge behalten oder abgewählt hast.'}));
   const show=AIH.all?rows:rows.slice(0,8);
   return h('div',{class:'aihit',id:'aihit'},h('b',{text:'So oft lag sie bei dir richtig'}),
+    aigEl(),
     ...show.map(r=>{const par=r.fa.p&&fachById(r.fa.p),pc=Math.round(r.p*100);return h('div',{class:'aihr'+(pc<60?' low':pc>=85?' hi':'')},h('span',{class:'aihn',text:(par?par.name+' › ':'')+r.fa.name}),h('span',{class:'aihb','aria-hidden':'true'},h('i',{style:'width:'+pc+'%'})),h('span',{class:'aihp',text:pc+' %'}));}),
     h('small',{class:'aiwc',text:'Wo sie oft danebenliegt, kreuzt sie seltener von selbst an. „Stimmt nicht“ beim Sortieren hilft ihr am schnellsten.'}),
     rows.length>8?h('button',{class:'btn sm',type:'button',id:'aihall',onclick:()=>{AIH.all=!AIH.all;buzz();aiDraw();}},AIH.all?'Weniger zeigen':'Alle '+rows.length+' zeigen'):null);
@@ -9769,7 +9782,7 @@ const AP={t:0,ver:-1,list:[],sel:new Set()};
 function apEval(f){
   const a=EA.get(f.id)||f.ai;if(!a||a.v!==AIV||!live(f)||!isIn(f))return null;
   const best=new Map();for(const [id,c0,src0,tip] of aiCands(f,true)){if(!fachById(id))continue;const c=Math.min(tip?SUG_PRE-.01:.99,c0*aiTrust(id));if(c<SUG_TIP)continue;if(!best.has(id)||best.get(id)<c)best.set(id,c);}
-  const green=new Set([...best].filter(([,c])=>c>=SUG_PRE).map(([id])=>id));for(const id of f.pre||[])if(fachById(id))green.add(id);
+  const green=new Set([...best].filter(([id,c])=>c>=SUG_PRE&&aiGreenOk(id)).map(([id])=>id));for(const id of f.pre||[])if(fachById(id))green.add(id);
   const inG=(P,names)=>[...green].some(x=>{const fa=fachById(x);return fa&&fa.p===P.id&&(!names||names.some(n=>norm(n)===norm(fa.name)));});
   /* a following question only when its answer is there, like when you sort by hand */
   for(const [qn,dn,needs] of IVDEP){const Q=ivFa(qn),D=ivFa(dn);if(!Q||!D)continue;if(!inG(D,needs))for(const x of [...green]){const fa=fachById(x);if(fa&&fa.p===Q.id)green.delete(x);}}
@@ -10299,7 +10312,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
