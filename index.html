@@ -9492,15 +9492,17 @@ addEventListener('unhandledrejection',e=>{const r=e.reason;rep(r&&r.message||r);
 const vis=el=>{const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&r.bottom>0&&r.right>0&&r.top<innerHeight*2&&getComputedStyle(el).visibility!=='hidden';};
 function probe(){const b=document.body;if(!b)return {el:0};const all=[...b.querySelectorAll('*')],bgi=x=>{try{return /blob:/.test(getComputedStyle(x).backgroundImage);}catch(e){return false;}};
  return {txt:(b.innerText||'').trim().length,el:all.length,img:all.filter(x=>x.tagName==='IMG'&&x.naturalWidth>0&&vis(x)).length,cv:all.filter(x=>x.tagName==='CANVAS'&&vis(x)).length,
-  vid:all.filter(x=>x.tagName==='VIDEO').length,bg:all.filter(x=>bgi(x)&&vis(x)).length,btn:all.filter(x=>(x.tagName==='BUTTON'||x.onclick||x.getAttribute('onclick'))&&vis(x)).length,api,errs,rdy};}
+  vid:all.filter(x=>x.tagName==='VIDEO').length,bg:all.filter(x=>bgi(x)&&vis(x)).length,btn:all.filter(x=>(x.tagName==='BUTTON'||x.onclick||x.getAttribute('onclick'))&&vis(x)).length,
+  bimg:all.filter(x=>x.tagName==='IMG'&&x.getAttribute('src')&&x.complete&&!x.naturalWidth).length,ow:Math.max(0,document.documentElement.scrollWidth-innerWidth),api,errs,rdy};}
+const sig=()=>{const t=document.body?document.body.innerHTML:'';let a=5381;for(let i=0;i<t.length;i+=3)a=(a*33+t.charCodeAt(i))|0;return a+':'+t.length;};
 const seen=el=>{for(let x=el;x&&x!==document.body;x=x.parentElement){const cs=getComputedStyle(x);if(cs.opacity==='0'||cs.display==='none')return false;}return true;};
 /* like a finger: the tap lands on whatever is really on top at that spot */
-async function poke(){const c=[...document.querySelectorAll('button,[onclick],[role=button],img,canvas,li')].filter(x=>vis(x)&&seen(x)&&!x.closest('a[href]')).slice(0,8);let hit=0,blocked=0;
+async function poke(){const q=k=>[...document.querySelectorAll(k)],c=[...new Set([...q('button'),...q('[onclick],[role=button]'),...q('img,canvas,li')])].filter(x=>vis(x)&&seen(x)&&!x.closest('a[href]')).slice(0,8);let hit=0,blocked=0,changed=0;
  for(const el of c){const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(x<0||y<0||x>innerWidth||y>innerHeight)continue;
-  const t=document.elementFromPoint(x,y);if(!t||!(t===el||el.contains(t)||t.contains(el))){blocked++;continue;}hit++;
+  const t=document.elementFromPoint(x,y);if(!t||!(t===el||el.contains(t)||t.contains(el))){blocked++;continue;}hit++;const s0=sig();
   try{for(const k of ['pointerdown','pointerup'])t.dispatchEvent(new PointerEvent(k,{bubbles:true,cancelable:true,clientX:x,clientY:y}));t.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:x,clientY:y}));}catch(e){rep(e.message);}
-  await new Promise(r=>setTimeout(r,350));}
- return {hit,blocked};}
+  await new Promise(r=>setTimeout(r,450));if(sig()!==s0)changed++;}
+ return {hit,blocked,changed};}
 })();`;
 function xDoc(html){return '<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="'+XCSP+'"><style>'+XCSS+'</style><script>'+XSHIM+'<\/script></head><body>'+String(html||'')+'</body></html>';}
 
@@ -9588,7 +9590,9 @@ async function xTest(html){
   removeEventListener('message',fn);
   const used=X.calls.files+X.calls.folders,shown=!!p1&&p1.el>=3&&((p1.img+p1.cv+p1.bg)>0||p1.txt>=40);
   const why=!p1?'Die Seite antwortet nicht, sie hängt wohl':R.errs.length?'Fehler'+(R.line?' in Zeile '+R.line:'')+': '+R.errs[0]:!used?'Es holt sich keine Bilder (ablage.files fehlt)':!shown?'Es zeigt nichts an':
-    pk&&!pk.hit&&pk.blocked?'Tippen kommt nicht an, etwas Unsichtbares liegt über allem':!p2?'Nach dem Antippen hängt es':'';
+    pk&&!pk.hit&&pk.blocked?'Tippen kommt nicht an, etwas Unsichtbares liegt über allem':!p2?'Nach dem Antippen hängt es':
+    p1.bimg&&!p1.img&&!p1.cv&&!p1.bg?'Bilder laden nicht':p1.ow>156?'Die Seite ist viel breiter als der Bildschirm':
+    pk&&p1.btn&&pk.hit&&!pk.changed?'Antippen bewirkt nichts':'';
   return {ok:!why,why,line:R.line||null,errs:R.errs.slice(0,5),p1,p2,ready:R.ready,calls:X.calls};
 }
 async function xTestMain(){
