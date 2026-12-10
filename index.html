@@ -2210,6 +2210,26 @@ img.bqin{animation:bqSharp .48s var(--out)}
 #srvtog>span:nth-child(2){flex:1}.tplnew{color:#ffd60a!important;font-weight:600}.ivsrc.lv-g{color:#30d158}.ivsrc.lv-y{color:#ffd60a}.ivsrc.lv-r{color:#ff6961}.ivsrc .lvd{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 #srvtog>.tgl{flex:0 0 51px;width:51px}
 .srvst{margin:10px 0 12px;font:500 14.5px/1.4 var(--tx);color:var(--mut)}
+.aiwho{display:flex;flex-direction:column;gap:10px;margin:4px 0 14px;padding:12px;border-radius:16px;background:rgba(255,255,255,.06)}
+.aiwr{display:flex;gap:12px;align-items:flex-start}
+.aiwr b{display:block;font:650 16px/1.3 var(--tx)}
+.aiwr small{display:block;margin-top:2px;font:500 13.5px/1.35 var(--tx);color:var(--mut)}
+.aiwi{flex:none;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.aiwi.l{background:rgba(10,132,255,.22);color:#64d2ff}
+.aiwi svg{width:20px;height:20px}
+.aiseg{display:flex;gap:6px;padding:3px;border-radius:13px;background:rgba(0,0,0,.25)}
+.aiseg button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;border:0;border-radius:10px;background:none;color:rgba(235,235,245,.75);font:600 13.5px var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aiseg button svg{width:16px;height:16px;flex:none}
+.aiseg button.on{background:rgba(255,255,255,.16);color:#fff}
+.aiseg button:focus-visible{outline:2px solid #0a84ff;outline-offset:1px}
+.aiwc{font:500 13px var(--tx);color:var(--mut)}
+.aizs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 4px}
+.aizs small{width:100%;font:600 13px var(--tx);color:var(--mut)}
+.aizc{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.08);font:600 13px var(--tx)}
+.aizc.lv-g{color:#30d158}.aizc.lv-y{color:#ffd60a}.aizc.lv-r{color:#ff6961}
+.aizc .lvd{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.aixby{display:flex;align-items:center;gap:6px;font:600 14px var(--tx);color:var(--mut);margin:6px 0}
+.aixby svg{width:16px;height:16px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -2444,6 +2464,7 @@ const SV={bubbles:['M3 10a6 6 0 1 0 12 0a6 6 0 1 0-12 0','M15 6.5a3 3 0 1 0 6 0a
   film:['M6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11A2.5 2.5 0 0 1 6.5 4z','M10 9.2v5.6l4.6-2.8z'],
   photo:['M6 4.5h12A2.5 2.5 0 0 1 20.5 7v10a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V7A2.5 2.5 0 0 1 6 4.5z','M8.5 10.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z','m4 17 4.8-4.3 3.4 3 3-2.5L20 17'],
   phone:['M7.5 3h9A1.5 1.5 0 0 1 18 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19.5v-15A1.5 1.5 0 0 1 7.5 3z','M10.5 5.6h3'],
+  laptop:['M5.5 5h13A1.5 1.5 0 0 1 20 6.5V16H4V6.5A1.5 1.5 0 0 1 5.5 5z','M2.5 16h19l-1 2.5a1 1 0 0 1-.9.6H4.4a1 1 0 0 1-.9-.6z'],
   calendar:['M5.5 5h13A1.5 1.5 0 0 1 20 6.5v12a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5v-12A1.5 1.5 0 0 1 5.5 5z','M4 9.5h16M8 3v4M16 3v4'],
   clock:['M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17z','M12 7.5V12l3 2'],
   text:['M5.5 6.5h13M12 6.5v12M9.5 18.5h5'],chart:['M5 20v-8','M12 20V5','M19 20v-11'],tag:['M3.5 12.3V5A1.5 1.5 0 0 1 5 3.5h7.3l8.2 8.2a1.6 1.6 0 0 1 0 2.3l-6.6 6.6a1.6 1.6 0 0 1-2.3 0z','M8.3 8.3h.01'],ring:['M12 3.5a8.5 8.5 0 1 1 0 17 8.5 8.5 0 0 1 0-17z','M12 9a3 3 0 1 1 0 6 3 3 0 0 1 0-6z'],quiz:['M5 4.5h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6.5L8 21v-3.5H5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z','M10 9.3a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.2v.3','M12 14.8h.01'],dice:['M6.5 3.5h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3z','M8.6 8.6h.01','M15.4 15.4h.01','M12 12h.01','M15.4 8.6h.01','M8.6 15.4h.01'],duel:['M3.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z','M12.5 6.5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z'],crown:['M4 8.5l3.5 3.5L12 5.5l4.5 6.5L20 8.5l-1.6 9H5.6z','M6 20.5h12'],equal:['M6 9.5h12','M6 14.5h12'],bracket:['M4 5h4.5v6H4','M4 13h4.5v6H4','M8.5 8h4v8h-4','M12.5 12H20'],book:['M12 6.5c-2.2-1.6-5-2-8-1.4v13.4c3-.6 5.8-.2 8 1.4 2.2-1.6 5-2 8-1.4V5.1c-3-.6-5.8-.2-8 1.4z','M12 6.5v13.4'],trophy:['M8 4h8v5.5a4 4 0 0 1-8 0z','M8 6H5.5a2.5 2.5 0 0 0 2.6 4','M16 6h2.5a2.5 2.5 0 0 1-2.6 4','M12 13.5V17','M8.5 20.5h7','M10 17h4'],people:['M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z','M2.5 20c.4-3.4 3.1-6 6.5-6s6.1 2.6 6.5 6','M16 4.3a3.3 3.3 0 0 1 0 6.4','M18 14.4c2 .8 3.3 2.9 3.5 5.6'],note:['M9 17.5V5.5l10-2v12','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M16.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'],noteoff:['M9 12V5.5l10-2v9','M6.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z','M4 4l16 16'],sliders:['M4 7h9M17 7h3','M4 17h3M11 17h9','M15 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z','M9 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
@@ -5852,6 +5873,7 @@ function ivHint(q,s){
   const f=S.files.get(S.cur),a=f&&(EA.get(f.id)||f.ai);
   if(q.opts.some(o=>o.pn)&&a&&a.v===AIV&&a.n>=2&&(a.c||0)>=SUG_TIP)return 'Die Bilderkennung sieht '+plural(a.n,'Person','Personen')+((a.c||0)>=SUG_PRE?'.':', ist sich aber nicht sicher.')+(womenRoot()?' Wie viele davon sind Frauen?':'');
   const tk=new Set(s.sug.map(sugSrc).filter(Boolean).map(k=>k==='series'?'prev':k)),tp=new Set(s.hint.map(sugSrc).filter(Boolean)),out=[];
+  const by=f&&(tk.has('ai')||tp.has('ai'))?aiBy(f.id):'';if(by)out.push(by==='l'?'Vom Laptop erkannt.':'Auf diesem '+DEV+' erkannt.');
   if(tk.has('ai'))out.push('Grün: Die Bilderkennung ist sich sicher und hat angekreuzt.');
   if(tp.has('ai'))out.push('Gelb heißt vielleicht, Rot unsicher: nur ein Tipp, nicht angekreuzt.');
   if(tk.has('learn'))out.push('„Gelernt“: so ähnliche Dateien hast du fast immer dort abgelegt.');
@@ -5860,7 +5882,7 @@ function ivHint(q,s){
   if(tk.has('knn')||tp.has('knn'))out.push('„Wie ähnliche Bilder“: so hast du ähnliche abgelegt.');
   if(tp.has('hab'))out.push('„Oft gewählt“ ist nur ein Tipp, nicht angekreuzt.');
   if(tp.has('name'))out.push('„Aus dem Dateinamen“ steht im Namen der Datei.');
-  return out.slice(0,2).join(' ');
+  return out.slice(0,by?3:2).join(' ');
 }
 const LP={eat:false,t:0,x:0,y:0,on:false};
 const ivBtn=(label,on,sug,fn,o,hint)=>h('button',Object.assign({class:'ivo'+(on?' on':'')+(sug&&!on?' sug':'')+(hint&&!on&&!sug?' hint':''),type:'button','aria-pressed':on||sug?'true':'false','aria-label':(typeof label==='string'?label:'')+(sug&&!on?', Vorschlag':''),onclick:e=>{if(LP.eat){LP.eat=false;return;}fn(e);}},o||{}),
@@ -6247,7 +6269,7 @@ const AISKIP=new Set();try{for(const x of JSON.parse(localStorage.getItem('ablag
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{}),...(a.zs&&typeof a.zs==='object'?{zs:Object.fromEntries(Object.entries(a.zs).filter(([k,v])=>typeof k==='string'&&k.length<60&&k.includes('|')&&isFinite(v)&&v>0&&v<=1).slice(0,160).map(([k,v])=>[k,+v]))}:{}),...(+a.zsv>0?{zsv:+a.zsv}:{})};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{}),...(a.zs&&typeof a.zs==='object'?{zs:Object.fromEntries(Object.entries(a.zs).filter(([k,v])=>typeof k==='string'&&k.length<60&&k.includes('|')&&isFinite(v)&&v>0&&v<=1).slice(0,160).map(([k,v])=>[k,+v]))}:{}),...(+a.zsv>0?{zsv:+a.zsv}:{}),...(a.by==='l'?{by:'l'}:{})};}
 /* what was recognised, and the picture as numbers: kept beside the file, so sorted files themselves stay untouched */
 const EM=new Map(),EA=new Map();
 function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
@@ -6487,7 +6509,7 @@ function aiEngine(){
   return AI.load;
 }
 /* first what waits in Sortieren, then everything already sorted, newest first; never while a video feed or film is open */
-const aiWant=f=>!!f&&live(f)&&!AISKIP.has(f.id)&&(!EA.has(f.id)||EA.get(f.id).v!==AIV||!('ob' in EA.get(f.id))||(!!AI.eng&&!!AI.eng.emb&&!EM.has(f.id)&&!AI.noEm.has(f.id)));
+const aiWant=f=>!!f&&live(f)&&!AISKIP.has(f.id)&&!aiOnLaptop(f)&&(!EA.has(f.id)||EA.get(f.id).v!==AIV||!('ob' in EA.get(f.id))||(!!AI.eng&&!!AI.eng.emb&&!EM.has(f.id)&&!AI.noEm.has(f.id)));
 function aiNext(){
   const c=S.cur&&S.files.get(S.cur);if(aiWant(c))return c;const inb=inbox(),i=Math.max(0,inb.findIndex(f=>f.id===S.cur));for(let k=0;k<inb.length;k++){const f=inb[(i+k)%inb.length];if(aiWant(f))return f;}
   let best=null;for(const f of S.files.values())if(!isIn(f)&&aiWant(f)&&(!best||(f.sorted||0)>(best.sorted||0)))best=f;return best;
@@ -6592,7 +6614,7 @@ function aiSoft(f){
   return did;
 }
 /* ---------- Was sieht die Erkennung? ---------- */
-const aiExBtn=()=>AI.on?h('button',{class:'aiexb',id:'aiexb',type:'button','aria-label':'Was sieht die Erkennung?',onclick:openExplain},ico('eye'),h('span',{text:'Erkennung'})):null;
+const aiExBtn=()=>{const by=S.cur?aiBy(S.cur):'';if(!AI.on&&by!=='l')return null;return h('button',{class:'aiexb',id:'aiexb',type:'button','aria-label':'Was sieht die Erkennung?'+(by==='l'?' Erkannt vom Laptop':by==='d'?' Erkannt auf diesem '+DEV:''),onclick:openExplain},ico(by==='l'?'laptop':by==='d'?'phone':'eye'),h('span',{text:by==='l'?'Laptop':by==='d'?DEV:'Erkennung'}));};
 /* the picture with what she saw: a frame per counted person, faces, hair tinted in that person's colour, dashed who was left out and why */
 const AIX={tok:0},AIXC=['#ffd60a','#64d2ff','#ff6ac1','#30d158','#ff9f0a','#bf5af2','#5e5ce6','#ff453a'];
 async function openExplain(){
@@ -6641,6 +6663,7 @@ function aixDraw(f,pk,fr,a,vid,lite){
   const lw2=[...S.why.entries(),...S.hint.entries()].filter(([,w])=>w.src==='learn');
   for(const [id,w] of lw2){const fa=fachById(id),y=LRN.why.get(id);if(fa&&y)out.push(h('p',{class:'aixn',text:'Gelernt: '+fa.name+'. '+y.pos+' von '+y.n+' ähnlichen sortierten Dateien liegen dort.'}));}
   if(lite)out.push(h('p',{class:'aixn',text:'Auf diesem Gerät schaut sie sparsam hin: aus der Vorschau.'}));
+  if(a){out.unshift(h('p',{class:'aixby'},ico(a.by==='l'?'laptop':'phone'),a.by==='l'?'Erkannt vom Laptop'+(a.t?', '+new Date(a.t).toLocaleString('de-DE',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):''):'Erkannt auf diesem '+DEV));const zl=aiZsList(a);if(zl)out.push(zl);}
   return out;
 }
 /* ---------- Gelernt: what your own sorting teaches ---------- */
@@ -6726,8 +6749,8 @@ function srcOf(id,pi){const W=pi==null?S.why:(S.pers[pi]&&S.pers[pi].why);const 
 function aiPanelBody(){
   const L=S.ready?allLive():[],inb=L.filter(isIn),ok=f=>{const a=EA.get(f.id);return !!a&&a.v===AIV;},done=L.filter(ok).length,di=inb.filter(ok).length;
   const st=!AI.on?'':AI.st==='load'?'Die Erkennung wird geladen …':AI.st==='err'?'Die Erkennung konnte nicht geladen werden. Bist du online?':!L.length?'Noch keine Dateien.':done>=L.length?'Alle '+plural(L.length,'Datei ist','Dateien sind')+' erkannt.':di<inb.length?'Unsortierte zuerst: '+di+' von '+inb.length+' erkannt'+(AI.busy?' …':''):'Erkannt: '+done+' von '+plural(L.length,'Datei','Dateien')+(AI.busy?' …':'');
-  return [h('h3',{text:'Bilderkennung'}),
-    h('p',{text:'Zählt die Personen, schaut sich jede vergrößert an und erkennt Haarfarbe, Haarlänge und Brille. Sie schaut gründlich, das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Mit „Erkennung“ auf dem Bild siehst du, was sie gesehen hat. Sie lernt mit: was du Blond oder Braun nennst, wo sie oft danebenliegt, und bei anderen Ordnern, wie deine Dateien darin aussehen („Gelernt“, nur wo das bei deinen sortierten Dateien nachweislich meistens stimmt). Läuft auf diesem Gerät, deine Bilder verlassen es nicht. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
+  return [h('h3',{text:'Bilderkennung'}),aiWhoEl(),
+    h('p',{text:'Zählt die Personen, schaut sich jede vergrößert an und erkennt Haarfarbe, Haarlänge und Brille. Sie schaut gründlich, das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Mit „Erkennung“ auf dem Bild siehst du, was sie gesehen hat. Sie lernt mit: was du Blond oder Braun nennst, wo sie oft danebenliegt, und bei anderen Ordnern, wie deine Dateien darin aussehen („Gelernt“, nur wo das bei deinen sortierten Dateien nachweislich meistens stimmt). Läuft auf diesem Gerät oder, wenn verbunden, auf deinem Laptop. Deine Bilder gehen nirgends sonst hin. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
     AI.eng?h('p',{class:'muted',id:'aiwhere',text:'Rechnet gerade '+aiWhere()+'.'}):null,
     S.faecher.some(x=>norm(x.name)==='ort')||S.faecher.some(x=>norm(x.name)==='spiegel-selfie')?h('p',{text:'Sie schlägt auch Orte vor (Bett, Sofa, Bad, Küche, Auto) und ein Spiegel-Selfie, wenn sie ein Handy im Bild sieht. Draußen lernt sie aus deinen eigenen Beispielen.'}):null,
     womenRoot()?h('p',{text:'Im Ordnersystem für Frauen: Sieht sie eine Person, schlägt sie 1 Frau vor. Bei mehreren Personen wählst du, wie viele Frauen es sind, und was sie an Haaren und Brille sieht, ist dann nur ein Tipp. Wer Frau oder Mann ist und wie alt jemand ist, entscheidet sie nie.'}):null,
@@ -8176,7 +8199,7 @@ const QBL=14;
 /* ========== Oberfläche: Live-Pille, weiches Laden, Zahl am App-Symbol, Selbstheilung ========== */
 /* ---------- Live-Pille: oben, wie die Dynamic Island; zeigt, was gerade im Hintergrund läuft ---------- */
 const LIP={el:null,open:false,tasks:[],done:null,doneT:0,t:0,busyK:''};
-const LPDONE={srv:'Mit dem Laptop abgeglichen',ai:'Alles erkannt',bk:'Sicherung ist bereit',heal:'Alles geprüft',busy:'Fertig'};
+const LPDONE={lai:'Laptop hat alles erkannt',srv:'Mit dem Laptop abgeglichen',ai:'Alles erkannt',bk:'Sicherung ist bereit',heal:'Alles geprüft',busy:'Fertig'};
 const AIL={t:0,n:0,pt:0};
 /* how many files the recognition still has to look at; counted at most every two seconds */
 function aiLeft(){const now=Date.now();if(now-AIL.t>2000){AIL.t=now;let n=0;for(const f of S.files.values())if(aiWant(f))n++;AIL.n=n;if(!n)AIL.pt=0;else if(n>AIL.pt)AIL.pt=n;}return AIL.n;}
@@ -8184,7 +8207,8 @@ function lpTasks(){const o=[];
   if(S.busy){const b=S.busy;LIP.busyK=b.k||'Laden';o.push({k:'busy',ic:b.k==='Abgleich'?'restore':b.k==='Hinzufügen'?'plus':'archive',t:LIP.busyK,v:Math.min(b.n,b.i+1)+' von '+b.n,p:b.n?Math.min(1,(b.i+1)/b.n):0});}
   if(S.bk&&S.bk.state==='prep')o.push({k:'bk',ic:'archive',t:'Sicherung',v:S.bk.n?'Packe '+S.bk.i+' von '+S.bk.n:'Packe …',p:S.bk.n?S.bk.i/S.bk.n:0});
   if(HEAL.on)o.push({k:'heal',ic:'heal',t:'Selbstheilung',v:HEAL.n?HEAL.i+' von '+HEAL.n:'Prüft …',p:HEAL.n?HEAL.i/HEAL.n:0});
-  if(AI.on&&S.ready&&(AI.busy||AI.st==='load')){const L=aiLeft();if(AI.st==='load')o.push({k:'ai',ic:'eye',t:'Erkennung',v:'Lädt …',p:0});else if(L>0)o.push({k:'ai',ic:'eye',t:'Erkennung',v:'Noch '+L,p:AIL.pt?Math.max(0,1-L/AIL.pt):0});}
+  if(AI.on&&S.ready&&(AI.busy||AI.st==='load')){const L=aiLeft();if(AI.st==='load')o.push({k:'ai',ic:'phone',t:DEV+' erkennt',v:'Lädt …',p:0});else if(L>0)o.push({k:'ai',ic:'phone',t:DEV+' erkennt',v:'Noch '+L,p:AIL.pt?Math.max(0,1-L/AIL.pt):0});}
+  if(aiLaptopMode()&&SRV.ai&&SRV.ai.todo>0)o.push({k:'lai',ic:'laptop',t:'Laptop erkennt',v:'Noch '+SRV.ai.todo.toLocaleString('de-DE'),p:SRV.ai.done/Math.max(1,SRV.ai.done+SRV.ai.todo)});
   if(SRV.busy)o.push({k:'srv',ic:'restore',t:'Laptop',v:SRV.n?(SRV.k||'Abgleich')+' '+SRV.i+' von '+SRV.n:'Gleicht ab …',p:SRV.n?SRV.i/SRV.n:0});
   return o;}
 function lpEl(){if(LIP.el&&LIP.el.isConnected)return LIP.el;const el=h('button',{class:'lpil',id:'lpil',type:'button','aria-hidden':'true','aria-live':'polite',onclick:()=>{LIP.open=!LIP.open;buzz();lpDraw();}});document.body.append(el);LIP.el=el;return el;}
@@ -8814,8 +8838,11 @@ async function srvPull(){
 /* what the laptop recognised replaces what this device saw: it looks at the full picture */
 async function srvAI(){
   const o=await srvJ('/api/ai?since='+Math.max(0,SRV.ait-120000),{},120000),r=o&&o.r||{};let n=0;
-  for(const id in r){const v=r[id],a=v&&!v.err&&cleanAI(v.a);if(!a||a.v!==AIV)continue;const g=S.files.get(id);if(!g)continue;
+  let dv=false;
+  for(const id in r){const v=r[id];if(v&&v.err){if(!AIDEV.has(id)){AIDEV.add(id);dv=true;}continue;}
+    const a=v&&cleanAI(v.a);if(!a||a.v!==AIV)continue;const g=S.files.get(id);if(!g)continue;a.by='l';if(AIDEV.delete(id))dv=true;
     const q=Array.isArray(v.q)&&v.q.length?new Int8Array(v.q):null;EA.set(id,a);if(q)emPut(id,q);await emSave(id,q,a);if(isIn(g)){g.ai=a;await saveFile(g);}if(id===S.cur)aiApplyCur();n++;}
+  if(dv){aidevSave();AIL.t=0;aiKick(500);}
   if(+o.now>0)SRV.ait=+o.now;return n;
 }
 /* ---------- Abgleich in beide Richtungen: iPhone und iPad sind gleich, der Laptop hält den gemeinsamen Stand ---------- */
@@ -8882,8 +8909,8 @@ async function srvSync(){
 async function srvRun(force){
   if(SRVM||!srvReady()||SRV.busy||!S.ready||S.busy)return;
   if(!force&&Date.now()-SRV.last<SRVGAP)return;
-  SRV.busy=true;SRV.i=0;SRV.n=0;SRV.k='';lpSync();srvDraw();
-  try{await srvJ('/api/ping',{},12000);
+  SRV.busy=true;SRV.i=0;SRV.n=0;SRV.k='';SRV.tryT=Date.now();lpSync();srvDraw();
+  try{await srvJ('/api/ping',{},12000);SRV.okT=Date.now();
     const m=await srvSync(),n=await srvAI();
     SRV.st=[m,n?plural(n,'Datei','Dateien')+' vom Laptop erkannt':''].filter(Boolean).join('. ');SRV.err='';SRV.last=Date.now();}
   catch(e){SRV.err=String(e&&e.message||'Fehler');}
@@ -8903,7 +8930,8 @@ function srvSheet(){
     srvBase()?h('button',{class:'lrow',type:'button',id:'srvtog',role:'switch','aria-checked':SRV.on?'true':'false',onclick:()=>{SRV.on=!SRV.on;srvSave();buzz();if(SRV.on)srvRun(true);srvDraw();srvSheet();}},h('span',{class:'li',style:'--c:#30d158'},ico('restore')),h('span',{text:'Abgleich mit dem Laptop'}),h('span',{class:'tgl'+(SRV.on?' on':'')})):null,
     srvBase()?h('p',{class:'srvst',id:'srvst',text:SRV.busy?(SRV.k||'Gleicht ab')+(SRV.n?' '+SRV.i+' von '+SRV.n:' …'):SRV.err?SRV.err+'. Ist der Laptop an und mit dem Internet verbunden?':SRV.last?'Zuletzt abgeglichen '+srvAgo(SRV.last)+(SRV.st?'. '+SRV.st:'')+'.':'Noch nicht abgeglichen.'}):null,
     SRV.on&&srvBase()?h('button',{class:'btn',type:'button',id:'srvnow',disabled:SRV.busy,onclick:()=>{buzz();srvRun(true);}},ico('restore'),'Jetzt abgleichen'):null,
-    h('p',{class:'srvp muted',text:'Der Abgleich läuft, wenn du die App öffnest, und danach alle 15 Minuten, solange sie offen ist. Nachts sichert der Laptop alles auf seine Festplatte.'}));
+    srvBase()&&SRV.on?aiWhoEl():null,
+    h('p',{class:'srvp muted',text:'Der Abgleich läuft, solange die App offen ist: Was du änderst, geht innerhalb einer Minute rüber, und was der Laptop erkannt hat, kommt genauso schnell zurück. Nachts sichert der Laptop alles auf seine Festplatte.'}));
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>srvRun(Date.now()-SRV.last>60000),1500);});
 addEventListener('online',()=>srvRun(true));
@@ -9014,6 +9042,58 @@ function aiPixCand(f,a,cand){
 }
 function aiLvOf(id){const w=S.why.get(id)||S.hint.get(id);if(!w||(w.src&&w.src!=='ai'))return '';return w.c>=SUG_PRE?'g':w.c>=.6?'y':'r';}
 const zsOk=()=>!ZS.failT||Date.now()-ZS.failT>30*60000;
+/* ---------- Wer erkennt: der Laptop, wenn er erreichbar ist, sonst dieses Gerät ---------- */
+const AIWO={mode:'auto'};try{if(localStorage.getItem('ablage.aim')==='dev')AIWO.mode='dev';}catch(e){}
+/* files the laptop could not open (a video format, say): this device looks at those itself */
+const AIDEV=new Set();try{for(const id of JSON.parse(localStorage.getItem('ablage.aidev')||'[]'))if(typeof id==='string')AIDEV.add(id);}catch(e){}
+const aidevSave=()=>{try{localStorage.setItem('ablage.aidev',JSON.stringify([...AIDEV].slice(-5000)));}catch(e){}};
+const srvOK=()=>srvReady()&&!SRV.err&&Date.now()-(SRV.okT||0)<10*60000;
+const aiLaptopMode=()=>AIWO.mode==='auto'&&srvOK();
+function aiOnLaptop(f){return aiLaptopMode()&&!AIDEV.has(f.id);}
+function aiBy(id){const a=EA.get(id);return a&&a.v===AIV?(a.by==='l'?'l':'d'):'';}
+function aimSet(m){AIWO.mode=m==='dev'?'dev':'auto';try{localStorage.setItem('ablage.aim',AIWO.mode);}catch(e){}buzz();AIL.t=0;aiKick(300);aiDraw();lpSync();if(!$('#srvs').hidden)srvSheet();}
+/* a short look at the laptop every half minute while the app is open: is it there, how far is it, is anything new */
+async function srvPoll(){
+  if(SRVM||!srvReady()||SRV.busy||!S.ready||document.visibilityState!=='visible')return;
+  try{
+    /* the laptop looks at what you are about to sort first */
+    const cur=S.cur&&S.files.get(S.cur),next=[cur,...inbox()].filter(f=>f&&!aiBy(f.id)&&!AIDEV.has(f.id)).slice(0,12).map(f=>f.id);
+    const r=await srvJ('/api/ping?v='+AIV+'&zs='+ZSV+(next.length?'&prio='+next.join(','):''),{},12000);
+    SRV.okT=Date.now();if(SRV.err){SRV.err='';srvSave();}
+    if(r.ai){const prev=SRV.ai;SRV.ai={done:+r.ai.done||0,todo:+r.ai.todo||0,err:+r.ai.err||0,rev:r.ai.rev,t:Date.now()};
+      if(!prev||prev.rev!==r.ai.rev){const n=await srvAI();if(n&&S.view==='in')render();}}
+    /* what changed here goes over within the next half minute */
+    let dirty=false;for(const f of S.files.values())if(!S.pp.has(f.id)&&(f.mt||f.added||1)!==(f.smt||0)){dirty=true;break;}
+    if(dirty&&Date.now()-(SRV.tryT||0)>120000)srvRun(true);
+  }catch(e){}
+  lpSync();aiDraw();srvDraw();
+}
+setInterval(()=>srvPoll(),30000);setTimeout(()=>srvPoll(),3000);
+/* in words: who looks at the pictures right now */
+function aiWho(){
+  if(!srvReady())return {l:0,t:'Dieses '+DEV,d:AI.on?'Es ist kein Laptop verbunden.':'Die Erkennung ist aus.'};
+  if(AIWO.mode==='dev')return {l:0,t:'Dieses '+DEV,d:'Du hast eingestellt, dass hier erkannt wird. Was der Laptop schon erkannt hat, kommt trotzdem mit.'};
+  if(!srvOK())return {l:0,t:'Dieses '+DEV,d:'Der Laptop ist gerade nicht erreichbar. Bis er wieder da ist, erkennt dieses '+DEV+(AI.on?'.':', sobald du die Erkennung einschaltest.')};
+  const a=SRV.ai;return {l:1,t:'Laptop',d:a?(a.todo?'Noch '+a.todo.toLocaleString('de-DE')+' offen, '+a.done.toLocaleString('de-DE')+' fertig.':'Alles erkannt ('+a.done.toLocaleString('de-DE')+').')+(a.err?' '+plural(a.err,'Video kann','Videos kann')+' er nicht öffnen, die erkennt dieses '+DEV+'.':''):'Verbunden.'};
+}
+function aiWhoEl(){
+  const w=aiWho(),L=S.ready?allLive():[];let nl=0,nd=0;for(const f of L){const b=aiBy(f.id);if(b==='l')nl++;else if(b==='d')nd++;}
+  return h('div',{class:'aiwho',id:'aiwho'},
+    h('div',{class:'aiwr'},h('span',{class:'aiwi'+(w.l?' l':'')},ico(w.l?'laptop':'phone')),h('div',null,h('b',{text:'Erkennt gerade: '+w.t}),h('small',{text:w.d}))),
+    srvReady()?h('small',{class:'aiwc',text:'Wo erkannt werden soll: beim Laptop, solange er erreichbar ist, sonst hier. Oder immer nur hier.'}):null,
+    srvReady()?h('div',{class:'aiseg',role:'radiogroup','aria-label':'Wo erkannt wird'},
+      h('button',{type:'button',role:'radio','aria-checked':AIWO.mode==='auto'?'true':'false',class:AIWO.mode==='auto'?'on':'',id:'aimauto',onclick:()=>aimSet('auto')},ico('laptop'),'Laptop'),
+      h('button',{type:'button',role:'radio','aria-checked':AIWO.mode==='dev'?'true':'false',class:AIWO.mode==='dev'?'on':'',id:'aimdev',onclick:()=>aimSet('dev')},ico('phone'),'Nur dieses '+DEV)):null,
+    nl||nd?h('small',{class:'aiwc',text:'Hier: '+[nl?nl.toLocaleString('de-DE')+' vom Laptop':'',nd?nd.toLocaleString('de-DE')+' auf diesem '+DEV:''].filter(Boolean).join(', ')+' erkannt.'}):null);
+}
+/* what the laptop saw besides people, as folder names with how sure */
+function aiZsList(a){
+  if(!a||!a.zs)return null;const c=[];aiZsCand(a,c);if(!c.length)return null;
+  const best=new Map();for(const [id,v] of c)if(!best.has(id)||best.get(id)<v)best.set(id,v);
+  const items=[...best].sort((x,y)=>y[1]-x[1]).slice(0,14).map(([id,v])=>{const fa=fachById(id);if(!fa)return null;const lv=v>=SUG_PRE?'g':v>=.6?'y':'r';
+    return h('span',{class:'aizc lv-'+lv},h('i',{class:'lvd'}),fa.name);}).filter(Boolean);
+  return items.length?h('div',{class:'aizs'},h('small',{text:'Außerdem gesehen:'}),...items):null;
+}
 async function srvMain(){
   SRV.url=location.origin;SRV.key=decodeURIComponent(location.hash.slice(5));SRV.on=true;
   const out=h('pre',{id:'srvlog',style:'margin:0;padding:20px;color:#ddd;font:14px ui-monospace,monospace;white-space:pre-wrap'}),lines=[];
@@ -9074,7 +9154,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={aiPixCand,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
