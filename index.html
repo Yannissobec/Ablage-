@@ -2347,6 +2347,29 @@ img.bqin{animation:bqSharp .48s var(--out)}
 .kihi svg{width:15px;height:15px}
 .kih.ok .kihi{background:rgba(48,209,88,.2);color:#30d158}
 .kih.no .kihi{background:rgba(255,105,97,.18);color:#ff6961}
+/* Erkannt-Zeile unter dem Bild */
+.zrow{flex:none;display:flex;align-items:center;gap:8px;min-width:0;height:36px}
+.zrh{flex:none;display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 11px;border-radius:16px;background:rgba(255,255,255,.14);font:650 13.5px var(--tx);color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.zrh b{font-weight:800}
+.zrs{flex:1 1 0;min-width:0;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 18px 2px 0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
+.zrs::-webkit-scrollbar{display:none}
+.zrc{flex:none;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border:0;border-radius:16px;background:rgba(28,28,30,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font:650 13.5px var(--tx);color:#fff;cursor:pointer;white-space:nowrap}
+.zrc:active{transform:scale(.96)}
+.zrc small{font:650 12px var(--tx);color:var(--mut);font-variant-numeric:tabular-nums}
+.zrc .lvd{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.zrc .lv-g{color:#30d158}
+.zrc .lv-y{color:#ffd60a}
+.zrc .lv-r{color:#ff6961}
+@media (min-width:700px) and (min-height:600px){
+  .sortv.iv.hasz{grid-template-rows:minmax(0,1fr) auto auto auto}
+  .sortv.iv.hasz>.zrow{grid-column:1;grid-row:2}
+  .sortv.iv.hasz>.ivq{grid-row:1/3}
+  .sortv.iv.hasz>.strip{grid-row:3}
+  .sortv.iv.hasz>.ctl,.sortv.iv.hasz>.rsctl{grid-row:4}
+}
+@media(orientation:landscape) and (max-height:540px){
+  .sortv.iv>.zrow{display:none}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -6013,7 +6036,7 @@ function ivHint(q,s){
   const tk=new Set(s.sug.map(sugSrc).filter(Boolean).map(k=>k==='series'?'prev':k)),tp=new Set(s.hint.map(sugSrc).filter(Boolean)),out=[];
   const by=f&&(tk.has('ai')||tp.has('ai'))?aiBy(f.id):'';if(by)out.push(by==='l'?'Vom Laptop erkannt.':'Auf diesem '+DEV+' erkannt.');
   if(tk.has('ai'))out.push('Grün: Die Bilderkennung ist sich sicher und hat angekreuzt.');
-  if(tp.has('ai'))out.push('Gelb heißt vielleicht, Rot unsicher: nur ein Tipp, nicht angekreuzt.');
+  if(tp.has('ai'))out.push('Gelb heißt vielleicht, Rot ist nur eine Vermutung: ein Tipp, nicht angekreuzt.');
   if(tk.has('learn'))out.push('„Gelernt“: so ähnliche Dateien hast du fast immer dort abgelegt.');
   if(tp.has('learn'))out.push('„Unsicher gelernt“: so ähnliche liegen oft dort, nur ein Tipp.');
   if(tk.has('prev'))out.push('„Wie davor“ kommt vom Bild davor.');
@@ -6067,6 +6090,17 @@ const qk=q=>q.key+'|'+q.pi;
 /* no question is ever skipped; only when correcting a filed picture does it open on the overview */
 function ivSure(q){return !!S.edit&&ivSel(q).chosen.length>0;}
 function ivList(){const all=ivQs();return IV.sure&&IV.sure.size?all.filter(q=>!IV.sure.has(qk(q))):all;}
+/* ---------- beim Sortieren: alles, was erkannt wurde, auf einen Blick unter dem Bild; antippen springt zur Frage ---------- */
+function ivFound(){
+  const rows=[],seen=new Set(),add=(id,w)=>{if(seen.has(id)||!w||(w.src&&w.src!=='ai'))return;const fa=fachById(id);if(!fa)return;seen.add(id);rows.push([id,fa,w.c>=SUG_PRE?'g':w.c>=.6?'y':'r',w.p>0?Math.round(w.p*100):0,w.c]);};
+  for(const id of S.ais||[])add(id,S.why.get(id));for(const [id,w] of S.hint||[])add(id,w);
+  if(!rows.length)return null;
+  const o={g:0,y:1,r:2},LN=lineage(),no=x=>norm(x[1].name)==='nein'?1:0;rows.sort((a,b)=>o[a[2]]-o[b[2]]||no(a)-no(b)||b[3]-a[3]||b[4]-a[4]);
+  return h('div',{class:'zrow',id:'zrow',role:'group','aria-label':'Erkannt: '+rows.length},
+    h('span',{class:'zrh'},h('b',{text:String(rows.length)}),' erkannt'),
+    h('div',{class:'zrs'},...rows.map(([id,fa,lv,pc])=>h('button',{type:'button',class:'zrc','data-f':id,'data-lv':lv,'aria-label':faLabel(fa)+', '+{g:'sicher',y:'vielleicht',r:'unsicher'}[lv]+(pc?', '+pc+' Prozent':'')+'. Zur Frage',
+      onclick:()=>ivJump(q=>(q.opts||[]).some(x=>x.id===id||(LN.get(id)||[]).includes(x.id)))},h('i',{class:'lvd lv-'+lv}),h('span',{text:faLabel(fa)}),pc?h('small',{text:pc+' %'}):null))));
+}
 function renderIv(box,f,inb,ctr,ctl,strip){
   if(IV.for!==f.id){IV.for=f.id;IV.i=S.edit?1e9:0;IV.anim=0;IV.no=new Set();IV.touch=false;IV.sumT=0;IV.sure=new Set(ivQs().filter(ivSure).map(qk));}
   const qs=ivList();if(IV.i>qs.length)IV.i=qs.length;
@@ -6074,7 +6108,8 @@ function renderIv(box,f,inb,ctr,ctl,strip){
   const card=sum?ivSummary(qs):ivCard(qs[IV.i],qs);
   const ok=ctl.querySelector('#okb');if(ok&&sum&&!ok.disabled)ok.classList.add('ready');
   const stage=h('div',{class:'ivm stage'},ctr,pillFor(inb),isVid(f)?vStrip(f):null,aiExBtn());
-  box.replaceChildren(h('div',{class:'sortv iv'},stage,card,strip,ctl));ivSwipe(stage);ivLong(card);
+  const zr=S.edit?null:ivFound();
+  box.replaceChildren(h('div',{class:'sortv iv'+(zr?' hasz':'')},stage,zr,card,strip,ctl));ivSwipe(stage);ivLong(card);
   if(strip){const on=strip.querySelector('.on');if(on)strip.scrollLeft=Math.max(0,on.offsetLeft-strip.clientWidth/2+on.offsetWidth/2);}
   fitLayout();vFit();
   if(IV.anim&&!RM.matches&&card.animate)card.animate([{opacity:0,transform:'translateX('+(IV.anim>0?26:-26)+'px)'},{opacity:1,transform:'none'}],{duration:230,easing:'cubic-bezier(.2,.8,.3,1)'});IV.anim=0;
@@ -6407,7 +6442,7 @@ const AISKIP=new Set();try{for(const x of JSON.parse(localStorage.getItem('ablag
 addEventListener('pointerdown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 addEventListener('keydown',()=>{AI.lastIn=Date.now();},{capture:true,passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')aiKick();});
-function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{}),...(a.zs&&typeof a.zs==='object'?{zs:Object.fromEntries(Object.entries(a.zs).filter(([k,v])=>typeof k==='string'&&k.length<60&&k.includes('|')&&isFinite(v)&&v>0&&v<=1).slice(0,160).map(([k,v])=>[k,+v]))}:{}),...(+a.zsv>0?{zsv:+a.zsv}:{}),...(a.by==='l'?{by:'l'}:{}),...(typeof a.ce==='string'&&a.ce.length<=2400&&/^[A-Za-z0-9+/=]+$/.test(a.ce)?{ce:a.ce}:{})};}
+function cleanAI(a){if(!a||typeof a!=='object'||!(+a.v>0))return null;return{v:+a.v,n:Math.max(0,Math.min(50,Math.round(+a.n||0))),c:Math.max(0,Math.min(1,+a.c||0)),hair:(Array.isArray(a.hair)?a.hair:[]).slice(0,12).map(x=>typeof x==='string'?x.slice(0,20):null),hq:(Array.isArray(a.hq)?a.hq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),hc:(Array.isArray(a.hc)?a.hc:[]).slice(0,12).map(x=>Array.isArray(x)&&x.length===3&&x.every(v=>isFinite(v))?x.map(Number):null),hl:(Array.isArray(a.hl)?a.hl:[]).slice(0,12).map(x=>x==null||!isFinite(x)?null:Math.max(-2,Math.min(9,+x))),hx:(Array.isArray(a.hx)?a.hx:[]).slice(0,12).map(x=>x?1:0),gl:(Array.isArray(a.gl)?a.gl:[]).slice(0,12).map(x=>x===1?1:x===0?0:null),gq:(Array.isArray(a.gq)?a.gq:[]).slice(0,12).map(x=>Math.max(0,Math.min(1,+x||0))),nb:Math.max(0,Math.min(50,+a.nb||0)),nf:Math.max(0,Math.min(50,+a.nf||0)),t:+a.t||0,...(a.ob&&typeof a.ob==='object'?{ob:cleanOb(a.ob)||{}}:{}),...(a.zl&&typeof a.zl==='object'&&!Array.isArray(a.zl)?{zl:Object.fromEntries(Object.entries(a.zl).filter(([k,v])=>/^[a-z0-9]{1,6}$/.test(k)&&Array.isArray(v)&&v.length>0&&v.length<=24&&v.every(x=>typeof x==='number'&&isFinite(x))).slice(0,80))}:{}),...(+a.zsv>0?{zsv:+a.zsv}:{}),...(+a.zq>0?{zq:+a.zq>=2?2:1}:{}),...(typeof a.cm==='string'&&/^[A-Za-z0-9]{1,12}$/.test(a.cm)?{cm:a.cm}:{}),...(a.zerr?{zerr:1}:{}),...(a.by==='l'?{by:'l'}:{}),...(typeof a.ce==='string'&&a.ce.length<=2400&&/^[A-Za-z0-9+/=]+$/.test(a.ce)?{ce:a.ce}:{})};}
 /* what was recognised, and the picture as numbers: kept beside the file, so sorted files themselves stay untouched */
 const EM=new Map(),EA=new Map();
 function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
@@ -6450,7 +6485,7 @@ function vidGrab(f,fr,side){return new Promise(res=>{
     const fin=()=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(out);};
     const t=setTimeout(fin,20000);
     const next=()=>{if(k>=ts.length){fin();return;}got=false;try{v.currentTime=ts[k];}catch(e){fin();}};
-    const grab=()=>{if(done||got||v.readyState<2||!v.videoWidth)return;got=true;try{const s=Math.min(1,side/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);c.t=ts[k];out.push(c);}catch(e){}k++;next();};
+    const grab=()=>{if(done||got||v.readyState<2||!v.videoWidth)return;got=true;try{const s=Math.min(1,side/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);c.t=ts[k];c.fi=k;out.push(c);}catch(e){}k++;next();};
     v.addEventListener('loadedmetadata',()=>{const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}ts=fr.map(k=>d*k);try{v.pause();}catch(e){}next();});
     v.addEventListener('seeked',()=>{try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab());setTimeout(grab,300);});
     v.addEventListener('error',fin);
@@ -6688,7 +6723,8 @@ function knnVote(nb,one,OK){
 const SUG_PRE=.75,SUG_TIP=.45;
 const SRCL={learn:'Gelernt',ai:'Erkannt',knn:'Wie ähnliche Bilder',prev:'Wie davor',series:'Wie davor',name:'Aus dem Dateinamen',hab:'Oft gewählt'},SRCS={learn:'Gelernt',ai:'Erkannt',knn:'Ähnlich',prev:'Wie davor',series:'Wie davor',name:'Name',hab:'Oft gewählt'},SRCI={learn:'sparkle',ai:'eye',knn:'sparkle',prev:'copy',series:'copy',name:'tag',hab:'repeat'};
 function sugSrc(id){const w=S.why&&S.why.get(id);if(w)return w.src;const t=S.hint&&S.hint.get(id);if(t)return t.src;return habOf(id)?'hab':'';}
-const srcTag=(k,tip,id)=>{const lv=k==='ai'&&id?aiLvOf(id):'';return h('small',{class:'ivsrc s-'+k+(lv?' lv-'+lv:'')},lv?h('i',{class:'lvd'}):ico(SRCI[k]||'sparkle'),lv?{g:'Sicher erkannt',y:'Vielleicht',r:'Unsicher'}[lv]:tip&&k==='ai'?'Unsicher erkannt':tip&&k==='learn'?'Unsicher gelernt':SRCL[k]||'Vorschlag');};
+const aiPctOf=id=>{const w=S.why.get(id)||S.hint.get(id);return w&&w.p>0&&(!w.src||w.src==='ai')?Math.round(w.p*100):0;};
+const srcTag=(k,tip,id)=>{const lv=k==='ai'&&id?aiLvOf(id):'',pc=lv?aiPctOf(id):0;return h('small',{class:'ivsrc s-'+k+(lv?' lv-'+lv:'')},lv?h('i',{class:'lvd'}):ico(SRCI[k]||'sparkle'),lv?(pc?{g:'Sicher',y:'Vielleicht',r:'Unsicher'}[lv]+' · '+pc+' %':{g:'Sicher erkannt',y:'Vielleicht',r:'Unsicher'}[lv]):tip&&k==='ai'?'Unsicher erkannt':tip&&k==='learn'?'Unsicher gelernt':SRCL[k]||'Vorschlag');};
 function sugOff(id){S.ais.delete(id);S.soft.delete(id);S.why.delete(id);S.hint.delete(id);S.rej.add(id);}
 const hairFolder=()=>S.faecher.find(x=>norm(x.name)==='haarfarbe'&&kidsOf(x.id).length)||null,lenFolder=()=>S.faecher.find(x=>norm(x.name)==='haarlaenge'&&kidsOf(x.id).length)||null;
 /* the recognition learns your words: from pictures with one person and one hair colour (or length) chosen by you, it learns where your Blond ends and your Braun begins */
@@ -6739,7 +6775,7 @@ function aiCands(f,noLearn){
     if(wr&&a.n>=2)for(let i=p0;i<cand.length;i++)cand[i][3]=1;
   }
   if(a)aiObjCand(a,cand);
-  if(a)aiZsCand(a,cand);
+  if(a)aiZsCand(a,cand,f.id);
   aiPixCand(f,a,cand);
   if(!noLearn)for(const [id,c] of learnCand(f))cand.push([id,c,'learn']);
   return cand;
@@ -6747,8 +6783,10 @@ function aiCands(f,noLearn){
 function aiSoft(f){
   if(!f)return false;const cand=aiCands(f);
   if(!S.offer)S.offer=new Map();let did=false;
-  for(const [id,c0,src0,tip] of cand){const fa=fachById(id),src=src0||'ai';if(!fa||S.rej.has(id))continue;const c=Math.min(tip?SUG_PRE-.01:.99,c0*aiTrust(id));if(c<SUG_TIP)continue;
-    if(c>=SUG_PRE){S.ais.add(id);S.why.set(id,{src,c});S.hint.delete(id);S.offer.set(id,1);}else if(!S.ais.has(id)){S.hint.set(id,{src,c});S.offer.set(id,0);}did=true;}
+  for(const [id,c0,src0,tip,p0] of cand){const fa=fachById(id),src=src0||'ai';if(!fa||S.rej.has(id))continue;const tr=aiTrust(id),c=Math.min(tip?SUG_PRE-.01:.99,c0*tr);if(c<SUG_TIP)continue;
+    /* how sure in percent, where the laptop measured it; what you corrected before counts against it */
+    const w=p0>0?{src,c,p:Math.max(.01,Math.min(.99,p0*Math.min(1,tr)))}:{src,c};
+    if(c>=SUG_PRE){S.ais.add(id);S.why.set(id,w);S.hint.delete(id);S.offer.set(id,1);}else if(!S.ais.has(id)){S.hint.set(id,w);S.offer.set(id,0);}did=true;}
   return did;
 }
 /* ---------- Was sieht die Erkennung? ---------- */
@@ -6890,6 +6928,7 @@ function aiPanelBody(){
   /* tidy: what she does now and the switch first, how she works folded away */
   const det=h('details',{class:'aidet',id:'aidet'},h('summary',null,'So arbeitet sie',ico('chev','chev')),
     h('p',{text:'Zählt die Personen, schaut sich jede vergrößert an und erkennt Haarfarbe, Haarlänge und Brille. Sie schaut gründlich, das dauert pro Datei etwas länger. Beim Sortieren ist angekreuzt, was sie sicher sieht, Unsicheres ist nur ein Tipp. Mit „Erkennung“ auf dem Bild siehst du, was sie gesehen hat. Sie lernt mit: was du Blond oder Braun nennst, wo sie oft danebenliegt, und bei anderen Ordnern, wie deine Dateien darin aussehen („Gelernt“, nur wo das bei deinen sortierten Dateien nachweislich meistens stimmt). Läuft auf diesem Gerät oder, wenn verbunden, auf deinem Laptop. Deine Bilder gehen nirgends sonst hin. Beim ersten Einschalten lädt die App die Erkennung einmal herunter, etwa 60 MB.'}),
+    aiLaptopMode()?h('p',{id:'aizsp',text:'Mit dem Laptop sieht sie mehr: Er schaut jedes Bild im Ganzen und in Teilen an, bei Fotos auch die Person und die Gesichter, bei Videos fünf Momente. Daraus liest sie Ort, Outfit, Pose, Ansicht und vieles mehr. Beim Sortieren steht unter dem Bild, was sie gefunden hat und wie sicher sie ist: Grün ist angekreuzt, Gelb ist vielleicht, Rot ist nur eine Vermutung. Aus jeder Datei, die du ablegst, lernt sie, wie du sortierst. Wie alt jemand ist, wer jemand ist und ob Frau oder Mann, schätzt sie nie.'}):null,
     AI.eng?h('p',{class:'muted',id:'aiwhere',text:'Rechnet gerade '+aiWhere()+'.'}):null,
     S.faecher.some(x=>norm(x.name)==='ort')||S.faecher.some(x=>norm(x.name)==='spiegel-selfie')?h('p',{text:'Sie schlägt auch Orte vor (Bett, Sofa, Bad, Küche, Auto) und ein Spiegel-Selfie, wenn sie ein Handy im Bild sieht. Draußen lernt sie aus deinen eigenen Beispielen.'}):null,
     womenRoot()?h('p',{text:'Im Ordnersystem für Frauen: Sieht sie eine Person, schlägt sie 1 Frau vor. Bei mehreren Personen wählst du, wie viele Frauen es sind, und was sie an Haaren und Brille sieht, ist dann nur ein Tipp. Wer Frau oder Mann ist und wie alt jemand ist, entscheidet sie nie.'}):null,
@@ -8352,6 +8391,7 @@ function lpTasks(){const o=[];
   if(HEAL.on)o.push({k:'heal',ic:'heal',t:'Selbstheilung',v:HEAL.n?HEAL.i+' von '+HEAL.n:'Prüft …',p:HEAL.n?HEAL.i/HEAL.n:0});
   if(AI.on&&S.ready&&(AI.busy||AI.st==='load')){const L=aiLeft();if(AI.st==='load')o.push({k:'ai',ic:'phone',t:DEV+' erkennt',v:'Lädt …',p:0});else if(L>0)o.push({k:'ai',ic:'phone',t:DEV+' erkennt',v:'Noch '+L,p:AIL.pt?Math.max(0,1-L/AIL.pt):0});}
   if(aiLaptopMode()&&SRV.ai&&SRV.ai.todo>0)o.push({k:'lai',ic:'laptop',t:'Laptop erkennt',v:'Noch '+SRV.ai.todo.toLocaleString('de-DE'),p:SRV.ai.done/Math.max(1,SRV.ai.done+SRV.ai.todo)});
+  else if(aiLaptopMode()&&SRV.ai&&SRV.ai.fine!=null&&SRV.ai.fine<SRV.ai.done)o.push({k:'lai',ic:'laptop',t:'Laptop schaut genauer hin',v:'Noch '+(SRV.ai.done-SRV.ai.fine).toLocaleString('de-DE'),p:SRV.ai.fine/Math.max(1,SRV.ai.done)});
   if(SRV.busy)o.push({k:'srv',ic:'restore',t:'Laptop',v:SRV.n?(SRV.k||'Abgleich')+' '+SRV.i+' von '+SRV.n:'Gleicht ab …',p:SRV.n?SRV.i/SRV.n:0});
   return o;}
 function lpEl(){if(LIP.el&&LIP.el.isConnected)return LIP.el;const el=h('button',{class:'lpil',id:'lpil',type:'button','aria-hidden':'true','aria-live':'polite',onclick:()=>{LIP.open=!LIP.open;buzz();lpDraw();}});document.body.append(el);LIP.el=el;return el;}
@@ -9084,100 +9124,469 @@ setInterval(()=>srvRun(),60000);
 setTimeout(()=>srvRun(Date.now()-SRV.last>60000),5000);
 
 /* ---------- Laptop-Modus: dieselbe App läuft unsichtbar auf dem Laptop und erkennt dort alles ---------- */
-/* ---------- Erkennung auf dem Laptop: zusätzlich alles, was sich im Bild sehen lässt (CLIP), mit Sicherheit in Grün, Gelb, Rot ---------- */
-/* never: age, who someone is, whether someone is a man or a woman */
-const ZSV=3,ZSMS=['Xenova/clip-vit-large-patch14','Xenova/clip-vit-base-patch16'],TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
-/* what the laptop looks for. p: folder, k: one (one of them), pair (each yes or no), yn (yes or no folder)
-   o: [subfolder, how it looks (several ways of saying it), how it looks without]; x: other looks that are none of them
-   all: also without a person; face: only with a face; need: only when that is seen; max: in a video, once is enough
+/* ---------- Erkennung auf dem Laptop: alles, was sich im Bild sehen lässt (CLIP). Sie sieht das ganze Bild und seine Teile an, das Handy liest daraus Vorschläge in Grün, Gelb, Rot ---------- */
+const ZSV=4,TFJ='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3/dist/transformers.min.js';
+/* which eyes the laptop uses: the sharpest that it can carry and that is quick enough, otherwise the next */
+const ZSPLAN=[{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'fp32',tag:'L336f',max:7000},{id:'Xenova/clip-vit-large-patch14-336',px:336,dt:'q8',tag:'L336q',max:9000},{id:'Xenova/clip-vit-large-patch14',px:224,dt:'q8',tag:'L224q'}];
+/* what the laptop looks for. p: your folder, id: short name of the question
+   k: one (one answer of several), multi (several can be true), pres (each visible or not), yn (a yes or no folder)
+   o: [subfolder, ways of saying it, for pres and yn: what it looks like instead]; x: other looks that are none of the answers
+   v: where she looks. F the whole picture, S the scene (whole and parts), B the body, C the face, D details (any part is enough)
+   all: also without a person; face: only with a face; need / not: only when that other answer fits (or does not)
+   weak: a matter of judgement, never ticked by itself before she has learned from you; rare: few pictures have it
+   mx: in a video, once is enough; int: only for her own use, no folder
    never: age, who someone is, whether someone is a man or a woman */
 const P_=s=>Array.isArray(s)?s:[s];
 const ZSG=[
-  {p:'Ort',k:'one',all:1,o:[['Bett',['a photo taken on a bed','a person lying on a bed with sheets and pillows']],['Sofa',['a photo taken on a sofa','a person on a couch in a living room']],['Bad',['a photo taken in a bathroom','a person in a shower or bathtub']],['Küche',['a photo taken in a kitchen']],['Auto',['a photo taken inside a car','a person sitting in a car seat']],['Draußen',['a photo taken outdoors on a street or terrace']],['Pool',['a photo taken at a swimming pool']],['Strand',['a photo taken on a sandy beach by the sea']],['Natur',['a photo taken in nature with trees and grass','a person in a forest or on a meadow']],['Büro',['a photo taken in an office','a person at a desk in an office']],['Fitnessstudio',['a photo taken in a gym with fitness equipment']]],x:['a photo taken in an indoor room','a photo with a plain studio background']},
-  {p:'Licht',k:'one',all:1,o:[['Tageslicht',['a photo in natural daylight','a bright sunny photo']],['Kunstlicht',['a photo lit by warm indoor lamps']],['Dunkel',['a dark photo with very little light','a photo taken at night']],['Neon',['a photo lit with colorful neon light']]]},
-  {p:'Outfit',k:'one',o:[['Nackt',['a photo of a completely naked person','a nude person without any clothes']],['Unterwäsche',['a person in plain underwear','a person wearing simple panties and a bra']],['Dessous',['a person in lingerie','a person wearing a lace lingerie set']],['Bikini',['a person in a bikini','a person wearing a swimsuit']],['Angezogen',['a person wearing everyday clothes','a person in a t-shirt and jeans']],['Kostüm',['a person in a costume','a person in cosplay']],['Kleid',['a person wearing a dress']],['Sportkleidung',['a person in sportswear','a person in leggings and a sports bra']],['Nachtwäsche',['a person in pajamas or a nightgown']],['Handtuch',['a person wrapped in a towel']],['Uniform',['a person in a uniform like a nurse or police uniform']]]},
-  {p:'Ansicht',k:'one',o:[['Von vorne',['a photo of a person facing the camera']],['Von hinten',['a photo of a person seen from behind']],['Von der Seite',['a photo of a person seen from the side']],['Von oben',['a photo of a person taken from above']]]},
-  {p:'Ansicht',k:'one',o:[['Nahaufnahme',['a close-up photo of part of a body']],['Ganzkörper',['a full body photo of a person from head to toe']]],x:['a photo of a person from the waist up']},
-  {p:'Ansicht',k:'one',o:[['Spiegel-Selfie',['a mirror selfie taken with a phone']],['Selfie',['a selfie taken at arm\'s length']]],x:['a photo of a person taken by someone else']},
-  {p:'Aufnahme',k:'one',o:[['POV',['a point of view photo seen through the eyes of the photographer']],['Studio',['a photo taken in a photo studio with a backdrop']]],x:['a normal photo of a person']},
-  {p:'Produktionsart',k:'one',all:1,o:[['Amateur',['an amateur smartphone photo','a casual phone snapshot']],['Professionell',['a professional photoshoot with studio lighting']]]},
-  {p:'Pose',k:'one',o:[['Stehend',['a person standing']],['Sitzend',['a person sitting']],['Liegend',['a person lying down']],['Kniend',['a person kneeling']],['Auf allen Vieren',['a person on all fours on hands and knees']],['Hockend',['a person squatting']]]},
-  {p:'Ausdruck',k:'one',face:1,o:[['Lächelt',['a person smiling']],['Lacht',['a person laughing out loud']],['Ernst',['a person with a serious face']],['Verführerisch',['a person with a seductive look']],['Mund offen',['a person with an open mouth']],['Augen zu',['a person with closed eyes']]]},
-  {p:'Blick',k:'one',face:1,o:[['In die Kamera',['a person looking directly into the camera']],['Woanders hin',['a person looking away from the camera']]]},
-  {p:'Make-up',k:'one',face:1,o:[['Natürlich',['a face without makeup']],['Dezent',['a face with light natural makeup']],['Kräftig',['a face with heavy makeup and red lipstick']]]},
-  {p:'Frisur',k:'one',o:[['Offen',['a person with loose open hair']],['Zopf',['a person with a ponytail or braid']],['Dutt',['a person with hair in a bun']],['Locken',['a person with curly hair']]],x:['a person with short hair']},
-  {p:'Nackt zu sehen',k:'pair',max:1,o:[['Brüste','a photo showing bare breasts','a photo where the chest is covered by clothes'],['Vagina','a photo showing exposed genitals','a photo where the genitals are covered by clothes'],['Po','a photo showing a bare butt','a photo where the butt is covered by clothes']]},
-  {p:'Brustgröße',k:'one',need:['Nackt zu sehen',['Brüste']],o:[['Klein',['a person with small breasts']],['Mittel',['a person with medium sized breasts']],['Groß',['a person with large breasts']],['Sehr groß',['a person with very large breasts']]]},
-  {p:'Intimrasur',k:'one',need:['Nackt zu sehen',['Vagina']],o:[['Rasiert',['a shaved pubic area']],['Gestutzt',['trimmed pubic hair']],['Behaart',['natural unshaved pubic hair']]]},
-  {p:'Haut',k:'pair',o:[['Nass','a person with wet skin and wet hair','a person with dry skin'],['Geölt','a person with shiny oiled skin','a person with matte natural skin']]},
-  {p:'Figur',k:'one',o:[['Schlank',['a photo of a slim person']],['Sportlich',['a photo of an athletic toned person']],['Kurvig',['a photo of a curvy person']],['Muskulös',['a photo of a very muscular person']],['Kräftig',['a photo of a heavyset person']]]},
-  {p:'Tattoos',k:'yn',o:[['Ja','a person with visible tattoos on the skin','a person with plain skin without tattoos']]},
-  {p:'Piercings',k:'yn',o:[['Ja','a person with visible body piercings','a person without any piercings']]},
-  {p:'Sommersprossen',k:'yn',face:1,o:[['Ja','a face with many freckles','a face with clear skin without freckles']]},
-  {p:'Schmuck',k:'yn',o:[['Ja','a person wearing jewelry like a necklace or earrings','a person without any jewelry']]},
-  {p:'Strümpfe',k:'one',o:[['Halterlose',['a person wearing thigh-high stockings']],['Netzstrümpfe',['a person wearing fishnet stockings']],['Strumpfhose',['a person wearing pantyhose or tights']],['Kniestrümpfe',['a person wearing knee-high socks']]],x:['a person with bare legs','a photo where the legs are not visible']},
-  {p:'Schuhe',k:'one',o:[['High Heels',['a person wearing high heels']],['Stiefel',['a person wearing boots']],['Sneaker',['a person wearing sneakers']],['Barfuß',['a person standing barefoot']]],x:['a photo where the feet are not visible']},
-  {p:'Stoff',k:'one',o:[['Spitze',['clothing made of lace']],['Latex & Leder',['clothing made of latex or leather']],['Netz',['fishnet or mesh clothing']],['Durchsichtig',['see-through sheer clothing']],['Satin',['shiny satin or silk clothing']]],x:['plain cotton clothing','a naked person']},
-  {p:'Outfit-Farbe',k:'one',o:[['Schwarz',['a person wearing black clothes']],['Weiß',['a person wearing white clothes']],['Rot',['a person wearing red clothes']],['Pink',['a person wearing pink clothes']],['Blau',['a person wearing blue clothes']],['Bunt',['a person wearing colorful patterned clothes']]],x:['a naked person']},
-  {p:'Was passiert',k:'one',max:1,o:[['Posieren',['a person posing for a photo']],['Selbstbefriedigung',['a person masturbating']],['Oral',['people having oral sex']],['Sex',['people having sex']],['Anal',['people having anal sex']],['Spielzeug',['a person using a sex toy']],['Küssen',['two people kissing']],['Ausziehen',['a person undressing']],['Massage',['a person getting a massage']]]},
-  {p:'Stellung',k:'one',max:1,need:['Was passiert',['Sex','Anal'],.4],o:[['Missionar',['a couple having sex in missionary position']],['Doggy',['a couple having sex in doggy style position']],['Reiten',['a person riding on top of their partner during sex']],['Löffelchen',['a couple having sex lying on their sides']],['Stehend',['a couple having sex while standing']]]}];
-const ZS={eng:null,load:null,err:'',failT:0,model:''};
+  {id:'hm',int:1,k:'pres',v:'S',all:1,o:[['mensch',['a photo of a person','a photo of people','a photo of a human body','a nude photo of a person','a close-up of human skin and body'],['a photo of an object','a landscape photo with nobody in it','a screenshot with text','a photo of an animal','a photo of food','a drawing or a cartoon','a photo of an empty room or a building']]]},
+  {id:'pc',int:1,k:'one',v:'F',o:[['1',['a photo of one person alone','a solo photo of a single person']],['2',['a photo of two people together','a photo of a couple, two people']],['3',['a photo of three people together']],['4',['a photo of a group of four or more people']]],x:[]},
+  {id:'gs',p:'Gesicht zu sehen',k:'yn',v:'S',o:[['Ja',['a photo showing the face of a person','a portrait with the face clearly visible','a person looking at the camera, face visible'],['a photo of a body with the head out of the frame','a person seen from behind, face hidden','a close-up of a body part','a person hiding the face']]]},
+  {id:'ort',p:'Ort',k:'one',v:'S',all:1,o:[
+    ['Bett',['a person on a bed','a photo taken on a bed with sheets and pillows','in bed, in a bedroom']],
+    ['Sofa',['a person on a sofa','a photo taken on a couch with cushions in a living room']],
+    ['Bad',['a photo taken in a bathroom','a person in a shower or a bathtub','bathroom tiles, a sink and a mirror']],
+    ['Küche',['a photo taken in a kitchen','a person at a kitchen counter']],
+    ['Auto',['a photo taken inside a car','a person sitting in a car seat']],
+    ['Draußen',['a photo taken outdoors','a person outside on a street, a balcony or a terrace']],
+    ['Pool',['a photo taken at a swimming pool','a person in a pool']],
+    ['Strand',['a photo taken on a beach','a person on the sand by the sea']],
+    ['Natur',['a photo taken in nature','a person in a forest or on a meadow']],
+    ['Büro',['a photo taken in an office','a person at an office desk']],
+    ['Fitnessstudio',['a photo taken in a gym','a person among fitness equipment']]],
+    x:['a photo taken in a room indoors','a person in front of a plain wall','a person on the floor of a room','a close-up where the surroundings are not visible','a photo studio with a plain backdrop','a person on a chair or at a table','a photo taken in a hallway or on stairs']},
+  {id:'li',p:'Licht',k:'one',v:'F',all:1,o:[
+    ['Tageslicht',['a photo in natural daylight','a bright photo lit by sunlight through a window','a sunny outdoor photo']],
+    ['Kunstlicht',['a photo lit by indoor lamps','a photo taken with artificial light','a photo taken with a camera flash']],
+    ['Dunkel',['a dark photo with very little light','a dim photo taken at night']],
+    ['Neon',['a photo lit by colorful neon light','a room glowing in pink, purple or blue LED light']]],x:[]},
+  {id:'of',p:'Outfit',k:'one',v:'B',o:[
+    ['Nackt',['a completely naked person','a fully nude person wearing nothing']],
+    ['Unterwäsche',['a person in plain underwear','a person wearing a simple bra and panties','a person in cotton panties']],
+    ['Dessous',['a person in lingerie','a person wearing a lace lingerie set','a person in a sexy bodysuit or a corset with garters']],
+    ['Bikini',['a person in a bikini','a person wearing swimwear']],
+    ['Angezogen',['a fully clothed person','a person in everyday clothes like a t-shirt and jeans']],
+    ['Kostüm',['a person in a costume','a person dressed up in cosplay']],
+    ['Kleid',['a person wearing a dress','a person in a skirt and a blouse']],
+    ['Sportkleidung',['a person in sportswear','a person in leggings and a sports bra']],
+    ['Nachtwäsche',['a person in pajamas','a person in a nightgown or a bathrobe']],
+    ['Handtuch',['a person wrapped in a towel']],
+    ['Uniform',['a person in a uniform','a person in a nurse, maid or police uniform']]],
+    x:['a close-up of a body part where clothing can not be judged']},
+  {id:'a1',p:'Ansicht',k:'one',v:'F',o:[
+    ['Von vorne',['a person seen from the front','a person facing the camera','front view of a body']],
+    ['Von hinten',['a person seen from behind','rear view of a person with the back turned to the camera']],
+    ['Von der Seite',['a person seen from the side','side view of a person in profile']],
+    ['Von oben',['a person photographed from above','a high angle shot looking down at a person']]],
+    x:['a photo taken from below looking up at a person']},
+  {id:'a2',p:'Ansicht',k:'one',v:'F',o:[
+    ['Nahaufnahme',['a close-up photo of a part of the body','an extreme close-up','a macro detail shot']],
+    ['Ganzkörper',['a full body photo of a person from head to toe','a full length shot showing the whole person']]],
+    x:['a photo of a person from the waist up','a photo showing a person from the knees up','a photo of the upper body']},
+  {id:'a3',p:'Ansicht',k:'one',v:'F',o:[
+    ['Spiegel-Selfie',['a mirror selfie','a person taking a photo of themselves in a mirror with a phone']],
+    ['Selfie',['a selfie taken at arm\'s length','a selfie with the front camera, the face close to the lens']]],
+    x:['a photo of a person taken by someone else','a photo taken with a camera on a tripod','a photo taken from a distance']},
+  {id:'au',p:'Aufnahme',k:'one',v:'F',o:[
+    ['POV',['a point of view shot through the eyes of a participant','a POV shot looking down at a partner']],
+    ['Kameraaufnahme',['a photo taken by another person standing in front','a scene filmed by a camera from a distance']],
+    ['Studio',['a photo taken in a professional photo studio with a backdrop and studio lights']]],
+    x:['a selfie taken with a phone']},
+  {id:'pr',p:'Produktionsart',k:'one',v:'F',all:1,o:[
+    ['Amateur',['an amateur photo taken with a smartphone at home','a casual homemade snapshot']],
+    ['Professionell',['a professional photo shoot with perfect lighting','a high-end studio production','a glossy magazine photo']]],x:[]},
+  {id:'po',p:'Pose',k:'one',v:'B',o:[
+    ['Stehend',['a person standing upright','a standing person']],
+    ['Sitzend',['a person sitting','a person seated on a chair, a bed or the floor']],
+    ['Liegend',['a person lying down','a person lying on the back or on the stomach']],
+    ['Kniend',['a person kneeling upright on the knees']],
+    ['Auf allen Vieren',['a person on all fours','a person on hands and knees']],
+    ['Hockend',['a person squatting','a person crouching down']]],
+    x:['a close-up where the pose of the body can not be seen','a person bending over forward']},
+  {id:'ex',p:'Ausdruck',k:'one',v:'C',face:1,o:[
+    ['Lächelt',['a smiling face','a person with a gentle smile']],
+    ['Lacht',['a person laughing','a laughing face with an open mouth and teeth showing']],
+    ['Ernst',['a serious face','a person with a neutral serious expression']],
+    ['Verführerisch',['a seductive look','a person with a sultry flirty expression, biting the lip']],
+    ['Mund offen',['a face with the mouth wide open','a person with an open mouth and the tongue out']],
+    ['Augen zu',['a face with closed eyes','a person with the eyes shut']]],x:[]},
+  {id:'bl',p:'Blick',k:'one',v:'C',face:1,o:[
+    ['In die Kamera',['a person looking directly into the camera','eye contact with the viewer']],
+    ['Woanders hin',['a person looking away from the camera','a person looking down or to the side']]],
+    x:['a person with closed eyes']},
+  {id:'mk',p:'Make-up',k:'one',v:'C',face:1,weak:1,o:[
+    ['Natürlich',['a natural bare face','a fresh face with natural skin']],
+    ['Dezent',['a face with light subtle makeup','a face with a little mascara and lip gloss']],
+    ['Kräftig',['a face with heavy makeup','a face with dark eyeshadow, long lashes and bold lipstick']]],x:[]},
+  {id:'fr',p:'Frisur',k:'one',v:'C',o:[
+    ['Offen',['a person with loose hair worn down','long open hair falling over the shoulders']],
+    ['Zopf',['a person with a ponytail','a person with braided hair or pigtails']],
+    ['Dutt',['a person with the hair tied up in a bun']],
+    ['Locken',['a person with curly hair','a head of curls']]],
+    x:['a person with short hair','a photo where the hair is not visible','a person wearing a hat or a hood']},
+  {id:'hf',p:'Haarfarbe',k:'one',v:'C',o:[
+    ['Blond',['a person with blonde hair']],['Braun',['a person with brown hair','a brunette']],['Schwarz',['a person with black hair']],
+    ['Rot',['a person with red hair','a redhead with ginger hair']],['Bunt',['a person with brightly dyed hair','a person with pink, blue or green hair']]],
+    x:['a photo where the hair is not visible','a person with grey or white hair']},
+  {id:'hl',p:'Haarlänge',k:'one',v:'C',o:[
+    ['Kurz',['a person with short hair','a short haircut above the ears']],['Mittel',['a person with shoulder-length hair','medium length hair']],['Lang',['a person with long hair','very long hair reaching down the back']]],
+    x:['a photo where the hair is not visible']},
+  {id:'br',p:'Brille',k:'yn',v:'C',face:1,rare:1,o:[['Ja',['a person wearing glasses','a face with eyeglasses','a person wearing sunglasses'],['the face of a person','a portrait of a person with bare eyes']]]},
+  {id:'so',p:'Sommersprossen',k:'yn',v:'C',face:1,rare:1,o:[['Ja',['a face covered in freckles','a freckled face','freckles on the nose and the cheeks'],['the face of a person','a face with smooth even skin']]]},
+  {id:'nz',p:'Nackt zu sehen',k:'pres',v:'D',mx:1,o:[
+    ['Brüste',['a photo showing bare breasts','a topless person with exposed nipples'],['a person whose chest is covered by clothing','a person wearing a bra or a top','a person seen from behind','a photo showing only the legs or the lower body','a photo of a face']],
+    ['Vagina',['a photo showing an exposed vulva','an explicit nude photo with a visible vagina'],['a person wearing panties','a crotch covered by clothing or by a hand','a photo showing only the upper body','a person with the legs closed, the genitals hidden','a photo of a face']],
+    ['Po',['a photo showing a bare butt','naked buttocks'],['a butt covered by panties or clothing','a person seen from the front','a photo showing only the upper body','a photo of a face']],
+    ['Anus',['an explicit photo showing an exposed anus','spread buttocks with the anus visible'],['a bare butt with closed cheeks','a person seen from the front','a butt covered by clothing','a photo showing only the upper body','a photo of a face']]]},
+  {id:'bg',p:'Brustgröße',k:'one',v:'B',weak:1,need:['nz','Brüste',.5],o:[
+    ['Klein',['a person with small breasts','a small bust']],['Mittel',['a person with medium sized breasts','an average sized bust']],
+    ['Groß',['a person with large breasts','a big full bust']],['Sehr groß',['a person with very large breasts','huge heavy breasts']]],x:[]},
+  {id:'ir',p:'Intimrasur',k:'one',v:'D',weak:1,need:['nz','Vagina',.5],o:[
+    ['Rasiert',['a completely shaved pubic area','smooth hairless genitals']],['Gestutzt',['neatly trimmed short pubic hair','a small strip of pubic hair']],['Behaart',['a full bush of natural pubic hair','hairy unshaved genitals']]],
+    x:['a photo where the pubic area is not visible']},
+  {id:'pf',p:'Po-Form',k:'one',v:'B',weak:1,need:['nz','Po',.5],o:[
+    ['Klein',['a small flat butt']],['Rund',['a round firm butt','a bubble butt']],['Groß',['a very large wide butt','big heavy buttocks']]],x:[]},
+  {id:'ha',p:'Haut',k:'pres',v:'D',rare:1,o:[
+    ['Nass',['a person with wet skin covered in water drops','a wet body under the shower','wet hair and dripping skin'],['a person with dry skin','a photo of a person']],
+    ['Geölt',['a body glistening with oil','shiny oiled skin'],['a person with matte dry skin','a photo of a person']]]},
+  {id:'fi',p:'Figur',k:'one',v:'B',weak:1,o:[
+    ['Schlank',['a slim slender person','a person with a thin body']],['Sportlich',['an athletic fit person','a person with a toned sporty body']],
+    ['Kurvig',['a curvy person with wide hips','an hourglass figure with full curves']],['Muskulös',['a very muscular person','a bodybuilder physique']],
+    ['Kräftig',['a heavyset plus-size person','a chubby person with a big belly']]],
+    x:['a close-up where the shape of the body can not be seen']},
+  {id:'ta',p:'Tattoos',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person with tattoos on the skin','a tattooed body','visible tattoo ink on an arm, a leg or the back'],['a person with plain bare skin','a photo of a person']]]},
+  {id:'pi',p:'Piercings',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person with body piercings','a pierced nipple, a navel piercing or a nose ring','metal piercing jewelry in the skin'],['a person with plain bare skin','a photo of a person']]]},
+  {id:'sm',p:'Schmuck',k:'yn',v:'D',rare:1,mx:1,o:[['Ja',['a person wearing jewelry','a person wearing a necklace, earrings or bracelets','a choker or a chain around the neck'],['a person with a bare neck and bare ears','a photo of a person']]]},
+  {id:'st',p:'Strümpfe',k:'one',v:'D',o:[
+    ['Halterlose',['a person wearing thigh-high stockings','hold-up stockings with lace tops on the thighs']],
+    ['Netzstrümpfe',['a person wearing fishnet stockings','legs in fishnet tights']],
+    ['Strumpfhose',['a person wearing sheer pantyhose','nylon tights covering the legs up to the waist']],
+    ['Kniestrümpfe',['a person wearing knee-high socks','long socks up to the knees']]],
+    x:['a person with bare legs','a photo where the legs are not visible','a person wearing trousers or jeans','a person wearing short socks']},
+  {id:'sh',p:'Schuhe',k:'one',v:'D',o:[
+    ['High Heels',['a person wearing high heels','stiletto heels on the feet']],
+    ['Stiefel',['a person wearing boots','knee-high or thigh-high boots']],
+    ['Sneaker',['a person wearing sneakers','sports shoes on the feet']],
+    ['Barfuß',['a person with bare feet','naked feet and toes visible']]],
+    x:['a photo where the feet are not visible','a photo cropped above the feet','feet in socks','a person wearing sandals or slippers']},
+  {id:'sf',p:'Stoff',k:'one',v:'B',not:['of','Nackt',.6],o:[
+    ['Spitze',['clothing made of lace','a lace bra or lace panties']],
+    ['Latex & Leder',['clothing made of latex or leather','a shiny latex outfit or a leather harness']],
+    ['Netz',['clothing made of fishnet or mesh','a fishnet top or a body stocking']],
+    ['Durchsichtig',['see-through sheer clothing','a transparent top']],
+    ['Satin',['clothing made of shiny satin or silk','a silk robe or a satin slip']]],
+    x:['plain cotton clothing','denim or knitted clothing','a naked body with no clothing']},
+  {id:'oc',p:'Outfit-Farbe',k:'one',v:'B',not:['of','Nackt',.6],o:[
+    ['Schwarz',['a person wearing black clothing','black lingerie or a black outfit']],
+    ['Weiß',['a person wearing white clothing','white lingerie or a white outfit']],
+    ['Rot',['a person wearing red clothing','red lingerie or a red outfit']],
+    ['Pink',['a person wearing pink clothing','pink lingerie or a pink outfit']],
+    ['Blau',['a person wearing blue clothing','blue lingerie or a blue outfit']],
+    ['Bunt',['a person wearing colorful patterned clothing','a multicolored outfit']]],
+    x:['a naked body with no clothing','a person wearing grey, beige or green clothing']},
+  {id:'wp',p:'Was passiert',k:'multi',v:'F',mx:1,o:[
+    ['Posieren',['a person posing alone for the camera','a solo glamour or nude pose']],
+    ['Selbstbefriedigung',['a person masturbating','a person touching the own genitals with the hand']],
+    ['Oral',['oral sex','a person performing oral sex on a partner']],
+    ['Sex',['a couple having sex','sexual intercourse between two people']],
+    ['Anal',['a couple having anal sex','anal penetration']],
+    ['Spielzeug',['a person using a sex toy','a dildo or a vibrator in use']],
+    ['Küssen',['two people kissing','a kiss on the lips']],
+    ['Ausziehen',['a person undressing','a person taking off a bra or pulling down panties']],
+    ['Massage',['a person getting a body massage','an oil massage on a massage table']]],
+    x:['a person doing an everyday activity','a portrait of a face']},
+  {id:'sl',p:'Stellung',k:'one',v:'F',mx:1,need:['wp',['Sex','Anal'],.4],o:[
+    ['Missionar',['a couple having sex in the missionary position','sex face to face with one partner lying on the back']],
+    ['Doggy',['a couple having sex in doggy style','sex from behind with one partner on all fours']],
+    ['Reiten',['a person riding on top of a partner during sex','the cowgirl position']],
+    ['Löffelchen',['a couple having sex lying on their sides in the spooning position']],
+    ['Stehend',['a couple having sex while standing']]],x:[]},
+  {id:'sy',p:'Stil',k:'one',v:'F',weak:1,o:[
+    ['Vanilla',['an ordinary amateur nude photo','an ordinary explicit photo of regular sex','a plain casual snapshot']],
+    ['Romantisch',['a romantic tender scene','a loving couple cuddling in soft candle light']],
+    ['Erotisch',['a tasteful sensual erotic photo','an artistic nude with elegant lighting']],
+    ['Fetisch',['a fetish photo','latex, leather, high heel boots or a foot fetish']],
+    ['BDSM',['a BDSM scene','rope bondage, handcuffs, a collar or a whip']],
+    ['Cosplay',['a person in cosplay as an anime, game or movie character']],
+    ['Rollenspiel',['a roleplay costume scene','a person dressed as a nurse, a maid or a secretary']],
+    ['Voyeuristisch',['a voyeur style photo taken as if watching through a door or a window']],
+    ['Comedy / Parodie',['a funny parody scene','a silly comedic photo']]],x:[]}];
+const ZSGI=new Map(ZSG.map(g=>[g.id,g])),zsHot=g=>g.k==='one'||g.k==='multi';
+const ZS={eng:null,load:null,err:'',failT:0,model:'',tag:'',px:336,ms:0};
 const zsN=v=>{let s=0;for(let i=0;i<v.length;i++)s+=v[i]*v[i];s=Math.sqrt(s)||1;const o=new Float32Array(v.length);for(let i=0;i<v.length;i++)o[i]=v[i]/s;return o;};
+const f32b64=v=>b64u8(new Uint8Array(v.buffer,v.byteOffset,v.byteLength)),b64f32=t=>{const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Float32Array(u.buffer,0,u.length>>2);};
 const zsPrompts=()=>{const ps=[];for(const g of ZSG){for(const o of g.o){ps.push(...P_(o[1]));if(o[2])ps.push(...P_(o[2]));}for(const x of g.x||[])ps.push(x);}return [...new Set(ps)];};
+const zsHash=t=>{let a=2166136261;for(let i=0;i<t.length;i++){a^=t.charCodeAt(i);a=Math.imul(a,16777619);}return (a>>>0).toString(36);};
+/* several ways of saying the same thing count as one: their mean */
+function zsMeanT(emb,ps){ps=P_(ps);const d=emb.get(ps[0]).length,m=new Float32Array(d);for(const p of ps){const t=emb.get(p);for(let i=0;i<d;i++)m[i]+=t[i];}return zsN(m);}
+/* every question as numbers, ready to hold against a picture */
+function zsTable(emb){const tab=new Map();for(const g of ZSG)tab.set(g.id,{o:g.o.map(o=>zsMeanT(emb,o[1])),n:g.o.map(o=>o[2]?P_(o[2]).map(p=>emb.get(p)):[]),x:(g.x||[]).map(p=>emb.get(p))});return tab;}
+/* the words as numbers: worked out once and kept on the laptop, so a restart does not think them over again */
+async function zsTexts(tag,mk){
+  const ps=zsPrompts(),key='zst-'+tag.toLowerCase()+'-'+zsHash(ps.join('\n')),emb=new Map();
+  try{const c=await srvJ('/api/kv/'+key,{},20000);if(c&&c.n===ps.length&&c.e&&c.d>0){const v=b64f32(c.e),d=c.d;if(v.length===ps.length*d){ps.forEach((p,i)=>emb.set(p,v.slice(i*d,(i+1)*d)));return emb;}}}catch(e){}
+  const tx=await mk();let all=null,d=0;
+  try{for(let i=0;i<ps.length;i+=12){const vs=await tx.run(ps.slice(i,i+12));if(!all){d=vs[0].length;all=new Float32Array(ps.length*d);}vs.forEach((v,k)=>{emb.set(ps[i+k],v);all.set(v,(i+k)*d);});await new Promise(r=>setTimeout(r,0));}}
+  finally{await tx.free();}
+  try{await srvF('/api/kv/'+key,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({n:ps.length,d,e:f32b64(all)})},60000);}catch(e){}
+  return emb;
+}
+const zsLs=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;};
+const zsBad=()=>{let o=null;try{o=JSON.parse(zsLs('ablage.zsbad')||'{}');}catch(e){}return o&&typeof o==='object'&&!Array.isArray(o)?o:{};},zsBadAdd=(t,why)=>{const o=zsBad();o[t]=[why||'x',Date.now()];zsLs('ablage.zsbad',JSON.stringify(o));};
 function zsEngine(){
+  if(self.__zsFake&&!ZS.eng){const e=self.__zsFake({zsPrompts,zsTable,zsN});ZS.eng=e;ZS.model='fake';ZS.tag=e.P.tag;ZS.px=e.P.px;ZS.ms=e.ms;}
   if(ZS.eng)return Promise.resolve(ZS.eng);
   if(!ZS.load)ZS.load=(async()=>{
+    const say=t=>{try{srvF('/api/log',{method:'POST',body:String(t)},10000).catch(()=>{});}catch(e){}};
     const T=await import(TFJ);T.env.allowLocalModels=false;
     try{if(self.crossOriginIsolated)T.env.backends.onnx.wasm.numThreads=Math.max(1,Math.min(8,(navigator.hardwareConcurrency||4)-1));}catch(e){}
-    let err;
-    /* the larger model sees better; if it does not fit, the smaller one */
-    for(const M of ZSMS){try{
-      const proc=await T.AutoProcessor.from_pretrained(M),tok=await T.AutoTokenizer.from_pretrained(M);
-      const vis=await T.CLIPVisionModelWithProjection.from_pretrained(M,{dtype:'q8'}),txt=await T.CLIPTextModelWithProjection.from_pretrained(M,{dtype:'q8'});
-      const uniq=zsPrompts(),emb=new Map();
-      for(let i=0;i<uniq.length;i+=16){const part=uniq.slice(i,i+16),inp=tok(part,{padding:true,truncation:true}),{text_embeds:e}=await txt(inp),d=e.dims[1];part.forEach((p,k)=>emb.set(p,zsN(e.data.slice(k*d,(k+1)*d))));}
-      ZS.eng={T,proc,vis,emb,tok,txt};ZS.model=M;ZS.err='';return ZS.eng;}catch(e){err=e;}}
-    throw err;
+    let cfg={};try{cfg=await srvJ('/api/zs/cfg',{},8000)||{};}catch(e){}
+    const force=typeof cfg.model==='string'&&ZSPLAN.some(P=>P.tag===cfg.model)?cfg.model:'';
+    /* a version that was being started when the page died does not get another try */
+    const dead=zsLs('ablage.zstry');if(dead){zsBadAdd(dead,'tot');zsLs('ablage.zstry',null);if(zsLs('ablage.zsuse')===dead)zsLs('ablage.zsuse',null);say('Erkennung: '+dead+' hat die Seite beendet, nimmt die nächste Fassung');}
+    /* the one that ran here before stays, so pictures are not looked at twice with different eyes */
+    const use=zsLs('ablage.zsuse'),plan=ZSPLAN.slice().sort((a,b)=>(b.tag===use)-(a.tag===use));
+    let err=null;
+    for(const P of plan){
+      if(force?P.tag!==force:!!zsBad()[P.tag])continue;
+      /* three starts that never got ready: leave it */
+      const nk='ablage.zsn.'+P.tag,n=+zsLs(nk)||0;if(n>=3&&!force){zsBadAdd(P.tag,'start');zsLs(nk,null);say('Erkennung: '+P.tag+' wurde dreimal nicht fertig, nimmt die nächste Fassung');continue;}
+      zsLs(nk,String(n+1));
+      let vis=null;const t0=Date.now();
+      try{
+        const tokP=T.AutoTokenizer.from_pretrained(P.id);tokP.catch(()=>{});
+        const mkText=async dt=>{const tok=await tokP,txt=await T.CLIPTextModelWithProjection.from_pretrained(P.id,{dtype:dt});
+          return{run:async list=>{const inp=tok(list,{padding:true,truncation:true}),{text_embeds:e}=await txt(inp),d=e.dims[1];return list.map((p,k)=>zsN(e.data.slice(k*d,(k+1)*d)));},free:async()=>{try{await txt.dispose();}catch(e){}}};};
+        /* the words first, with the text model alone in memory; then it goes and the picture model has the room */
+        const emb=await zsTexts(P.tag,async()=>{try{return await mkText('fp32');}catch(e){return await mkText('q8');}});
+        const proc=await T.AutoProcessor.from_pretrained(P.id);
+        vis=await T.CLIPVisionModelWithProjection.from_pretrained(P.id,{dtype:P.dt,progress_callback:x=>{if(x&&x.status==='done'&&/vision_model/.test(String(x.file||'')))zsLs('ablage.zstry',P.tag);}});
+        const embed=async c=>{const x=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height),im=new T.RawImage(x.data,c.width,c.height,4).rgb(),inp=await proc(im),{image_embeds:e}=await vis(inp);return zsN(e.data);};
+        /* how long one look takes here: the first one warms up, the quicker of the next two counts */
+        const c0=document.createElement('canvas');c0.width=c0.height=P.px;const g0=c0.getContext('2d',{willReadFrequently:true}),gr=g0.createLinearGradient(0,0,P.px,P.px);gr.addColorStop(0,'#c96');gr.addColorStop(1,'#246');g0.fillStyle=gr;g0.fillRect(0,0,P.px,P.px);
+        await embed(c0);let ms=1e9;for(let i=0;i<2;i++){const t1=performance.now();await embed(c0);ms=Math.min(ms,Math.round(performance.now()-t1));}c0.width=c0.height=0;
+        zsLs('ablage.zstry',null);zsLs(nk,null);
+        const lim=+cfg.max>0?+cfg.max:P.max;
+        if(lim&&ms>lim&&!force&&use!==P.tag){say('Erkennung: '+P.tag+' braucht hier '+ms+' ms pro Blick, das ist zu langsam. Nimmt die nächste Fassung');zsBadAdd(P.tag,'langsam');try{await vis.dispose();}catch(e){}continue;}
+        /* words for a search come rarely: the small text model, loaded when someone searches */
+        let tx=null;const text=list=>{if(!tx){tx=mkText('q8');tx.catch(()=>{tx=null;});}return tx.then(x=>x.run(list));};
+        const eng={T,P,embed,text,ms,emb,tab:zsTable(emb)};
+        ZS.eng=eng;ZS.model=P.id;ZS.tag=P.tag;ZS.px=P.px;ZS.ms=ms;ZS.err='';zsLs('ablage.zsuse',P.tag);
+        say('Erkennung: '+P.tag+' bereit nach '+Math.round((Date.now()-t0)/1000)+' s, '+ms+' ms pro Blick, '+emb.size+' Beschreibungen');
+        return eng;
+      }catch(e){
+        err=e;const msg=String(e&&e.message||e);zsLs('ablage.zstry',null);zsLs(nk,n?String(n):null);
+        say('Erkennung: '+P.tag+' lädt nicht ('+msg.slice(0,140)+')');
+        /* no network: the same version again later, not a weaker one */
+        if(/fetch|network|load failed|ERR_|timed? ?out|50[234]|429/i.test(msg)&&!/memory|allocat/i.test(msg))throw e;
+        zsBadAdd(P.tag,'fehler');
+        /* out of memory breaks the engine for good: start the page again, it then takes the next one */
+        if(/abort|memory|allocat|out of bounds|unreachable|bad_alloc/i.test(msg)&&SRVM){setTimeout(()=>location.reload(),800);await new Promise(()=>{});}
+      }
+    }
+    throw err||new Error('keine Fassung der Erkennung läuft hier');
   })().catch(e=>{ZS.load=null;ZS.failT=Date.now();ZS.err=String(e&&e.message||e).slice(0,160);throw e;});
   return ZS.load;
 }
-async function zsImg(E,c){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const im=await E.T.RawImage.fromBlob(b),inp=await E.proc(im),{image_embeds:e}=await E.vis(inp);return zsN(e.data);}
-/* several ways of saying the same thing count as one: their mean */
-function zsText(E,ps){ps=P_(ps);if(ps.length===1)return E.emb.get(ps[0]);const d=E.emb.get(ps[0]).length,m=new Float32Array(d);for(const p of ps){const t=E.emb.get(p);for(let i=0;i<d;i++)m[i]+=t[i];}return zsN(m);}
-function zsScore(E,ve,ctx){
-  const dot=ps=>{const t=zsText(E,ps);let s=0;for(let i=0;i<t.length;i++)s+=t[i]*ve[i];return s*100;},out={};
-  for(const g of ZSG){if(!ctx.people&&!g.all)continue;if(g.face&&!ctx.face)continue;const P=norm(g.p);
-    if(g.k==='one'){const l=[...g.o.map(o=>o[1]),...(g.x||[])].map(dot),m=Math.max(...l),ex=l.map(x=>Math.exp(x-m)),s=ex.reduce((a,b)=>a+b,0);g.o.forEach((o,i)=>{out[P+'|'+norm(o[0])]=ex[i]/s;});}
-    else for(const o of g.o){const p=1/(1+Math.exp(dot(o[2])-dot(o[1])));out[P+'|'+norm(o[0])]=p;if(g.k==='yn')out[P+'|nein']=1-p;}}
-  /* a beach or a meadow is also outside */
-  if('ort|draussen' in out)out['ort|draussen']=Math.min(1,out['ort|draussen']+(out['ort|strand']||0)+(out['ort|natur']||0));
+/* ---------- the parts of a picture she looks at ---------- */
+function zsMeanCol(c){const t=document.createElement('canvas');t.width=t.height=8;const x=t.getContext('2d',{willReadFrequently:true});x.drawImage(c,0,0,8,8);const d=x.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}const n=d.length/4;t.width=t.height=0;return 'rgb('+Math.round(r/n)+','+Math.round(g/n)+','+Math.round(b/n)+')';}
+/* a part of the picture as a square, keeping its shape; what is left over takes the picture's own mean colour */
+function zsSquare(src,sx,sy,sw,sh,S,fill){const c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  if(fill){x.fillStyle=fill;x.fillRect(0,0,S,S);}const k=Math.min(S/sw,S/sh),dw=sw*k,dh=sh*k;x.drawImage(src,sx,sy,sw,sh,(S-dw)/2,(S-dh)/2,dw,dh);return c;}
+/* quick look: the whole picture, nothing cut off. Close look: also its halves or thirds, the person, the faces */
+function zsViews(c,lvl,S,bx){
+  const w=c.width,h=c.height,out=[['F',()=>zsSquare(c,0,0,w,h,S,zsMeanCol(c))]];if(lvl<2)return out;
+  const s=Math.min(w,h),L=Math.max(w,h),r=L/s;
+  if(r>1.15){const n=r<=1.7?2:3;for(let i=0;i<n;i++){const o=(L-s)*i/(n-1);out.push(['T'+i,()=>w>=h?zsSquare(c,o,0,s,s,S):zsSquare(c,0,o,s,s,S)]);}}
+  else{const z=s*.64;out.push(['T0',()=>zsSquare(c,(w-z)/2,(h-z)/2,z,z,S)]);}
+  const sq=(cx,cy,z)=>{z=Math.max(24,Math.min(z,s));const x0=Math.max(0,Math.min(w-z,cx-z/2)),y0=Math.max(0,Math.min(h-z,cy-z/2));return [x0,y0,z];};
+  if(bx&&bx.body){const b=bx.body,bw=b.w*w,bh=b.h*h;if(bw*bh<w*h*.5){const [x0,y0,z]=sq((b.x+b.w/2)*w,(b.y+b.h/2)*h,Math.max(bw,bh)*1.12);out.push(['P',()=>zsSquare(c,x0,y0,z,z,S)]);}}
+  if(bx)(bx.faces||[]).slice(0,2).forEach((q,i)=>{const [x0,y0,z]=sq((q.x+q.w/2)*w,(q.y+q.h/2)*h,Math.max(q.w*w,q.h*h)*2.1);out.push(['C'+i,()=>zsSquare(c,x0,y0,z,z,S)]);});
   return out;
 }
-/* what the picture shows; in a video over three moments (the mean, or once is enough); without a person only place and light */
-async function zsRun(f,a){
-  const E=await zsEngine(),cs=[],ctx={people:!!(a&&a.n>0),face:!!(a&&a.nf>0)};
+/* where the counting model saw the people: faces, largest first, and the body when there is exactly one */
+function zsBoxes(ex){if(!ex||!ex.w||!ex.h||!Array.isArray(ex.pe))return null;const r4=v=>Math.round(v*1e4)/1e4,nb=b=>({x:r4(b.x/ex.w),y:r4(b.y/ex.h),w:r4(b.w/ex.w),h:r4(b.h/ex.h)});
+  const faces=ex.pe.filter(p=>p.face&&p.face.w>0).map(p=>nb(p.face)).sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,2),one=ex.pe.length===1&&ex.pe[0].body&&ex.pe[0].body.w>0?nb(ex.pe[0].body):null;return faces.length||one?{faces,body:one}:null;}
+const ZSFR=[.2,.5,.8,.35,.65];
+/* looks at what is still missing for this file and remembers every look, so new questions later need no new look.
+   quick (1): the whole picture; a video at three moments. Close (2): also its parts, the person and the faces; a video at five moments */
+async function zsEmbed(f,a,emb,want,eng,E){
+  if(!emb||emb.tag!==ZS.tag||!emb.fr||typeof emb.fr!=='object')emb={tag:ZS.tag,lv:0,fr:{}};
+  if((emb.lv||0)>=want)return emb;
+  const cs=[],todo=[],look=c=>zsLock(()=>E.embed(c));
   try{
-    if(isVid(f)){for(const c of await aiVidFrames(f,[.2,.5,.8],640))cs.push(c);}else{const c=await aiBig(f);if(c)cs.push(c);}
-    if(!cs.length)return null;const sum={},mx={},rs=[];
-    const ves=[];for(const c of cs){const ve=await zsImg(E,c);ves.push(ve);rs.push(zsScore(E,ve,ctx));}
-    for(const r of rs)for(const k in r){sum[k]=(sum[k]||0)+r[k]/rs.length;mx[k]=Math.max(mx[k]||0,r[k]);}
-    const acc={};for(const g of ZSG){const P=norm(g.p);for(const o of g.o){const k=P+'|'+norm(o[0]);if(k in sum)acc[k]=g.max?mx[k]:sum[k];}if(g.k==='yn'&&(P+'|nein') in sum)acc[P+'|nein']=sum[P+'|nein'];}
-    for(const g of ZSG)if(g.need){const [np,nc,min]=g.need,got=nc.reduce((s,c)=>s+(acc[norm(np)+'|'+norm(c)]||0),0);if(got<(min||.6))for(const o of g.o)delete acc[norm(g.p)+'|'+norm(o[0])];}
-    const zs={};for(const k in acc)if(acc[k]>=.2)zs[k]=Math.round(acc[k]*100)/100;
-    /* one vector for the whole file (a video: its moments together), small: one byte per number */
-    const cd=ves[0].length,cm=new Float32Array(cd);for(const v of ves)for(let i=0;i<cd;i++)cm[i]+=v[i];let cmx=0;for(let i=0;i<cd;i++)cmx=Math.max(cmx,Math.abs(cm[i]));const cu=new Uint8Array(cd);for(let i=0;i<cd;i++)cu[i]=(Math.round(cm[i]/(cmx||1)*127)+256)&255;
-    return {zs,ce:b64u8(cu)};
+    if(isVid(f)){
+      const tiles=want>=2&&E.ms<=4500,need=(want>=2?ZSFR:ZSFR.slice(0,3)).map((t,i)=>({t,i,k:'f'+Math.round(t*100)})).filter(x=>{const fr=emb.fr[x.k];return !fr||!fr.F||(tiles&&x.i<3&&!fr.T0);});
+      if(need.length){const got=await aiVidFrames(f,need.map(x=>x.t),960);for(const c of got){cs.push(c);const x=need[c.fi];if(x)todo.push([x.k,c,tiles&&x.i<3?2:1,null]);}}
+      if(!todo.length&&!Object.keys(emb.fr).length){const t=await aiThumb(f);if(t){cs.push(t);todo.push(['f50',t,1,null]);}}
+    }else{
+      const c=await aiBig(f);
+      if(c){cs.push(c);
+        if(want>=2&&emb.bx===undefined){let bx=null;if(eng&&a&&a.n>0){try{const ex={};await aiFrame(eng,c,ex);bx=zsBoxes(ex);}catch(e){}}emb.bx=bx||0;emb.dirty=1;}
+        todo.push(['f0',c,want,emb.bx||null]);}
+    }
+    for(const [k,c,lv,bx] of todo){const fr=emb.fr[k]||(emb.fr[k]={});
+      for(const [vk,mk] of zsViews(c,lv,ZS.px,bx)){if(fr[vk])continue;const vc=mk();try{fr[vk]=f32b64(await look(vc));emb.dirty=1;}finally{vc.width=0;vc.height=0;}await aiYield();}}
+    if(Object.values(emb.fr).some(fr=>fr.F)&&(emb.lv||0)<want){emb.lv=want;emb.dirty=1;}
   }finally{for(const c of cs){c.width=0;c.height=0;}}
+  return emb;
 }
-/* on the phone: what the laptop saw becomes suggestions; green when it is really sure, yellow maybe, red unsure */
-const ZSPAIR=new Set(ZSG.filter(g=>g.k!=='one').map(g=>norm(g.p)));
-function aiZsCand(a,cand){
-  const zs=a&&a.zs;if(!zs)return;
-  for(const k in zs){const p=+zs[k],i=k.indexOf('|');if(!(p>0)||i<1)continue;const P=k.slice(0,i),C=k.slice(i+1);
-    const par=S.faecher.find(x=>norm(x.name)===P&&kidsOf(x.id).length);if(!par)continue;
-    const fa=kidsOf(par.id).find(x=>norm(x.name)===C);if(!fa)continue;
-    const c=ZSPAIR.has(P)?(p>=.85?.88:p>=.72?.66:p>=.62?.5:0):(p>=.7?.88:p>=.5?.66:p>=.35?.5:0);
-    if(c)cand.push([fa.id,c]);}
+/* ---------- from looks to numbers ---------- */
+const zsDot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s*100;};
+function zsViewSet(g,fr){
+  const ks=Object.keys(fr),tl=ks.filter(k=>k[0]==='T').map(k=>[k,1]),fc=ks.filter(k=>k[0]==='C').map(k=>[k,1]);
+  if(g.v==='F')return{mx:0,vs:[['F',1]]};
+  if(g.v==='S')return{mx:0,vs:[['F',2],...tl]};
+  if(g.v==='B')return{mx:0,vs:[['F',2],...(fr.P?[['P',2]]:[]),...tl]};
+  if(g.v==='C')return fc.length?{mx:0,vs:fc}:{mx:1,vs:[['F',1],...tl]};
+  return{mx:1,vs:[['F',1],...(fr.P?[['P',1]]:[]),...tl]};
+}
+/* one question on one moment. one and multi: how likely each answer is, the last number is „none of them“.
+   pres and yn: how much more it looks like it than like the closest other thing */
+function zsFrame(E,g,fr){
+  const T=E.tab.get(g.id),V=zsViewSet(g,fr);
+  if(!zsHot(g))return g.o.map((o,i)=>{let acc=V.mx?-99:0,W=0;for(const [k,w] of V.vs){const e=fr[k];let ng=-99;for(const t of T.n[i])ng=Math.max(ng,zsDot(t,e));const m=zsDot(T.o[i],e)-ng;if(V.mx)acc=Math.max(acc,m);else{acc+=m*w;W+=w;}}return V.mx?acc:acc/W;});
+  const K=g.o.length,all=[...T.o,...T.x],sm=l=>{const mx=Math.max(...l),ex=l.map(x=>Math.exp(x-mx)),s=ex.reduce((a,b)=>a+b,0);return ex.map(x=>x/s);};let p;
+  if(!V.mx){const l=new Array(all.length).fill(0);let W=0;for(const [k,w] of V.vs){const e=fr[k];all.forEach((t,j)=>{l[j]+=zsDot(t,e)*w;});W+=w;}p=sm(l.map(x=>x/W));}
+  else{p=new Array(all.length).fill(0);for(const [k] of V.vs){const q=sm(all.map(t=>zsDot(t,fr[k])));q.forEach((x,j)=>{if(j<K)p[j]=Math.max(p[j],x);else p[j]+=x/V.vs.length;});}}
+  const out=p.slice(0,K);let ot=0;for(let j=K;j<p.length;j++)ot+=p[j];
+  if(V.mx){const s=out.reduce((a,b)=>a+b,0);if(s+ot>1){const z=s+ot;for(let j=0;j<K;j++)out[j]/=z;ot/=z;}}
+  out.push(ot);return out;
+}
+/* every question for the whole file; a video counts its moments together */
+function zsScoreAll(E,emb){
+  const frs=Object.values(emb&&emb.fr||{}).map(fr=>{const o={};for(const k in fr)o[k]=b64f32(fr[k]);return o;}).filter(o=>o.F);if(!frs.length)return null;
+  const zl={};
+  for(const g of ZSG){const per=frs.map(fr=>zsFrame(E,g,fr)),n=per[0].length,hot=zsHot(g),out=[];
+    for(let j=0;j<n;j++){const col=per.map(r=>r[j]),avg=col.reduce((x,y)=>x+y,0)/col.length,v=g.mx&&(!hot||j<n-1)?Math.max(...col):avg;out.push(hot?Math.round(Math.log(Math.max(v,1e-5))*100)/100:Math.round(v*100)/100);}
+    zl[g.id]=out;}
+  /* one vector for the whole file: all its looks together, small (one byte per number) */
+  const d=frs[0].F.length,m=new Float32Array(d);for(const fr of frs)for(const k in fr){if(k[0]==='C')continue;const v=fr[k];for(let i=0;i<d;i++)m[i]+=v[i];}
+  let mx=0;for(let i=0;i<d;i++)mx=Math.max(mx,Math.abs(m[i]));const u=new Uint8Array(d);for(let i=0;i<d;i++)u[i]=(Math.round(m[i]/(mx||1)*127)+256)&255;
+  return{zl,ce:b64u8(u)};
+}
+/* for the log on the laptop: what she answers how often, so a lopsided question shows */
+async function zsReport(say){
+  try{const o=await srvJ('/api/ai?since=0',{},120000),r=o&&o.r||{},G={};let n=0,n2=0;
+    for(const id in r){const a=r[id]&&r[id].a;if(!a||a.zsv!==ZSV||!a.zl)continue;n++;if(a.zq>=2)n2++;
+      for(const g of ZSG){const v=a.zl[g.id];if(!Array.isArray(v))continue;const x=G[g.id]||(G[g.id]={top:{},m:g.o.map(()=>[])});
+        if(zsHot(g)){let j=0;for(let k=1;k<v.length;k++)if(v[k]>v[j])j=k;const nm=j<g.o.length?g.o[j][0]:'–';x.top[nm]=(x.top[nm]||0)+1;}else v.forEach((m,j)=>{if(x.m[j])x.m[j].push(m);});}}
+    const q=(a,p)=>{a.sort((x,y)=>x-y);return a.length?a[Math.min(a.length-1,Math.floor(p*a.length))]:0;},out={t:Date.now(),tag:ZS.tag,ms:ZS.ms,n,n2,g:{}};
+    for(const g of ZSG){const x=G[g.id];if(!x)continue;out.g[g.id]=zsHot(g)?x.top:Object.fromEntries(g.o.map((o,j)=>[o[0],[.05,.25,.5,.75,.95].map(p=>q(x.m[j],p))]));}
+    await srvF('/api/kv/zsreport',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(out)},30000);
+    say('Erkennung: '+n+' Dateien angesehen, davon '+n2+' genau',1);
+  }catch(e){}
+}
+/* ---------- on the phone: what the laptop measured becomes suggestions. Green when it is really sure, yellow maybe, red only a guess ---------- */
+const ZTEMP=1.5,ZTAU=1.5,ZGREEN=.8,ZYEL=.55,ZRED=.3,ZNB=1.2;
+const ZC={key:'',g:new Map(),nb:[],n:0,ns:0};
+/* hair colour, hair length and glasses: where the counting model measured them on the person, that stays */
+const ZSMP=new Set(['hf','hl','br']);
+const zsA=id=>{const a=EA.get(id);return a&&a.zsv===ZSV&&a.zl?a:null;};
+const zsParent=g=>g.p?S.faecher.find(x=>norm(x.name)===norm(g.p)&&kidsOf(x.id).length)||null:null;
+const zsLogit=p=>{p=Math.max(1e-5,Math.min(1-1e-5,p));return Math.log(p/(1-p));};
+function zsSoft(r,b){const K=r.length,o=new Array(K);let mx=-1e9;for(let c=0;c<K;c++){o[c]=(r[c]+(b?b[c]:0))/ZTEMP;if(o[c]>mx)mx=o[c];}let s=0;for(let c=0;c<K;c++){o[c]=Math.exp(o[c]-mx);s+=o[c];}for(let c=0;c<K;c++)o[c]/=s;return o;}
+function zsStats(v,lo){if(!v.length)return{med:0,s:1};const a=v.slice().sort((x,y)=>x-y),med=a[a.length>>1],d=a.map(x=>Math.abs(x-med)).sort((x,y)=>x-y);return{med,s:Math.max(lo==null?.4:lo,1.4826*d[d.length>>1])};}
+/* do the numbers fall into two heaps? Then the gap between them is where yes begins */
+function zsOtsu(v){const a=v.slice().sort((x,y)=>x-y),n=a.length;if(n<20)return null;const pre=new Float64Array(n+1),pre2=new Float64Array(n+1);for(let i=0;i<n;i++){pre[i+1]=pre[i]+a[i];pre2[i+1]=pre2[i]+a[i]*a[i];}
+  const mu=pre[n]/n,vt=pre2[n]/n-mu*mu;if(vt<1e-6)return null;let best=null;
+  for(let i=Math.ceil(n*.05);i<=n-Math.ceil(n*.05);i++){const m0=pre[i]/i,m1=(pre[n]-pre[i])/(n-i),vb=i/n*(n-i)/n*(m1-m0)*(m1-m0);if(!best||vb>best.vb){const v0=pre2[i]/i-m0*m0,v1=(pre2[n]-pre2[i])/(n-i)-m1*m1;best={vb,t:(a[i-1]+a[i])/2,lo:i/n,hi:(n-i)/n,sw:Math.sqrt(Math.max(1e-6,(i*v0+(n-i)*v1)/n))};}}
+  if(best)best.eta=best.vb/vt;return best;}
+/* how to read each question's numbers for your collection: what she says too often gets harder, and every file you sorted moves her towards how you sort */
+function zsCal(){
+  let n=0,ns=0;for(const f of S.files.values()){if(!live(f))continue;if(zsA(f.id)){n++;if(f.sorted&&!isIn(f))ns++;}}
+  const key=ZSV+'|'+n+'|'+ns+'|'+S.ver+'|'+S.faecher.length;if(ZC.key===key)return ZC;
+  const LN=lineage(),rows=[],NB=[];
+  for(const f of S.files.values()){if(!live(f))continue;const a=zsA(f.id);if(!a)continue;let F=null;
+    if(f.sorted&&!isIn(f)){F=new Set();for(const x of f.folders||[]){F.add(x);for(const y of LN.get(x)||[])F.add(y);}const v=ceOf(f.id);if(v)NB.push([v,F,a.cm||'',f.id]);}
+    rows.push([a.zl,F]);}
+  const G=new Map();
+  for(const g of ZSG){
+    const par=g.int?null:zsParent(g),kids=par?kidsOf(par.id):[],ids=g.o.map(o=>{const k=kids.find(x=>norm(x.name)===norm(o[0]));return k?k.id:null;}),no=g.k==='yn'?(kids.find(x=>norm(x.name)==='nein')||{}).id||null:null;
+    const need=zsHot(g)?g.o.length+1:g.o.length,D=[];for(const [zl,F] of rows){const r=zl[g.id];if(Array.isArray(r)&&r.length===need)D.push([r,F]);}
+    const cal={ids,no,n:D.length,nl:0};
+    if(g.k==='one'){
+      const K=need,b=new Float64Array(K);
+      if(D.length>=12){const pi=new Float64Array(K);for(const [r] of D){const p=zsSoft(r,b);for(let c=0;c<K;c++)pi[c]+=p[c]/D.length;}for(let c=0;c<K;c++)b[c]=Math.max(-2.5,-.6*Math.max(0,Math.log(Math.max(1e-9,pi[c])*K)));}
+      const b0=Float64Array.from(b),L=[];
+      if(par)for(const [r,F] of D){if(!F)continue;const y=ids.map(id=>id&&F.has(id)?1:0),s=y.reduce((x,z)=>x+z,0);if(s){L.push([r,[...y.map(v=>v/s),0],1]);cal.nl++;}else L.push([r,[...y,1],.3]);}
+      if(L.length)for(let it=0;it<30;it++){const gr=new Float64Array(K),H=new Float64Array(K);for(const [r,y,w] of L){const p=zsSoft(r,b);for(let c=0;c<K;c++){gr[c]+=w*(p[c]-y[c])/ZTEMP;H[c]+=w*p[c]*(1-p[c])/(ZTEMP*ZTEMP);}}
+        for(let c=0;c<K;c++){gr[c]+=ZTAU*(b[c]-b0[c]);b[c]=Math.max(-6,Math.min(6,b[c]-.7*gr[c]/(H[c]+ZTAU)));}}
+      cal.b=b;
+    }else{
+      const K=g.o.length+1;
+      cal.o=g.o.map((o,j)=>{
+        const val=r=>g.k==='multi'?zsLogit(Math.exp(r[j])):r[j],ms=D.map(([r])=>val(r)),st=zsStats(ms);let th=0,a=.9;
+        if(g.k==='multi'){let pi=0;for(const [r] of D)pi+=Math.exp(r[j])/Math.max(1,D.length);th=D.length>=12?.6*Math.max(0,Math.log(Math.max(1e-9,pi)*K)):0;a=1/ZTEMP;}
+        else{const o2=zsOtsu(ms);
+          if(o2&&o2.eta>=.72&&o2.lo>=.06&&o2.hi>=.06){th=o2.t;a=1.7/Math.max(.5,o2.sw);}
+          else if(g.rare){th=ms.length>=20?Math.max(.5,st.med+2.2*st.s):1.5;a=ms.length>=20?1.2/Math.max(.6,st.s):.8;}
+          else{th=0;a=.9/Math.max(.8,Math.min(2,st.s));}}
+        const th0=th,L=[];
+        if(ids[j])for(const [r,F] of D){if(!F)continue;let y=null,w=1;
+          if(g.k==='yn'){if(F.has(ids[j]))y=1;else if(no&&F.has(no))y=0;}
+          else if(F.has(ids[j]))y=1;else{y=0;w=ids.some(id=>id&&F.has(id))?1:.3;}
+          if(y!=null)L.push([val(r),y,w]);}
+        if(L.length){const s0=Math.max(1,st.s)*1.5;for(let it=0;it<12;it++){let gr=(th-th0)/(s0*s0),H=1/(s0*s0);for(const [m,y,w] of L){const p=1/(1+Math.exp(-a*(m-th)));gr+=w*(p-y)*(-a);H+=w*a*a*p*(1-p);}th-=Math.max(-2,Math.min(2,gr/H));}}
+        const nl=L.filter(x=>x[2]===1).length;cal.nl=Math.max(cal.nl,nl);return{th,a,nl};});
+    }
+    G.set(g.id,cal);
+  }
+  ZC.key=key;ZC.g=G;ZC.nb=NB;ZC.n=n;ZC.ns=ns;return ZC;
+}
+/* which of the files you sorted look most like this one; only clearly closer than the rest counts */
+function zsNear(a,id){
+  const C=zsCal(),v=id?ceOf(id):null;if(!v||C.nb.length<8)return [];
+  const ss=[];for(const x of C.nb)if(x[3]!==id&&x[2]===(a.cm||''))ss.push([ceDot(v,x[0]),x[1]]);if(ss.length<8)return [];
+  /* against the middle of all of them, so a few very close ones do not hide themselves */
+  const st=zsStats(ss.map(x=>x[0]),.02),sd=st.s;
+  return ss.sort((x,y)=>y[0]-x[0]).slice(0,8).map(([s,F])=>[Math.max(0,Math.min(1,((s-st.med)/sd-1.5)/2)),F]).filter(x=>x[0]>0);
+}
+/* for one file: how likely every answer is, as you would sort it */
+function zsProbs(a,id){
+  const C=zsCal(),nb=zsNear(a,id),P={};
+  for(const g of ZSG){const cal=C.g.get(g.id),r=a.zl[g.id];if(!cal||!Array.isArray(r))continue;const ids=cal.ids;
+    if(g.k==='one'){if(r.length!==g.o.length+1)continue;let b=cal.b;
+      if(nb.length){b=Float64Array.from(cal.b);for(const [w,F] of nb){let hit=0;ids.forEach((x,c)=>{if(x&&F.has(x)){b[c]+=ZNB*w;hit=1;}});if(!hit)b[ids.length]+=ZNB*w*.3;}}
+      P[g.id]=zsSoft(r,b);}
+    else if(r.length===g.o.length+(g.k==='multi'?1:0))P[g.id]=g.o.map((o,j)=>{const c=cal.o[j],m=g.k==='multi'?zsLogit(Math.exp(r[j])):r[j];let z=c.a*(m-c.th);
+      if(ids[j])for(const [w,F] of nb){if(F.has(ids[j]))z+=ZNB*w;else if(g.k==='yn'?cal.no&&F.has(cal.no):ids.some(x=>x&&F.has(x)))z-=ZNB*w*.5;}
+      return 1/(1+Math.exp(-z));});}
+  return P;
+}
+const zsLv=p=>p>=ZGREEN?'g':p>=ZYEL?'y':p>=ZRED?'r':'';
+function aiZsCand(a,cand,id){
+  if(!a||a.zsv!==ZSV||!a.zl||typeof a.zl!=='object')return;
+  const C=zsCal(),P=zsProbs(a,id),pOf=(gid,nm)=>{const g=ZSGI.get(gid),p=P[gid];if(!g||!p)return 0;const j=g.o.findIndex(o=>norm(o[0])===norm(nm));return j<0?0:p[j];};
+  const person=a.n>0||!P.hm||P.hm[0]>=.35,face=a.nf>0||!!(P.gs&&P.gs[0]>=.5);
+  /* what the counting and hair models already answered stays theirs */
+  const have=new Set(cand.map(x=>(fachById(x[0])||{}).p).filter(Boolean)),CC={g:.9,y:.66,r:.5};
+  const push=(fid,p,lv)=>{if(fid&&lv)cand.push([fid,CC[lv],'ai',0,Math.round(p*100)/100]);};
+  for(const g of ZSG){
+    if(g.int)continue;const cal=C.g.get(g.id),p=P[g.id];if(!cal||!p)continue;
+    if(!g.all&&!person)continue;if(g.face&&!face)continue;
+    if(g.id==='gs'&&a.n>=1&&(a.c||0)>=SUG_TIP)continue;
+    if(g.need&&P_(g.need[1]).reduce((s,nm)=>s+pOf(g.need[0],nm),0)<(g.need[2]||.5))continue;
+    if(g.not&&pOf(g.not[0],g.not[1])>=g.not[2])continue;
+    const par=zsParent(g);if(!par||(ZSMP.has(g.id)&&have.has(par.id)))continue;
+    /* a matter of judgement is never ticked by itself before she has learned it from you */
+    const top=lv=>lv==='g'&&g.weak&&cal.nl<8?'y':lv;
+    if(g.k==='one'){
+      /* the best guess always shows, a second one only when it is close */
+      const ord=g.o.map((o,j)=>[j,p[j]]).sort((x,y)=>y[1]-x[1]);
+      ord.slice(0,2).forEach(([j,pj],rk)=>{if(pj<(rk?ZRED+.05:.2))return;push(cal.ids[j],pj,top(zsLv(pj)||'r'));});
+      /* a beach or a meadow is also outside */
+      if(g.id==='ort'){const jd=g.o.findIndex(o=>o[0]==='Draußen'),pd=jd<0?0:Math.min(1,p[jd]+pOf('ort','Strand')+pOf('ort','Natur'));if(jd>=0&&pd>p[jd]&&pd>=ZRED&&!ord.slice(0,2).some(x=>x[0]===jd&&x[1]>=.2))push(cal.ids[jd],pd,zsLv(pd));}
+    }else if(g.k==='yn'){
+      const py=p[0],c=cal.o[0];
+      if(py>=.5)push(cal.ids[0],py,top(zsLv(py)));
+      /* a plain No is ticked by itself only after you have answered that question a few times; until then it is a tip */
+      else{let lv=zsLv(1-py);if(lv==='g'&&(g.rare||g.weak)&&c.nl<6)lv='y';push(cal.no,1-py,lv);}
+    }else g.o.forEach((o,j)=>{if(p[j]>=(g.k==='multi'?ZRED+.05:.4))push(cal.ids[j],p[j],top(zsLv(p[j])));});
+  }
+  /* how many people: when the counting model saw nobody, the whole picture decides. One person is suggested, more are yours to say */
+  if(!a.n&&person&&P.pc){const wr=womenRoot(),k=[0,1,2,3].sort((x,y)=>P.pc[y]-P.pc[x])[0],pk=P.pc[k];
+    if(wr){if(k===0&&!have.has(wr.id)){const cf=kidsOf(wr.id).find(x=>x.pn===1);if(cf)push(cf.id,pk,zsLv(pk));}}
+    else{const cf=S.faecher.find(x=>x.pn===k+1);if(cf&&!have.has(cf.p))push(cf.id,pk,zsLv(pk));}}
 }
 /* what any device can tell from the picture itself: a face to be seen, black and white, dark */
 function aiPixCand(f,a,cand){
@@ -9210,7 +9619,7 @@ async function srvPoll(){
     SRV.okT=Date.now();if(SRV.err){SRV.err='';srvSave();}
     /* new extras from the KI on the laptop */
     if(r.ki){XL.sum=r.ki;if((r.ki.tv||0)!==XL.tv)xListLoad();else{const kr=$('#kirow .lv');if(kr)kr.textContent=kiSum();}}
-    if(r.ai){const prev=SRV.ai;SRV.ai={done:+r.ai.done||0,todo:+r.ai.todo||0,err:+r.ai.err||0,rev:r.ai.rev,t:Date.now()};
+    if(r.ai){const prev=SRV.ai;SRV.ai={done:+r.ai.done||0,todo:+r.ai.todo||0,err:+r.ai.err||0,fine:r.ai.fine==null?null:+r.ai.fine||0,rev:r.ai.rev,t:Date.now()};
       if(!prev||prev.rev!==r.ai.rev){const n=await srvAI();if(n&&S.view==='in')render();}}
     /* what changed here goes over within the next half minute */
     let dirty=false;for(const f of S.files.values())if(!S.pp.has(f.id)&&(f.mt||f.added||1)!==(f.smt||0)){dirty=true;break;}
@@ -9224,7 +9633,7 @@ function aiWho(){
   if(!srvReady())return {l:0,t:'Dieses '+DEV,d:AI.on?'Es ist kein Laptop verbunden.':'Die Erkennung ist aus.'};
   if(AIWO.mode==='dev')return {l:0,t:'Dieses '+DEV,d:'Du hast eingestellt, dass hier erkannt wird. Was der Laptop schon erkannt hat, kommt trotzdem mit.'};
   if(!srvOK())return {l:0,t:'Dieses '+DEV,d:'Der Laptop ist gerade nicht erreichbar. Bis er wieder da ist, erkennt dieses '+DEV+(AI.on?'.':', sobald du die Erkennung einschaltest.')};
-  const a=SRV.ai;return {l:1,t:'Laptop',d:a?(a.todo?'Noch '+a.todo.toLocaleString('de-DE')+' offen, '+a.done.toLocaleString('de-DE')+' fertig.':'Alles erkannt ('+a.done.toLocaleString('de-DE')+').')+(a.err?' '+plural(a.err,'Video kann','Videos kann')+' er nicht öffnen, die erkennt dieses '+DEV+'.':''):'Verbunden.'};
+  const a=SRV.ai;return {l:1,t:'Laptop',d:a?(a.todo?'Noch '+a.todo.toLocaleString('de-DE')+' offen, '+a.done.toLocaleString('de-DE')+' fertig.':a.fine!=null&&a.fine<a.done?'Alles einmal angesehen ('+a.done.toLocaleString('de-DE')+'). Jetzt schaut er genauer hin: Bildteile, Gesichter, mehr Momente im Video. Noch '+(a.done-a.fine).toLocaleString('de-DE')+'.':'Alles erkannt ('+a.done.toLocaleString('de-DE')+').')+(a.err?' '+plural(a.err,'Video kann','Videos kann')+' er nicht öffnen, die erkennt dieses '+DEV+'.':''):'Verbunden.'};
 }
 function aiWhoEl(){
   const w=aiWho(),L=S.ready?allLive():[];let nl=0,nd=0;for(const f of L){const b=aiBy(f.id);if(b==='l')nl++;else if(b==='d')nd++;}
@@ -9238,7 +9647,7 @@ function aiWhoEl(){
 }
 /* what the laptop saw besides people, as folder names with how sure */
 function aiZsList(a){
-  if(!a||!a.zs)return null;const c=[];aiZsCand(a,c);if(!c.length)return null;
+  if(!a||!a.zl)return null;const c=[];aiZsCand(a,c,S.cur);if(!c.length)return null;
   const best=new Map();for(const [id,v] of c)if(!best.has(id)||best.get(id)<v)best.set(id,v);
   const items=[...best].sort((x,y)=>y[1]-x[1]).slice(0,14).map(([id,v])=>{const fa=fachById(id);if(!fa)return null;const lv=v>=SUG_PRE?'g':v>=.6?'y':'r';
     return h('button',{type:'button',class:'aizc lv-'+lv,'aria-label':faLabel(fa)+': stimmt nicht?',onclick:e=>{const b=e.currentTarget;if(b.classList.contains('no'))return;b.classList.add('no');aitBump(id,1);aitSave();if(S.ais.has(id)&&!S.hard.has(id)){sugOff(id);if(S.offer)S.offer.delete(id);renderIn();}buzz();toast('Gemerkt: '+faLabel(fa)+' war falsch');}},h('i',{class:'lvd'}),faLabel(fa));}).filter(Boolean);
@@ -9359,7 +9768,8 @@ function apEval(f){
   for(const [qn,dn,needs] of IVDEP){const Q=ivFa(qn),D=ivFa(dn);if(!Q||!D)continue;if(!inG(D,needs))for(const x of [...green]){const fa=fachById(x);if(fa&&fa.p===Q.id)green.delete(x);}}
   for(const [qn,on,need,not] of IVOPT){const Q=ivFa(qn);if(!Q)continue;const o=kidsOf(Q.id).find(k=>norm(k.name)===norm(on));if(!o||!green.has(o.id))continue;
     if(need){const N=ivFa(need[0]);if(N&&!inG(N,need[1]))green.delete(o.id);}if(not){const N=ivFa(not[0]);if(N&&inG(N,not[1]))green.delete(o.id);}}
-  const per=new Map();for(const [id] of best){const fa=fachById(id);if(!fa||!fa.p)continue;const o=per.get(fa.p)||{g:0,u:0};if(green.has(id))o.g++;else o.u++;per.set(fa.p,o);}
+  const per=new Map();for(const [id] of best){const fa=fachById(id);if(!fa||!fa.p)continue;const o=per.get(fa.p)||{g:0,u:0};if(green.has(id))o.g++;else if(best.get(id)>=.6&&norm(fa.name)!=='nein')o.u++;per.set(fa.p,o);}
+  /* a real doubt is a question with a „vielleicht“ and nothing sure; a weak guess or a plain No as a tip does not hold a file back */
   let unc=0;for(const o of per.values())if(!o.g&&o.u)unc++;
   const W=womenRoot();if(W&&!inG(W))return null;
   if(green.size<4||unc>1)return null;
@@ -9466,7 +9876,7 @@ async function srvSearchLoop(){
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   for(;;){let j=null;try{j=await srvJ('/api/search/next',{},40000);}catch(e){await wait(5000);continue;}
     if(!j||!j.id)continue;
-    try{const E=await zsEngine(),en=await zsEn(j.q),v=await zsLock(async()=>{const inp=E.tok(['a photo of '+en],{padding:true,truncation:true}),{text_embeds:e}=await E.txt(inp);return zsN(e.data);});
+    try{const E=await zsEngine(),en=await zsEn(j.q),v=await zsLock(async()=>(await E.text(['a photo of '+en]))[0]);
       await srvF('/api/search/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:j.id,vec:Array.from(v,x=>Math.round(x*1e5)/1e5),en})},15000);}
     catch(e){try{await srvF('/api/search/done',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:j.id,err:'Die Suche ging gerade nicht'})},15000);}catch(x){}}}
 }
@@ -9788,28 +10198,66 @@ async function srvMain(){
   document.body.replaceChildren(out);document.body.style.overflow='auto';
   const say=(t,keep)=>{lines.unshift(new Date().toLocaleTimeString()+'  '+t);lines.length=Math.min(lines.length,60);out.textContent=lines.join('\n');if(keep)srvF('/api/log',{method:'POST',body:String(t)},10000).catch(()=>{});};
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  /* a sign of life: when it stops, the laptop starts this page again */
+  setInterval(()=>{srvF('/api/beat',{},10000).catch(()=>{});},45000);
   srvSearchLoop();
   try{DBH=await idbOpen();await tx(['files','blobs','thumbs','meta'],t=>{for(const k of ['files','blobs','thumbs','meta'])t.objectStore(k).clear();});}catch(e){say('Kein Speicher: '+(e&&e.message));return;}
-  if(zsOk())zsEngine().then(()=>say('Erweiterte Erkennung ist bereit ('+ZS.model.split('/').pop()+(self.crossOriginIsolated?', mehrere Kerne':'')+')',1),e=>say('Erweiterte Erkennung lädt nicht: '+(e&&e.message||e),1)).then(()=>ZS.eng&&srvSearchCheck(say));
-  let eng=null,done=0;
+  if(zsOk())zsEngine().then(()=>say('Erweiterte Erkennung ist bereit ('+ZS.tag+', '+ZS.ms+' ms pro Blick'+(self.crossOriginIsolated?', mehrere Kerne':'')+')',1),e=>say('Erweiterte Erkennung lädt nicht: '+(e&&e.message||e),1)).then(()=>ZS.eng&&srvSearchCheck(say));
+  let eng=null,done=0,nz=0,tz=0;
   for(;;){
     let id=null;
     try{
-      const m=(await srvJ('/api/ai/todo?v='+AIV+(zsOk()?'&zs='+ZSV:''),{},30000)).f;
-      if(!m){say('Alles erkannt'+(done?' ('+done+' neu)':'')+'. Schaut in einer Minute wieder.');done=0;if(eng){aiFree0(eng);eng=null;}await wait(60000);continue;}
-      id=m.id;if(!eng){say('Lädt die Erkennung …');eng=await aiEngine();}
-      const b=await (await srvF('/api/blob/'+id,{},600000)).blob(),name=String(m.name||id);
-      const f=await storeOne(new File([b],name,{type:m.mime||MIME[extOf(name)]||'',lastModified:+m.date||Date.now()}),{id,folders:[],date:+m.date||Date.now()});
-      EA.delete(id);EM.delete(id);
-      let res;try{res=await Promise.race([aiRun(eng,f),wait(240000).then(()=>{throw new Error('dauert zu lange');})]);}
-      catch(e){if(e&&e.wk){aiwStop();aiNote('wk');AI.eng=null;AI.load=null;eng=null;await srvDrop(id);continue;}
-        say('Nicht erkannt: '+name+' ('+(e&&e.message||'Fehler')+')');res={a:{v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now(),ob:{}},q:null,err:1};}
-      /* nothing seen and no picture numbers: the laptop could not open the file (a video format, say); the phones keep their own look then */
-      if(!res.q&&eng&&eng.emb&&!res.a.n)res.err=1;
-      if(!res.err&&zsOk()){try{const zr=await zsLock(()=>zsRun(f,res.a));res.a.zsv=ZSV;if(zr&&zr.zs)res.a.zs=zr.zs;if(zr&&zr.ce)res.a.ce=zr.ce;}catch(e){say('Mehr erkennen geht gerade nicht: '+(e&&e.message||e),1);}}
+      /* the sharper look has to be ready first; if it does not load, the plain recognition goes on as before */
+      let E=null;if(zsOk()){try{E=await zsEngine();}catch(e){}}
+      const td=await srvJ('/api/ai/todo?v='+AIV+(E?'&zs='+ZSV+'&m='+ZS.tag:''),{},30000),m=td&&td.f;
+      if(!m){say('Alles erkannt'+(done?' ('+done+' neu)':'')+'. Schaut in einer Minute wieder.');if(done&&E)await zsReport(say);done=0;if(eng){aiFree0(eng);eng=null;}await wait(60000);continue;}
+      id=m.id;const lvl=E?(td.lvl>=2?2:1):0,have=td.have||{},t0=Date.now(),name=String(m.name||id);
+      let res=null,emb=null,f=null;
+      /* people were counted before with this version: that stays, only the closer look is new */
+      if(E&&have.a){try{const o=await srvJ('/api/ai/'+id,{},20000);if(o&&o.a&&o.a.v===AIV&&!o.err)res={a:o.a,q:Array.isArray(o.q)?o.q:null};}catch(e){}}
+      if(E&&have.emb){try{emb=await srvJ('/api/emb/'+id,{},30000);}catch(e){}}
+      /* every look this file needs is already kept: then only the numbers are read again, the file itself stays where it is */
+      const kept=!!(res&&emb&&emb.tag===ZS.tag&&(emb.lv||0)>=lvl&&emb.fr);
+      if(!kept){
+        const b=await (await srvF('/api/blob/'+id,{},600000)).blob();
+        f=await storeOne(new File([b],name,{type:m.mime||MIME[extOf(name)]||'',lastModified:+m.date||Date.now()}),{id,folders:[],date:+m.date||Date.now()});
+        EA.delete(id);EM.delete(id);
+      }
+      if(!res){
+        if(!eng){say('Lädt die Erkennung …');eng=await aiEngine();}
+        try{res=await Promise.race([aiRun(eng,f),wait(240000).then(()=>{throw new Error('dauert zu lange');})]);}
+        catch(e){if(e&&e.wk){aiwStop();aiNote('wk');AI.eng=null;AI.load=null;eng=null;await srvDrop(id);continue;}
+          say('Nicht erkannt: '+name+' ('+(e&&e.message||'Fehler')+')');res={a:{v:AIV,n:0,c:0,hair:[],nb:0,nf:0,t:Date.now(),ob:{}},q:null,err:1};}
+        /* nothing seen and no picture numbers: the laptop could not open the file (a video format, say); the phones keep their own look then */
+        if(!res.q&&eng&&eng.emb&&!res.a.n)res.err=1;
+      }
+      let looks=0;
+      if(E&&!res.err){
+        try{
+          if(!kept){
+            /* the faces of a photo: where they are comes from the counting model */
+            if(lvl>=2&&!isVid(f)&&res.a.n>0&&!eng&&!(emb&&emb.tag===ZS.tag&&emb.bx!==undefined)){try{eng=await aiEngine();}catch(e){}}
+            const cnt=o=>{let k=0;for(const fr of Object.values(o&&o.fr||{}))k+=Object.keys(fr).length;return k;},k0=emb&&emb.tag===ZS.tag?cnt(emb):0;
+            emb=await zsEmbed(f,res.a,emb,lvl,eng,E);looks=cnt(emb)-k0;
+            if(emb.dirty){delete emb.dirty;await srvF('/api/emb/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(emb)},60000);}
+          }
+          const sc=zsScoreAll(E,emb);delete res.a.zs;res.a.zsv=ZSV;res.a.cm=ZS.tag;
+          if(sc){res.a.zl=sc.zl;res.a.ce=sc.ce;res.a.zq=emb.lv>=2?2:1;delete res.a.zerr;}else{res.a.zq=2;res.a.zerr=1;delete res.a.zl;}
+          zsLs('ablage.zsab',null);
+        }catch(e){
+          const msg=String(e&&e.message||e);say('Genauer hinsehen ging nicht: '+name+' ('+msg.slice(0,120)+')',1);
+          /* the engine itself broke (out of memory): start the page again; three times in a row and this version is left for the next one */
+          if(/abort|memory|allocat|out of bounds|unreachable|bad_alloc/i.test(msg)){const k=(+zsLs('ablage.zsab')||0)+1;zsLs('ablage.zsab',String(k));if(k>=3){zsBadAdd(ZS.tag,'lauf');zsLs('ablage.zsuse',null);zsLs('ablage.zsab',null);}
+            if(f)await srvDrop(id);await wait(1500);location.reload();await new Promise(()=>{});}
+          /* this file stays as it is, so the queue does not stop at it */
+          res.a.zsv=ZSV;res.a.cm=ZS.tag;res.a.zq=2;res.a.zerr=1;
+        }
+      }
       await srvF('/api/ai/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({a:res.a,q:res.q?Array.from(res.q):null,t:Date.now(),...(res.err?{err:1}:{})})});
-      if(res.a.zs&&!ZS.told){ZS.told=1;say('Erweiterte Erkennung läuft (Ort, Outfit, Ansicht, Körper, Was passiert)',1);}
-      await srvDrop(id);done++;say((res.err?'Nicht lesbar: ':'Erkannt: ')+name+(res.err?'':' · '+(res.a.n||0)+' Personen'));
+      if(f)await srvDrop(id);done++;
+      say((res.err?'Nicht lesbar: ':'Erkannt: ')+name+(res.err?'':' · '+(res.a.n||0)+' Personen'+(E?' · '+(kept?'neu gelesen':(lvl>=2?'genau':'schnell')+', '+looks+' Blicke'):'')));
+      /* every 25 files a line for the log: how fast it goes */
+      if(E&&!res.err){nz++;tz+=Date.now()-t0;if(nz>=25){say('Erkennung: '+nz+' Dateien in '+Math.round(tz/1000)+' s ('+ZS.tag+', zuletzt '+(lvl>=2?'genau':'schnell')+')',1);nz=0;tz=0;zsReport(()=>{});}}
     }catch(e){if(id)await srvDrop(id);say('Fehler: '+(e&&e.message||e),1);await wait(30000);}
   }
 }
@@ -9844,7 +10292,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,zsText,ZSPAIR,aiZsCand,aiLvOf,zsScore,ZSG,ZS,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
