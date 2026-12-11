@@ -8473,7 +8473,9 @@ function rqHas(f,q,LN){const ids=new Set(rqOpts(q).map(o=>o.id)),all=[...f.folde
 /* already in this very answer (or further down in it): not shown again */
 function rqIn(f,opt,LN){return [...f.folders,...(f.pre||[])].some(x=>(LN.get(x)||[]).includes(opt));}
 /* in another answer of the same question: which one, for the yellow border */
-function rqOther(f,q,opt,LN){const all=[...f.folders,...(f.pre||[])];for(const o of rqOpts(q)){if(o.id===opt)continue;if(all.some(x=>(LN.get(x)||[]).includes(o.id)))return o.name;}return '';}
+function rqOther(f,q,opt,LN){const all=[...f.folders,...(f.pre||[])],o=[];for(const x of rqOpts(q)){if(x.id===opt)continue;if(all.some(y=>(LN.get(y)||[]).includes(x.id)))o.push(x.name);}return o.join(', ');}
+/* the yellow label: where it lies; ticked, where it will lie, so you see it then is in two */
+const rqYl=(ot,on)=>on?ot.split(', ').concat((fachById(RQ.opt)||{}).name||'').join(' + '):'In '+ot;
 /* the folders of a file that belong to the other answers of this question */
 function rqSibs(f,q,opt,LN){const others=new Set(rqOpts(q).filter(x=>x.id!==opt).map(x=>x.id));return [...f.folders,...(f.pre||[])].filter(x=>(LN.get(x)||[]).some(a=>others.has(a)));}
 /* yes or no: the rest of a page can go to the other answer in one tap */
@@ -8537,7 +8539,7 @@ function rqClose(){const fr=RQ.from;RQ.on=false;RQ.page=[];RQ.sel=new Set();RQ.h
 function rqForFolder(id){return rqQs().find(q=>rqOpts(q).some(o=>o.id===id))||null;}
 function rqFromFolder(id){const q=rqForFolder(id);if(!q)return;rqOpen(q,id,{all:true,from:id});setView('in');}
 function rqPick(id){if(LPX.eat){LPX.eat=false;return;}if(Date.now()-RQ.drag<450&&(!RQ.dragId||RQ.dragId===id))return;RQ.sel.has(id)?RQ.sel.delete(id):RQ.sel.add(id);RQ.tap=RQ.sel.has(id)?id:null;RQ.touched=true;buzz();rqMark();}
-function rqMark(){for(const t of document.querySelectorAll('.rqt')){const on=RQ.sel.has(t.dataset.id);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on?'true':'false');}
+function rqMark(){for(const t of document.querySelectorAll('.rqt')){const on=RQ.sel.has(t.dataset.id);t.classList.toggle('on',on);t.setAttribute('aria-pressed',on?'true':'false');const y=t.querySelector('.rqy');if(y)y.textContent=rqYl(RQ.oth.get(t.dataset.id)||'',on);}
   const a=$('#rqselall');if(a){const ids=RQ.page.filter(id=>!RQ.oth.get(id)),all=ids.length&&ids.every(id=>RQ.sel.has(id));a.replaceChildren(ico(all?'x':'check','ci'),h('span',{text:all?'Keine':'Alle'}));}
   rqFoot();}
 /* the rest of the series of the picture you just ticked, still unticked on this page */
@@ -8571,7 +8573,8 @@ function rqCommit(rest){
   RQL.last[q.key]=opt;rqSave();RQ.hist.push(rec);if(RQ.hist.length>20)RQ.hist.shift();
   return rec;
 }
-const rqMsg=rec=>rec&&(rec.n||rec.rest)?'„'+fachById(rec.opt).name+'“: '+plural(rec.n,'Datei','Dateien')+(rec.rest?', '+rec.rest+' auf „'+rec.ro+'“':'')+(rec.moved?', '+rec.moved+' verschoben':''):'';
+const rqMsg=rec=>{if(!rec||!(rec.n||rec.rest))return '';const dd=[...rec.sel].filter(id=>rec.oth.get(id)),many=dd.some(id=>rec.oth.get(id).includes(', '));
+  return '„'+fachById(rec.opt).name+'“: '+plural(rec.n,'Datei','Dateien')+(rec.rest?', '+rec.rest+' auf „'+rec.ro+'“':'')+(rec.moved?', '+rec.moved+' verschoben':'')+(dd.length&&!rec.moved?', '+(dd.length===1?'1 davon liegt':dd.length+' davon liegen')+' jetzt in '+(many?'mehreren':'zwei'):'');};
 function rqApply(rest){
   const rec=rqCommit(rest);if(!rec)return;buzz();let msg=rqMsg(rec);
   rqFill();if(!RQ.page.length&&rqNextOpt())msg=(msg?msg+'. ':'')+'Weiter mit „'+fachById(RQ.opt).name+'“';
@@ -8666,7 +8669,7 @@ function rqRender(box){
     const t=h('button',{class:'rqt'+(on?' on':'')+(ot?' oth':'')+(isVid(f)?' vid':''),type:'button','data-id':id,'aria-pressed':on?'true':'false','aria-label':(isVid(f)?'Video':'Foto')+(ot?', liegt schon in „'+ot+'“':'')+(pc!=null?', die Erkennung: '+pc+' Prozent':sg>=SUG_TIP?', die Erkennung meint: passt':'')+'. Halten zum Ansehen',title:ot?'Liegt schon in „'+ot+'“':null,onclick:()=>rqPick(id),onpointerdown:e=>rqHold(e,id)},
       lazyImg(f),isVid(f)?h('span',{class:'vd'},ico('play'),f.dur?fdur(f.dur):''):null,
       pc!=null?h('span',{class:'rqs pc'+(RQ.pre.has(id)?' g':sg>=SUG_TIP?'':' tip'),text:pc+' %'}):sg>=SUG_TIP?h('span',{class:'rqs'+(sg>=SUG_PRE?'':' tip'),title:sg>=SUG_PRE?'Erkannt':'Unsicher erkannt'},ico('eye')):null,
-      ot?h('span',{class:'rqy',text:ot}):null,h('span',{class:'rqk'},ico('check')));
+      ot?h('span',{class:'rqy',text:rqYl(ot,on)}):null,h('span',{class:'rqk'},ico('check')));
     return t;};
   /* as many columns as make the pictures biggest */
   const n=ids.length,W=Math.max(240,(box.clientWidth||innerWidth)-4),Hav=Math.max(240,innerHeight-(BIG()?300:360));let cols=3,bt=0;
