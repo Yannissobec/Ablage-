@@ -1,7 +1,7 @@
 // Ablage: die Seite kommt frisch aus dem Netz, damit Updates sofort da sind. Antwortet das Netz nicht
 // innerhalb von 1,5 Sekunden (Funkloch, langsames Netz), startet die gespeicherte Kopie sofort und die neue
 // Fassung wird im Hintergrund für den nächsten Start geholt. Deine Fotos liegen nicht hier, sondern in der App.
-const V='ablage-v5';
+const V='ablage-v6';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-180.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
