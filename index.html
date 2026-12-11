@@ -8749,20 +8749,25 @@ function rqFill(keep){
   for(const f of src){const cs=rqCands(f);
     /* a dot on the other answers where the recognition sees something */
     for(const o of os){if(o.id===opt)continue;const sn=RQ.seen.get(o.id);if(sn&&sn.has(f.id))continue;if(cs.some(c=>c[0]===o.id&&rqV(c)>=SUG_TIP)&&!rqIn(f,o.id,LN))RQ.cand.set(o.id,(RQ.cand.get(o.id)||0)+1);}
-    if(seen.has(f.id)||rqIn(f,opt,LN))continue;
+    if(rqIn(f,opt,LN))continue;
     const ot=rqOther(f,q,opt,LN);if(one&&ot){oc++;for(const x of ot.split(', '))ocn.add(x);continue;}
-    const c=rqScoreC(cs,opt),p=rqProb(f,opt);pool.push(f);I.set(f.id,{c,p,ot,o:p==null?c:p});}
+    /* nothing is skipped away: a picture without an answer stays until it is sorted, what you passed comes again later.
+       Only a single folder (yes or no) takes a pass as its no, and a picture already in another answer (with Mehrere) comes once */
+    const sn=seen.has(f.id);if(sn&&(q.kind==='gate'||ot))continue;
+    const c=rqScoreC(cs,opt),p=rqProb(f,opt);pool.push(f);I.set(f.id,{c,p,ot,sn,o:p==null?c:p});}
   /* first what the recognition finds, most likely first; then the rest by likelihood; what already lies in another answer after each */
   const at=new Map(pool.map((f,i)=>[f.id,i])),by=(a,b)=>I.get(b.id).o-I.get(a.id).o||at.get(a.id)-at.get(b.id);
-  const grp=(t,y)=>pool.filter(f=>(I.get(f.id).c>=SUG_TIP)===t&&!!I.get(f.id).ot===y).sort(by);
-  const N=RQN(),top=[...grp(true,false),...grp(true,true),...grp(false,false),...grp(false,true)].slice(0,N*2);
+  /* first everything not yet seen here; when that is through, the passed ones again, the longest ago first */
+  const sm=RQL.seen[opt]||{},fresh=pool.filter(f=>!I.get(f.id).sn),back=pool.filter(f=>I.get(f.id).sn).sort((a,b)=>(sm[a.id]||0)-(sm[b.id]||0)||at.get(a.id)-at.get(b.id));
+  const grp=(t,y)=>fresh.filter(f=>(I.get(f.id).c>=SUG_TIP)===t&&!!I.get(f.id).ot===y).sort(by);
+  const N=RQN(),top=(fresh.length?[...grp(true,false),...grp(true,true),...grp(false,false),...grp(false,true)]:back).slice(0,N*2);
   /* a series comes as a whole, in the order it was taken, where the first of it would stand */
   const ser=rqSerGroups(top.filter(f=>!I.get(f.id).ot)),done=new Set(),page=[];
   /* worked out again after a change elsewhere: what was on the page and still fits stays, in its place */
   if(Array.isArray(keep))for(const id of keep){if(page.length>=N)break;if(I.has(id)&&!done.has(id)){page.push(id);done.add(id);}}
   for(const f of top){if(page.length>=N)break;if(done.has(f.id))continue;const g=ser.get(f.id);if(g==null){page.push(f.id);done.add(f.id);continue;}
     for(const x of top.filter(x=>ser.get(x.id)===g).sort((a,b)=>a.date-b.date)){if(page.length>=N)break;page.push(x.id);done.add(x.id);}}
-  RQ.page=page;RQ.left=pool.length;RQ.ser=ser;RQ.tap=null;RQ.touched=false;
+  RQ.page=page;RQ.left=pool.filter(f=>!I.get(f.id).ot).length;RQ.lp=page.filter(id=>!I.get(id).ot).length;RQ.fresh=fresh.length;RQ.again=page.some(id=>I.get(id).sn);RQ.ser=ser;RQ.tap=null;RQ.touched=false;
   RQ.sug=new Map(page.map(id=>[id,I.get(id).c]));RQ.pct=new Map(page.filter(id=>I.get(id).p!=null).map(id=>[id,I.get(id).p]));
   RQ.oth=new Map(page.filter(id=>I.get(id).ot).map(id=>[id,I.get(id).ot]));
   /* ticked by herself only where she is sure enough and her ticks were right often enough for you */
@@ -8775,8 +8780,8 @@ function rqRefresh(){const old=RQ.page.slice(),sel=new Set(RQ.sel),t=RQ.touched;
   if(t){RQ.sel=new Set(RQ.page.filter(id=>old.includes(id)?sel.has(id):RQ.pre.has(id)));RQ.touched=true;}
   if(!RQ.page.length)rqNextOpt();}
 /* the next answer that still has pictures; false when the whole question is done */
-function rqNextOpt(){const q=rqQ();if(!q)return false;const os=rqOpts(q),i=os.findIndex(o=>o.id===RQ.opt),cur=RQ.opt;
-  for(let k=1;k<os.length;k++){const o=os[(i+k+os.length)%os.length];RQ.opt=o.id;rqFill();if(RQ.page.length)return true;}
+function rqNextOpt(fr){const q=rqQ();if(!q)return false;const os=rqOpts(q),i=os.findIndex(o=>o.id===RQ.opt),cur=RQ.opt;
+  for(let k=1;k<os.length;k++){const o=os[(i+k+os.length)%os.length];RQ.opt=o.id;rqFill();if(RQ.page.length&&(!fr||RQ.fresh))return true;}
   RQ.opt=cur;rqFill();return false;}
 function rqNextQ(q){const qs=rqQs(),i=qs.findIndex(x=>x.key===q.key);if(qs.length<2)return null;return qs[(i+1)%qs.length];}
 function rqOpen(q,opt,o){
@@ -8809,7 +8814,7 @@ function rqSize(){const z=RQSZ(),i=z.indexOf(RQN());RQL.n=z[(i+1)%z.length];rqSa
 function rqCommit(rest){
   const q=rqQ(),opt=RQ.opt,fa=fachById(opt);if(!q||!fa)return null;
   const LN=lineage(),single=!ivMulti(q),page=RQ.page.slice(),ro=rest?rqRestOpt():null;
-  const rec={key:q.key,opt,page,sel:new Set(RQ.sel),pre:new Set(RQ.pre),sug:new Map(RQ.sug),pct:new Map(RQ.pct),oth:new Map(RQ.oth),ser:new Map(RQ.ser),left:RQ.left,u:[],bump:[],n:0,rest:0,moved:0,ro:ro&&ro.name};
+  const rec={key:q.key,opt,page,sel:new Set(RQ.sel),pre:new Set(RQ.pre),sug:new Map(RQ.sug),pct:new Map(RQ.pct),oth:new Map(RQ.oth),ser:new Map(RQ.ser),left:RQ.left,lp:RQ.lp,fresh:RQ.fresh,again:RQ.again,u:[],bump:[],n:0,rest:0,moved:0,ro:ro&&ro.name};
   const fs=[];
   for(const id of page){const f=S.files.get(id);if(!f||!live(f))continue;const on=RQ.sel.has(id),y=!!RQ.oth.get(id);
     /* learning: what she ticked by herself and you kept was right, what you took away was wrong */
@@ -8830,7 +8835,7 @@ const rqMsg=rec=>{if(!rec||!(rec.n||rec.rest))return '';const dd=[...rec.sel].fi
   return '„'+fachById(rec.opt).name+'“: '+plural(rec.n,'Datei','Dateien')+(rec.rest?', '+rec.rest+' auf „'+rec.ro+'“':'')+(rec.moved?', '+rec.moved+' verschoben':'')+(dd.length&&!rec.moved?', '+(dd.length===1?'1 davon liegt':dd.length+' davon liegen')+' jetzt in '+(many?'mehreren':'zwei'):'');};
 function rqApply(rest){
   const rec=rqCommit(rest);if(!rec)return;buzz();let msg=rqMsg(rec);
-  rqFill();if(!RQ.page.length&&rqNextOpt())msg=(msg?msg+'. ':'')+'Weiter mit „'+fachById(RQ.opt).name+'“';
+  rqFill();if((!RQ.page.length&&rqNextOpt())||(RQ.page.length&&!RQ.fresh&&rqNextOpt(true)))msg=(msg?msg+'. ':'')+'Weiter mit „'+fachById(RQ.opt).name+'“';
   renderIn();if(msg)toast(msg,rec.u.length||rec.bump.length?'Rückgängig':null,rqBack);
 }
 /* takes the last page back and shows it again with its ticks, to correct it */
@@ -8838,7 +8843,7 @@ function rqBack(){const rec=RQ.hist.pop();if(!rec)return;rqPeekClose();hideToast
   const g=rec.u.map(restoreSnap).filter(Boolean);if(g.length)saveMany(g);RQ.n=Math.max(0,RQ.n-rec.n-rec.rest);
   for(const [o,k] of rec.bump){const a=AIT[o];if(Array.isArray(a)&&a[k]>0)a[k]--;const b=AIGR[o];if(Array.isArray(b)&&b[k]>0)b[k]--;}aitSave();aigSave();
   rqSeenDel(rec.opt,rec.page);
-  Object.assign(RQ,{on:true,key:rec.key,opt:rec.opt,page:rec.page.filter(id=>{const f=S.files.get(id);return !!f&&live(f);}),sel:rec.sel,pre:rec.pre,sug:rec.sug,pct:rec.pct,oth:rec.oth,ser:rec.ser,left:rec.left,tap:null,touched:true,qs:false});
+  Object.assign(RQ,{on:true,key:rec.key,opt:rec.opt,page:rec.page.filter(id=>{const f=S.files.get(id);return !!f&&live(f);}),sel:rec.sel,pre:rec.pre,sug:rec.sug,pct:rec.pct,oth:rec.oth,ser:rec.ser,left:rec.left,lp:rec.lp,fresh:rec.fresh,again:rec.again,tap:null,touched:true,qs:false});
   buzz();renderIn();}
 /* another answer: what you ticked on this page is put away first */
 function rqSetOpt(id){if(RQ.opt===id)return;const rec=RQ.touched&&RQ.page.some(x=>RQ.sel.has(x))?rqCommit():null;
@@ -8905,7 +8910,7 @@ function rqRender(box){
   if(!RQ.page.length){
     const nq=rqNextQ(q),again=os.some(o=>(RQ.seen.get(o.id)||new Set()).size);
     out.push(h('div',{class:'empty gls rqempty'},h('h3',{text:'„'+qt+'“ ist fertig'}),
-      h('p',{text:(RQ.n?plural(RQ.n,'Datei','Dateien')+' zugeordnet. ':'')+(RQ.all?'Jede Datei hat hier eine Antwort oder wurde schon angesehen.':'Im Eingang hat hier alles eine Antwort oder wurde schon angesehen. Mit „Alle“ kommen auch sortierte Dateien dran.')+(RQ.ty?' Gezeigt werden gerade '+((RQTY.find(x=>x[0]===RQ.ty)||[])[1]||'').replace('Nur ','nur ')+'.':'')}),
+      h('p',{text:(RQ.n?plural(RQ.n,'Datei','Dateien')+' zugeordnet. ':'')+(RQ.all?'Jede Datei hat hier eine Antwort.':'Im Eingang hat hier alles eine Antwort. Mit „Alle“ kommen auch sortierte Dateien dran.')+(RQ.ty?' Gezeigt werden gerade '+((RQTY.find(x=>x[0]===RQ.ty)||[])[1]||'').replace('Nur ','nur ')+'.':'')}),
       h('div',{class:'rqeb'},RQ.ty?h('button',{class:'btn',type:'button',id:'rqtyoff',onclick:()=>rqTySet('')},'Alle Arten zeigen'):null,nq?h('button',{class:'btn wh',type:'button',id:'rqnextq',onclick:()=>rqSetQ(nq)},'Nächste Frage: '+rqTitle(nq)):null,
         again?h('button',{class:'btn',type:'button',id:'rqagain',onclick:rqAgain},'Angesehene nochmal zeigen'):null,
         RQ.hist.length?h('button',{class:'btn',type:'button',id:'rqprev',onclick:rqBack},ico('undo'),'Letzte Seite'):null,
@@ -8933,7 +8938,7 @@ function rqRender(box){
   const yel=ids.some(id=>RQ.oth.get(id)),ro=rqRestOpt(),tip=(+RQL.tip||0)<4;
   out.push(h('div',{class:'rqf'},
     (()=>{const oc=RQ.one&&RQ.oc?(RQ.oc===1?'1 liegt':RQ.oc+' liegen')+' schon in '+(RQ.ocn?'„'+RQ.ocn+'“':'anderen Antworten')+' und '+(RQ.oc===1?'kommt':'kommen')+' hier nicht.':'',
-      t=[RQ.left>ids.length?'Noch '+(RQ.left-ids.length)+' danach.':'',oc,tip?'Seitlich wischen markiert mehrere, halten zeigt groß.'+(yel?' Gelb: liegt schon in einer anderen Antwort.':''):''].filter(Boolean).join(' ');
+      t=[RQ.left>(RQ.lp||0)?'Noch '+(RQ.left-(RQ.lp||0))+' danach.':'',RQ.again?'Hier kommen die übersprungenen nochmal.':'',oc,tip?'Seitlich wischen markiert mehrere, halten zeigt groß.'+(yel?' Gelb: liegt schon in einer anderen Antwort.':''):''].filter(Boolean).join(' ');
       return t?h('p',{class:'rqn',text:t}):null;})(),
     h('button',{class:'chip rqser',type:'button',id:'rqser',hidden:true,onclick:rqSerAdd}),
     h('div',{class:'rqbtns'},ro?h('button',{class:'btn rqrest',type:'button',id:'rqrest',hidden:true,onclick:()=>rqApply(true)}):null,h('button',{class:'go rqok',type:'button',id:'rqok',onclick:()=>rqApply()}))));
