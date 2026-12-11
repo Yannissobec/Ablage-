@@ -2502,6 +2502,56 @@ body.feedon .tabs,body.feedon .fnd{visibility:hidden}
 .mcseg button{height:34px;font-size:14.5px}
 .mch{font:500 13px/1.35 var(--tx);color:var(--mut)}
 .mctop{margin-top:18px}
+/* Aufgabe oder Strafe */
+.bsin{display:grid;gap:12px;max-width:560px;margin:0 auto;padding-bottom:20px}
+.bshero{display:grid;justify-items:center;text-align:center;gap:8px;padding:30px 18px 22px;border-radius:26px;background:radial-gradient(120% 90% at 50% 0%,rgba(255,55,95,.16),transparent 62%),#121214;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 0 1px rgba(255,255,255,.075)}
+.bsfl{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#ff375f,#7a0f2e);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 24px -12px rgba(255,55,95,.8)}
+.bsfl svg{width:28px;height:28px}
+.bshero b,.bsres b{font:700 26px/1.1 var(--rd);letter-spacing:-.022em}
+.bshero p,.bsres p{margin:0;color:rgba(244,244,241,.64);font-size:15px;line-height:1.45;max-width:34ch}
+.bsmeta{color:rgba(244,244,241,.46);font-weight:600;font-variant-numeric:tabular-nums}
+.bsgo{min-height:54px;font-size:17px}
+.bshd{display:grid;gap:3px}
+.bshd b{font:700 22px/1.15 var(--rd);letter-spacing:-.02em}
+.bshd small{color:rgba(244,244,241,.64);font-size:14px;line-height:1.4}
+.bstm{height:4px;border-radius:2px;background:rgba(255,255,255,.11);overflow:hidden}
+.bsbar{display:block;height:100%;background:#f4f4f1;transform-origin:left center}
+.bstask{display:grid;gap:10px}
+.bsq{margin:4px 0 0;font:650 19px/1.25 var(--rd);letter-spacing:-.014em}
+.bsg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bsg button{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:16px;overflow:hidden;background:#151517;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.bsg img,.bshp img,.bshp video{width:100%;height:100%;object-fit:cover;display:block}
+.bsg button.ok::after,.bsg button.no::after{content:'';position:absolute;inset:0;border-radius:16px;box-shadow:inset 0 0 0 4px var(--ok)}
+.bsg button.no::after{box-shadow:inset 0 0 0 4px var(--no)}
+.bshp{width:100%;aspect-ratio:4/5;max-height:44vh;border-radius:20px;overflow:hidden;background:#151517;justify-self:center}
+.bshp.big{max-height:56vh}
+.bshr{justify-self:center;width:150px;height:150px;border-radius:50%;border:0;padding:0;display:grid;place-content:center;justify-items:center;gap:2px;color:#f4f4f1;background:conic-gradient(var(--ok) calc(var(--p,0)*360deg),rgba(255,255,255,.1) 0);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative}
+.bshr::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#141416;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.bshr>*{position:relative}
+.bshr b{font:700 40px/1 var(--rd);font-variant-numeric:tabular-nums}
+.bshr small{color:rgba(244,244,241,.64);font-size:12.5px;font-weight:600}
+.bshr.on::before{background:#1c1c1f}
+.bscard{perspective:900px;height:min(44vh,340px);position:relative}
+.bscf,.bscb{position:absolute;inset:0;border-radius:24px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px;-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:transform .7s cubic-bezier(.3,1.22,.55,1)}
+.bscf{background:linear-gradient(160deg,#2a0b16,#120408);box-shadow:inset 0 0 0 1px rgba(255,55,95,.3)}
+.bscf small{color:#ff8fa3;font-weight:650}
+.bscb{background:radial-gradient(120% 90% at 50% 0%,rgba(255,55,95,.18),transparent 65%),#141416;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transform:rotateY(180deg)}
+.bscard.flip .bscf{transform:rotateY(-180deg)}
+.bscard.flip .bscb{transform:rotateY(0)}
+.bscb small{color:#ff8fa3;font-weight:650}
+.bscb b{font:700 24px/1.25 var(--rd);letter-spacing:-.018em;max-width:22ch}
+.bsact{display:grid;gap:10px}
+.bsres{display:grid;justify-items:center;text-align:center;gap:8px;padding:28px 18px}
+.bsres.ok .bsfl{background:linear-gradient(150deg,#32d74b,#0b5d2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 24px -12px rgba(50,215,75,.8)}
+.bsclk{justify-self:center;font:300 64px/1 var(--rd);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.bsl{display:grid;gap:8px}
+.bsrow{display:flex;align-items:center;gap:10px;padding:10px 6px 10px 16px;border-radius:16px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.075)}
+.bsrow span{flex:1;font-size:15.5px;line-height:1.35}
+.bsdel{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:rgba(244,244,241,.46);display:grid;place-items:center}
+.bsdel svg{width:18px;height:18px}
+.bsadd{display:flex;gap:8px}
+.bsinp{flex:1;min-width:0;height:48px;border:0;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.075);padding:0 14px;color:#f4f4f1;font:500 16px var(--tx)}
+@media (min-width:700px){.bsg{grid-template-columns:repeat(4,1fr)}}
 /* ===== Design Studio: Anfang ===== */
 /* Deine Bilder sind das Licht, die App ist der Raum: ein ruhiges, dunkles Studio.
    Flächen aus Graphit mit feiner Lichtkante, Kreideweiß für das Wichtigste, Farbe nur, wo sie etwas bedeutet
@@ -4907,7 +4957,8 @@ function seePlay(C){
     card('dblc','copy','Doppelte',dupSub(),L.length>1,openDups,null,{g:grd('#64d2ff','#1e3a8a')}),
     card('tidyb','broom','Ausmisten',amSub(),amList().length>0,openTidy,null,{g:grd('#8e8e93','#1c1c1e')}),
     card('rateb','star','Schnell bewerten',rateSub(),rateKids().length>0&&rateList().length>0,openRate,null,{g:grd('#ffd60a','#b45309')}),
-    card('unsb','quiz','Unsichere durchtippen',usSub(),usList().length>0,openUnsure,null,{g:grd('#64d2ff','#1e3a8a')}),...playCards23(C)),...xCards()];
+    card('unsb','quiz','Unsichere durchtippen',usSub(),usList().length>0,openUnsure,null,{g:grd('#64d2ff','#1e3a8a')}),
+    card('bsb','flame','Aufgabe oder Strafe','Schaffst du sie nicht, gibt es eine Strafe',L.length>=4,openStrafe,null,{g:grd('#ff375f','#4c0519')}),...playCards23(C)),...xCards()];
 }
 function seeArt(C){
   const {L}=C,out=[],ab=albBanner(C.G),ph=L.filter(f=>!isVid(f)),fav=L.filter(f=>f.fav);if(ab)out.push(ab);
@@ -8515,6 +8566,85 @@ function rkLoop(now){if(PL.id!=='rkpl')return;const dt=Math.min(100,now-RK.t);RK
 function rkTap(){if(!RK.stop)return;RK.stop=0;RK.streak++;if(RK.streak>RK.best){RK.best=RK.streak;try{localStorage.setItem('ablage.rk',String(RK.best));}catch(e){}}RK.win=Math.max(650,1500-RK.streak*70);
   const st=$('#rkst');if(st){st.classList.remove('stop');st.classList.add('hit');setTimeout(()=>st.classList.remove('hit'),500);}buzz();if(RK.v)RK.v.play().catch(()=>{});RK.left=4000+Math.random()*9000;rkHud();}
 
+/* ---------- Aufgabe oder Strafe: eine Aufgabe mit deinen Bildern auf Zeit; schaffst du sie nicht, wird eine Strafe gezogen ---------- */
+const BSD=['Nur gucken: 5 Minuten Diashow, Hände weg','Kein Höhepunkt bis morgen früh','Heute keine Favoriten mehr ansehen','10 Minuten Pause, dann die nächste Aufgabe','Die nächste Aufgabe ist schwerer','Zwei Aufgaben hintereinander schaffen, sonst noch eine Strafe'];
+const BS={lvl:1,streak:0,best:0,list:null,t:null,raf:0,tm:0,iv:0,owe:0};
+try{const o=JSON.parse(localStorage.getItem('ablage.bs')||'{}');BS.best=+o.best||0;if(Array.isArray(o.list))BS.list=o.list.filter(x=>typeof x==='string'&&x.trim()).slice(0,40);}catch(e){}
+function bsSave(){try{localStorage.setItem('ablage.bs',JSON.stringify({best:BS.best,list:BS.list}));}catch(e){}}
+const bsList=()=>BS.list&&BS.list.length?BS.list:BSD;
+const bsMin=t=>{const m=/(\d{1,3})\s*min/i.exec(t||'');return m?Math.min(120,Math.max(1,+m[1])):0;};
+function bsStop(){cancelAnimationFrame(BS.raf);clearTimeout(BS.tm);clearInterval(BS.iv);}
+const bsBox=()=>$('#bsin');
+const bsPick=a=>a[(Math.random()*a.length)|0];
+function openStrafe(){if(allLive().length<4){toast('Dafür brauchst du mindestens vier Dateien.');return;}buzz();Object.assign(BS,{lvl:1,streak:0,owe:0,t:null});
+  const el=plOpen('bspl','Aufgabe oder Strafe','Schaffst du sie nicht, gibt es eine Strafe',{cls:'bspl',onclose:bsStop});
+  el.append(h('div',{class:'plb plsc'},h('div',{class:'plin bsin',id:'bsin'})));bsMenu();}
+function bsMenu(){bsStop();const b=bsBox();if(!b)return;
+  b.replaceChildren(h('div',{class:'bshero'},h('span',{class:'bsfl'},ico('flame')),h('b',{text:BS.streak?'Serie '+BS.streak:'Bereit?'}),
+      h('p',{text:'Eine Aufgabe mit deinen Bildern, auf Zeit. Schaffst du sie nicht, wird eine Strafe gezogen.'}),
+      h('small',{class:'bsmeta',text:'Stufe '+BS.lvl+(BS.best?', Rekord '+BS.best+' in Folge':'')})),
+    h('button',{class:'btn wh bsgo',type:'button',id:'bsgo',onclick:bsNext},'Aufgabe ziehen'),
+    h('button',{class:'btn',type:'button',id:'bsed',onclick:bsEdit},'Strafen ansehen und ändern ('+bsList().length+')'));}
+/* the folders a picture can be found by: those without subfolders that hold some, but not all */
+function bsFolders(){const L=allLive(),LN=lineage(),out=[];for(const fa of S.faecher){if(fa.auto||fa.g||kidsOf(fa.id).length)continue;const n=L.filter(f=>inTree(f,fa.id,LN)).length;if(n>=1&&L.length-n>=3)out.push(fa);}return out;}
+function bsNext(){bsStop();buzz();const k=['mem','hold'];if(bsFolders().length)k.push('find','find');({find:bsFind,mem:bsMem,hold:bsHold})[bsPick(k)]();}
+function bsTimer(ms,bar,done){cancelAnimationFrame(BS.raf);const t0=performance.now();const step=now=>{const p=Math.min(1,(now-t0)/ms);bar.style.transform='scaleX('+(1-p)+')';if(p>=1){done();return;}BS.raf=requestAnimationFrame(step);};BS.raf=requestAnimationFrame(step);}
+/* a task in rounds: each round has a time limit, a few mistakes may be allowed */
+function bsTask(name,rounds,miss,mk){BS.t={name,rounds,miss,i:0,bad:0,mk,lock:false};bsRound();}
+function bsRound(){const T=BS.t,b=bsBox();if(!T||!b)return;if(T.i>=T.rounds){bsEnd(true);return;}
+  const bar=h('i',{class:'bsbar'}),r=T.mk(T.i,bar);
+  b.replaceChildren(h('div',{class:'bshd'},h('b',{text:T.name}),h('small',{text:'Runde '+(T.i+1)+' von '+T.rounds+', '+(T.miss-T.bad>0?plural(T.miss-T.bad,'Fehler','Fehler')+' frei':'kein Fehler mehr erlaubt')})),h('div',{class:'bstm'},bar),r.el);
+  if(r.ms)bsTimer(r.ms,bar,()=>bsAns(false,r.right));}
+function bsAns(ok,right){const T=BS.t;if(!T||T.lock)return;T.lock=true;cancelAnimationFrame(BS.raf);buzz();if(!ok)T.bad++;
+  const b=bsBox();if(b&&right){const x=b.querySelector('.bsg [data-id="'+right+'"]');if(x)x.classList.add('ok');}
+  BS.tm=setTimeout(()=>{T.lock=false;if(T.bad>T.miss){bsEnd(false);return;}T.i++;bsRound();},ok?380:900);}
+function bsGrid(ids,right){return h('div',{class:'bsg'},...ids.map(id=>{const f=S.files.get(id);return h('button',{type:'button','data-id':id,'aria-label':'Bild',onclick:e=>{const ok=id===right;if(!ok)e.currentTarget.classList.add('no');bsAns(ok,right);}},f?timg(f):null);}));}
+const bsMix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+function bsFind(){const fs=bsFolders(),L=allLive(),LN=lineage(),ms=Math.max(1800,4200-BS.lvl*350);
+  bsTask('Finde es',5,BS.lvl<=2?1:0,()=>{const fa=bsPick(fs),inn=L.filter(f=>inTree(f,fa.id,LN)),out=L.filter(f=>!inTree(f,fa.id,LN)),right=bsPick(inn).id;
+    const ids=bsMix([right,...bsMix(out).slice(0,3).map(f=>f.id)]),p=fa.p&&fachById(fa.p);
+    return {ms,right,el:h('div',{class:'bstask'},h('p',{class:'bsq',text:'Welches liegt in „'+(p?p.name+': ':'')+fa.name+'“?'}),bsGrid(ids,right))};});}
+function bsMem(){const L=allLive(),show=Math.max(700,1700-BS.lvl*160),ms=Math.max(1600,3200-BS.lvl*250);
+  bsTask('Merk es dir',5,BS.lvl<=2?1:0,(i,bar)=>{const right=bsPick(L).id,ids=bsMix([right,...bsMix(L.filter(f=>f.id!==right)).slice(0,3).map(f=>f.id)]),f=S.files.get(right);
+    const box=h('div',{class:'bstask'},h('p',{class:'bsq',text:'Gut ansehen …'}),h('div',{class:'bshp'},f?plMedia(f,{muted:true,loop:true}):null));
+    BS.tm=setTimeout(()=>{if(!box.isConnected)return;box.querySelectorAll('video').forEach(mDrop);box.replaceChildren(h('p',{class:'bsq',text:'Welches war es?'}),bsGrid(ids,right));bsTimer(ms,bar,()=>bsAns(false,right));},show);
+    return {el:box};});}
+function bsHold(){const sec=Math.min(60,15+BS.lvl*5),L=bsMix(allLive().map(f=>f.id)),b=bsBox();if(!b)return;BS.t={name:'Nicht loslassen'};
+  const pic=h('div',{class:'bshp'}),num=h('b',{text:String(sec)}),ring=h('button',{class:'bshr',type:'button',id:'bshr','aria-label':'Hier gedrückt halten'},num,h('small',{text:'gedrückt halten'}));
+  b.replaceChildren(h('div',{class:'bshd'},h('b',{text:'Nicht loslassen'}),h('small',{text:sec+' Sekunden den Finger auf dem Kreis lassen, egal was kommt'})),pic,ring);
+  let t0=0,k=0,done=false;const swap=()=>{const f=S.files.get(L[k++%L.length]);if(f)pic.replaceChildren(timg(f));};swap();
+  const end=ok=>{if(done)return;done=true;bsStop();ring.classList.remove('on');bsEnd(ok);};
+  ring.addEventListener('pointerdown',e=>{if(t0||done)return;e.preventDefault();try{ring.setPointerCapture(e.pointerId);}catch(_){}t0=performance.now();ring.classList.add('on');buzz();BS.iv=setInterval(swap,Math.max(450,1300-BS.lvl*120));
+    const step=now=>{const left=sec-(now-t0)/1000;num.textContent=String(Math.max(0,Math.ceil(left)));ring.style.setProperty('--p',String(Math.min(1,1-left/sec)));if(left<=0){end(true);return;}BS.raf=requestAnimationFrame(step);};BS.raf=requestAnimationFrame(step);});
+  const up=()=>{if(t0&&!done)end(false);};for(const ev of ['pointerup','pointercancel','lostpointercapture'])ring.addEventListener(ev,up);}
+function bsEnd(ok){bsStop();BS.t=null;const b=bsBox();if(!b)return;
+  if(ok){BS.streak++;if(BS.streak>BS.best){BS.best=BS.streak;bsSave();}const up=BS.streak%3===0;if(up)BS.lvl++;if(BS.owe>0)BS.owe--;buzz();
+    b.replaceChildren(h('div',{class:'bsres ok'},h('span',{class:'bsfl'},ico('check')),h('b',{text:'Geschafft'}),h('p',{text:BS.owe?'Noch eine schaffen, dann ist die Strafe abgegolten.':'Serie '+BS.streak+(up?'. Ab jetzt Stufe '+BS.lvl+', etwas schneller.':'.')})),
+      h('button',{class:'btn wh bsgo',type:'button',id:'bsnext',onclick:bsNext},'Nächste Aufgabe'),h('button',{class:'btn',type:'button',onclick:bsMenu},'Pause'));return;}
+  BS.streak=0;BS.owe=0;bsPunish();}
+function bsPunish(){const b=bsBox();if(!b)return;const txt=bsPick(bsList()),min=bsMin(txt);
+  const card=h('div',{class:'bscard',id:'bscard'},h('div',{class:'bscf'},h('span',{class:'bsfl'},ico('flame')),h('small',{text:'Strafe'})),h('div',{class:'bscb'},h('small',{text:'Deine Strafe'}),h('b',{text:txt})));
+  const act=h('div',{class:'bsact',id:'bsact',hidden:true},min?h('button',{class:'btn wh bsgo',type:'button',id:'bsrun',onclick:()=>bsCount(txt,min)},'Strafe starten, '+min+' Min.'):null,
+    h('button',{class:min?'btn':'btn wh bsgo',type:'button',id:'bsnext',onclick:bsNext},'Nächste Aufgabe'),h('button',{class:'btn',type:'button',onclick:bsMenu},'Pause'));
+  b.replaceChildren(h('div',{class:'bshd'},h('b',{text:'Nicht geschafft'}),h('small',{text:'Eine Strafe wird gezogen …'})),card,act);buzz();
+  BS.tm=setTimeout(()=>{card.classList.add('flip');buzz();act.hidden=false;if(/schwerer/i.test(txt))BS.lvl++;if(/zwei aufgaben/i.test(txt))BS.owe=2;},900);}
+/* a punishment with minutes in it gets a clock; one about watching runs a slideshow that cannot be skipped */
+function bsCount(txt,min){bsStop();const b=bsBox();if(!b)return;const show=/diashow|gucken|ansehen|anschauen|schau/i.test(txt),L=bsMix(allLive().map(f=>f.id)),end=Date.now()+min*60000;
+  const pic=show?h('div',{class:'bshp big'}):null,clk=h('b',{class:'bsclk',id:'bsclk'});
+  b.replaceChildren(h('div',{class:'bshd'},h('b',{text:txt}),h('small',{text:show?'Läuft von selbst, nichts überspringen':'Die Zeit läuft'})),pic,clk,h('button',{class:'btn',type:'button',onclick:bsMenu},'Abbrechen'));
+  let k=0,s=0;const swap=()=>{if(!pic)return;pic.querySelectorAll('video').forEach(mDrop);const f=S.files.get(L[k++%L.length]);if(f)pic.replaceChildren(plMedia(f,{muted:true,loop:true}));};swap();
+  const tick=()=>{const left=Math.max(0,end-Date.now());clk.textContent=Math.floor(left/60000)+':'+String(Math.floor(left/1000)%60).padStart(2,'0');
+    if(!left){bsStop();buzz();if(pic)pic.querySelectorAll('video').forEach(mDrop);b.replaceChildren(h('div',{class:'bsres ok'},h('span',{class:'bsfl'},ico('check')),h('b',{text:'Strafe abgesessen'}),h('p',{text:'Weiter geht es.'})),h('button',{class:'btn wh bsgo',type:'button',onclick:bsNext},'Nächste Aufgabe'),h('button',{class:'btn',type:'button',onclick:bsMenu},'Pause'));}};
+  tick();BS.iv=setInterval(()=>{tick();if(show&&++s%6===0)swap();},1000);}
+function bsEdit(){bsStop();const b=bsBox();if(!b)return;const L=bsList().slice();
+  const inp=h('input',{class:'bsinp',id:'bsinp',type:'text',maxlength:'120',placeholder:'Eigene Strafe, z. B. „15 Minuten …“','aria-label':'Eigene Strafe'});
+  const add=()=>{const v=inp.value.trim();if(!v)return;BS.list=bsList().concat(v).slice(0,40);bsSave();bsEdit();};inp.addEventListener('keydown',e=>{if(e.key==='Enter')add();});
+  b.replaceChildren(h('div',{class:'bshd'},h('b',{text:'Strafen'}),h('small',{text:'Eine davon wird gezogen, wenn du eine Aufgabe nicht schaffst. Steht eine Minutenzahl drin, läuft eine Uhr mit.'})),
+    h('div',{class:'bsl'},...L.map((t,i)=>h('div',{class:'bsrow'},h('span',{text:t}),h('button',{class:'bsdel',type:'button','aria-label':'Entfernen: '+t,onclick:()=>{const old=L.slice();BS.list=L.filter((_,j)=>j!==i);bsSave();bsEdit();toast('Strafe entfernt','Rückgängig',()=>{BS.list=old;bsSave();if(bsBox())bsEdit();});}},ico('x'))))),
+    h('div',{class:'bsadd'},inp,h('button',{class:'btn wh',type:'button',id:'bsadd',onclick:add},'Dazu')),
+    BS.list?h('button',{class:'btn',type:'button',onclick:()=>{const old=BS.list;BS.list=null;bsSave();bsEdit();toast('Wieder die Standard-Strafen','Rückgängig',()=>{BS.list=old;bsSave();if(bsBox())bsEdit();});}},'Standard-Strafen wiederherstellen'):null,
+    h('button',{class:'btn',type:'button',onclick:bsMenu},'Fertig'));}
+
 /* ---------- Festhalte-Duell: was du länger festhältst, gewinnt ---------- */
 const FH={a:null,b:null,ta:0,tb:0,ha:new Set(),hb:new Set(),goal:4.5,raf:0,t:0,done:false,n:0};
 function openHold(){const L=allLive();if(L.length<2){toast('Dafür brauchst du mindestens zwei Dateien.');return;}buzz();FH.n=0;
@@ -11067,7 +11197,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
