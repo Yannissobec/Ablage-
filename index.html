@@ -2501,6 +2501,244 @@ body.feedon .tabs,body.feedon .fnd{visibility:hidden}
 .mcseg button{height:34px;font-size:14.5px}
 .mch{font:500 13px/1.35 var(--tx);color:var(--mut)}
 .mctop{margin-top:18px}
+/* ===== Design Studio: Anfang ===== */
+/* Deine Bilder sind das Licht, die App ist der Raum: ein ruhiges, dunkles Studio.
+   Flächen aus Graphit mit feiner Lichtkante, Kreideweiß für das Wichtigste, Farbe nur, wo sie etwas bedeutet
+   (Grün passt und bestätigt, Rot weg, Gelb woanders oder unsicher, Pink Favorit, Ordnerfarben bei den Ordnern).
+   Diese Ebene ändert nur das Aussehen, nie die Bedienung. */
+:root{
+  --amb:#f4f4f1;
+  --k:#f4f4f1;--k2:rgba(244,244,241,.64);--k3:rgba(244,244,241,.46);--k4:rgba(244,244,241,.2);
+  --ink:#0b0b0c;
+  --mut:var(--k2);--dim:var(--k3);
+  --pane:rgba(22,22,24,.8);--pane2:rgba(27,27,30,.92);--srf:rgba(20,20,22,.9);--card:#121214;
+  --fill:rgba(255,255,255,.07);--fill2:rgba(255,255,255,.11);--fill3:rgba(255,255,255,.16);
+  --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.13);
+  --edge:inset 0 1px 0 rgba(255,255,255,.065);
+  --hair:inset 0 0 0 1px rgba(255,255,255,.075);
+  --float:0 24px 50px -26px rgba(0,0,0,.92),0 2px 10px -4px rgba(0,0,0,.55);
+  --ok:#32d74b;--no:#ff453a;--fav:#ff375f;--warn:#ffd60a;
+  --rd:-apple-system,"SF Pro Display","Inter Display","Inter",system-ui,sans-serif;
+  --tx:-apple-system,"SF Pro Text","Inter",system-ui,"Segoe UI",Roboto,sans-serif;
+  --r1:10px;--r2:14px;--r3:20px;--r4:26px;
+  --spring:cubic-bezier(.3,1.22,.55,1);
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .34 -.2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+body{color:var(--k)}
+:focus-visible{outline:2px solid var(--k);outline-offset:3px}
+
+/* das Studio: oben weiches Licht, unten Nacht, darüber ein feines Korn wie auf Film */
+#amb::before{background:radial-gradient(110% 58% at 50% -14%,rgba(255,255,255,.09),rgba(255,255,255,.03) 42%,transparent 70%),linear-gradient(180deg,#0f0f11 0%,#050506 52%,#000 100%)}
+#amb img.raw{filter:blur(72px) saturate(1.25) brightness(.7)}
+#amb img.on{opacity:.34}
+#amb img{-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 42%,transparent 82%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.6) 42%,transparent 82%)}
+#amb::after{background:var(--grain) 0 0/220px 220px,linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.3) 55%,rgba(0,0,0,.62))}
+
+/* Flächen: Graphit mit Lichtkante statt buntem Glas */
+.gls{background:var(--pane);-webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);box-shadow:var(--edge),var(--hair),0 18px 40px -26px rgba(0,0,0,.9)}
+.empty.gls,.panel.gls{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0) 140px),var(--card);box-shadow:var(--edge),var(--hair),0 30px 60px -44px rgba(0,0,0,.9)}
+.panel{border-radius:var(--r4)}
+.panel h3{font:650 19px/1.25 var(--rd);letter-spacing:-.016em}
+
+/* Schrift: groß, klar, eng gesetzt; Zahlen immer gleich breit */
+.hd h1{font:700 34px/1.08 var(--rd);letter-spacing:-.022em;background:none;color:var(--k)}
+@media(max-width:380px){.hd h1{font-size:30px}}
+.ft h1{font:700 30px/1.1 var(--rd);letter-spacing:-.022em}
+.ft small{color:var(--k2);font-weight:500}
+.cap{background:var(--fill);box-shadow:var(--hair);color:var(--k2);font:600 12.5px var(--tx)}
+.cap,.bdg,.rqcn,.cnt{font-variant-numeric:tabular-nums}
+.back{background:var(--fill);box-shadow:var(--hair);font-weight:600}
+.fce{background:color-mix(in srgb,var(--c) 34%,#1a1a1d);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06)}
+
+/* Knöpfe */
+.btn{border-radius:var(--r2);background:var(--fill);box-shadow:var(--hair);font:600 15.5px var(--tx);letter-spacing:-.006em;transition:transform .3s var(--spring),background .2s,box-shadow .2s}
+.btn.wh{background:var(--k);color:var(--ink);box-shadow:inset 0 -1px 0 rgba(0,0,0,.14),0 10px 24px -14px rgba(244,244,241,.45)}
+.btn.red{background:rgba(255,69,58,.13);color:#ff6b62;box-shadow:inset 0 0 0 1px rgba(255,69,58,.24)}
+.btn:active,.cb:active,.rb:active,.db:active,.rl:active,.chip:active{transform:scale(.96)}
+.chip{height:36px;padding:0 14px;border-radius:999px;background:var(--fill);box-shadow:var(--hair);color:var(--k);font:550 14.5px var(--tx);letter-spacing:-.004em}
+.go{box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 14px 30px -16px rgba(50,215,75,.7);font-weight:650;letter-spacing:-.01em}
+@media(hover:hover){.btn:hover,.chip:hover{background:var(--fill2)}.btn.wh:hover{background:#fff}}
+
+/* Hinweise und Fortschritt */
+.note{border-radius:var(--r3)}
+.note b{font-family:var(--tx);font-weight:650}
+.note button{background:var(--fill2)}
+.bar{background:var(--fill2);height:4px}
+.bar b{background:var(--k)}
+
+/* die Leiste unten */
+.tabs{background:rgba(17,17,19,.74);-webkit-backdrop-filter:blur(32px) saturate(160%);backdrop-filter:blur(32px) saturate(160%);box-shadow:var(--edge),var(--hair),var(--float)}
+.tabs::before{background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 0 0 1px rgba(255,255,255,.05)}
+.tab{color:rgba(244,244,241,.48);font:600 10.5px/1 var(--tx);letter-spacing:.004em}
+.tab[aria-current=page]{color:var(--k)}
+.tab[aria-current=page] svg{transform:none}
+.fnd{background:rgba(17,17,19,.74);-webkit-backdrop-filter:blur(32px) saturate(160%);backdrop-filter:blur(32px) saturate(160%);box-shadow:var(--edge),var(--hair),var(--float)}
+.fnd[aria-current=page]{background:var(--k);color:var(--ink)}
+.bdg{box-shadow:0 0 0 2px #111113;font:700 10.5px/17px var(--tx)}
+
+/* Blätter von unten */
+.shbg{background:rgba(0,0,0,.6)}
+.shc{border-radius:28px 28px 0 0;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 90px),rgba(21,21,23,.95);-webkit-backdrop-filter:blur(40px) saturate(160%);backdrop-filter:blur(40px) saturate(160%);box-shadow:var(--edge),0 0 0 1px rgba(255,255,255,.06),0 -30px 80px -40px rgba(0,0,0,.9)}
+.grab{width:36px;background:var(--k4)}
+.shh h3{font:650 19px var(--rd);letter-spacing:-.016em}
+.mi,.tg{background:var(--fill);box-shadow:var(--hair);border-radius:16px}
+.tk{border-color:var(--k4)}
+.tg[aria-checked=true] .tk{background:var(--k);border-color:var(--k);color:var(--ink)}
+.sl3{color:var(--k3);font-weight:600}
+
+/* Meldungen */
+.toast{background:rgba(25,25,28,.92);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);box-shadow:var(--edge),var(--hair),var(--float);font:600 14.5px var(--tx);color:var(--k)}
+.toast button{background:var(--k);color:var(--ink);font-weight:650}
+body[data-v=in]:not(.feedon):not(.selm) .toast{background:rgba(25,25,28,.95)}
+
+/* Ansehen: Reiter und Karten. Die Farbe einer Karte sitzt im Zeichen, nicht auf der ganzen Fläche */
+.svtabs{background:rgba(6,6,7,.5);box-shadow:0 1px 0 var(--line)}
+.svtab{color:var(--k3);font:600 15px var(--tx)}
+.svtab[aria-selected=true]{color:var(--k)}
+.svtab[aria-selected=true]::after{height:2px;border-radius:2px;background:var(--k);box-shadow:none}
+.svf{border-radius:var(--r3);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--card);box-shadow:var(--edge),var(--hair)}
+.svf>.svfc::after{background:linear-gradient(180deg,rgba(0,0,0,0) 28%,rgba(0,0,0,.84))}
+.svfi{background:var(--g,var(--fill2));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px -10px rgba(0,0,0,.9);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:13px}
+.svf b{font:650 18px/1.15 var(--rd);letter-spacing:-.018em;text-shadow:none}
+.svf small{color:var(--k2)}
+.svsc{border-radius:var(--r3);background:var(--card);box-shadow:var(--edge),var(--hair)}
+
+/* Ebenen (Spiele, Zappen, Mosaik …): dasselbe Studio */
+.pl{background:radial-gradient(110% 50% at 50% -12%,rgba(255,255,255,.08),transparent 66%),#000}
+
+/* Sperre: kein Farbnebel, nur Licht von oben und ruhige Tasten */
+.lock::before{background:radial-gradient(90% 55% at 50% -8%,rgba(255,255,255,.11),transparent 70%),var(--grain) 0 0/220px 220px;animation:none;inset:0}
+.lock::after{background:radial-gradient(120% 80% at 50% 40%,transparent,rgba(0,0,0,.55))}
+.key{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(255,255,255,.08);font:300 34px/1 var(--rd)}
+.key small{font-weight:600;opacity:.6}
+.key:active{background:rgba(255,255,255,.3)}
+.dots i{border-color:var(--k)}
+.dots i.f{background:var(--k);box-shadow:none}
+
+@media (min-width:700px) and (min-height:600px){
+  .hd h1{font-size:42px;letter-spacing:-.026em}
+  .ft h1{font-size:36px}
+}
+
+/* ausgewählt ist immer Kreide */
+.chip[aria-pressed=true],.chip[aria-checked=true],.chip.on,.rqc[aria-checked=true],.rqqs .rqc[aria-pressed=true]{background:var(--k);color:var(--ink);box-shadow:0 8px 18px -12px rgba(244,244,241,.55)}
+.stseg{background:var(--fill);box-shadow:var(--hair);border-radius:12px}
+.stseg button{color:var(--k2);border-radius:9px;font-weight:600}
+.stseg button[aria-checked=true]{background:var(--k);color:var(--ink);box-shadow:0 2px 8px -3px rgba(0,0,0,.6)}
+.mcrow{background:var(--card);box-shadow:var(--edge),var(--hair);border-radius:var(--r3);padding:14px 16px}
+.mch{color:var(--k3)}
+
+/* Sortieren: die Frage als ruhige Karte neben dem Bild */
+.ivq{border-radius:var(--r4);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 150px),rgba(17,17,19,.84);-webkit-backdrop-filter:blur(30px) saturate(150%);backdrop-filter:blur(30px) saturate(150%);box-shadow:var(--edge),var(--hair),0 30px 60px -40px rgba(0,0,0,.95)}
+.ivp small{color:var(--k3);font-weight:600}
+.ivt{font:700 25px/1.12 var(--rd);letter-spacing:-.024em}
+.ivo{background:var(--fill);box-shadow:var(--hair);border-radius:var(--r2);font:600 15.5px/1.2 var(--tx);letter-spacing:-.006em}
+.ivo.on{background:var(--k);color:var(--ink);box-shadow:0 12px 26px -16px rgba(244,244,241,.6)}
+.ivo.on .ivth{box-shadow:0 0 0 2px var(--ink)}
+.ivo.sug{background:var(--fill2);outline:1.5px dashed rgba(244,244,241,.5)}
+.ivth{border-radius:9px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.ivoff{color:var(--k3)}
+.ivgrid{color:var(--k)}
+.ctr{background:#0a0a0b;box-shadow:0 30px 60px -32px rgba(0,0,0,.95),0 0 0 1px rgba(255,255,255,.09),0 0 0 2.5px var(--sc,transparent),0 0 44px -10px var(--sc,transparent)}
+.cdate,.cbig,.aiexb{background:rgba(10,10,11,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.sth{border-radius:10px;opacity:.5}
+.sth.on::after{border-radius:10px;box-shadow:inset 0 0 0 2.5px var(--k)}
+.rb.gls{background:var(--pane)}
+
+/* Raster */
+.rqq{font:700 22px/1.15 var(--rd);letter-spacing:-.022em}
+.rqqb,.rqpgn,.rqtt small{color:var(--k3)}
+.rqpb{background:var(--fill2);height:3px}
+.rqpb i{background:var(--k)}
+.rqt{border-radius:12px;background:#151517}
+.rqk{background:rgba(0,0,0,.4);box-shadow:inset 0 0 0 1.5px rgba(244,244,241,.85)}
+.rqtl .chip{height:34px;padding:0 12px;font-size:14px}
+.rqn{color:var(--k3)}
+.rqok:not(.wh){background:var(--fill);box-shadow:var(--hair);color:var(--k)}
+.rqh{transition:opacity .35s,transform .5s var(--spring)}
+body[data-v=in].rqon:not(.feedon):not(.selm):has(#toast:not([hidden])) .rqh{opacity:0;transform:scale(.96);transition:opacity .15s,transform .2s}
+
+/* Ansehen: Kreise oben. Neu ist ein Silberring, der langsam kreist */
+.svsr{background:rgba(255,255,255,.14)}
+.svst.new .svsr{background:conic-gradient(from 200deg,#f4f4f1,rgba(244,244,241,.08) 32%,rgba(244,244,241,.5) 55%,rgba(244,244,241,.06) 78%,#f4f4f1)}
+.svsb{background:#1d1d20;box-shadow:0 0 0 2.5px #000,inset 0 0 0 1px rgba(255,255,255,.1)}
+.svsl{color:var(--k)}
+.svst:not(.new) .svsl{color:var(--k3)}
+.svpa{background:color-mix(in srgb,var(--c,#8e8e93) 30%,#18181a);box-shadow:0 0 0 2px #000,0 0 0 3px rgba(255,255,255,.18)}
+.svpm{border-radius:var(--r3);box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+.dtc{background:radial-gradient(120% 90% at 8% 0%,rgba(255,55,95,.2),transparent 60%),var(--card);box-shadow:var(--edge),var(--hair),0 30px 60px -44px rgba(0,0,0,.9)}
+.dti{background:rgba(255,55,95,.16);box-shadow:inset 0 0 0 1px rgba(255,55,95,.28);color:#ff8fa3}
+.dtc>b{font:700 26px/1.1 var(--rd);letter-spacing:-.026em}
+.dtc>small{color:var(--k2)}
+.dtl .chip{background:var(--fill2)}
+.dtv{background:var(--card);box-shadow:var(--edge),var(--hair)}
+
+/* Ordner: Farbe nur im Zeichen des Ordners, die Flächen bleiben Graphit */
+.fc{border-radius:var(--r3);background:radial-gradient(130% 90% at 20% -10%,color-mix(in srgb,var(--c,#3a3a3c) 22%,#151517),#111113 80%);box-shadow:0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.06)}
+.fct b{font:650 16px/1.2 var(--tx);letter-spacing:-.008em}
+.fct small{color:var(--k2)}
+.fshelf{border-radius:var(--r3);background:var(--card);box-shadow:var(--edge),var(--hair)}
+.fsh{color:var(--k3)}
+.fsh b{color:var(--k)}
+.subc{background:var(--fill);box-shadow:var(--hair);color:var(--k);font:600 14.5px var(--tx)}
+.subc .se{background:color-mix(in srgb,var(--c) 38%,#1b1b1e)}
+.subc small{color:var(--k3);font-variant-numeric:tabular-nums}
+.ftog{background:rgba(10,10,11,.55)}
+
+/* Aussortieren, Suche */
+.sf.gls{border-radius:16px;background:var(--fill);box-shadow:var(--hair);-webkit-backdrop-filter:none;backdrop-filter:none}
+.tp.gls{background:var(--fill)}
+.db.gls{background:var(--pane)}
+
+/* Wechsel zwischen den Bereichen: kurz einblenden statt springen */
+@keyframes viewIn{from{opacity:0}}
+#v-in:not([hidden]),#v-see:not([hidden]),#v-fach:not([hidden]),#v-find:not([hidden]),#v-bin:not([hidden]),#v-set:not([hidden]){animation:viewIn .2s ease-out}
+@media (min-width:700px) and (min-height:600px){
+  .sortv.iv>.ivq .ivo{min-height:68px;padding:10px 14px;font-size:16.5px;border-radius:16px}
+  .sortv.iv>.ivq .ivth{width:46px;height:46px;border-radius:11px}
+  .sortv.iv>.ivq .ivt{font-size:32px;letter-spacing:-.024em}
+  .sortv.iv>.ivq .ivnav{margin-top:auto}
+  .rqq{font-size:26px}
+  .tab{font-size:11px}
+}
+
+/* Ebenen mit eigenem Hintergrund: auch hier das Studio */
+.duel,.alb{background:radial-gradient(110% 50% at 50% -12%,rgba(255,255,255,.08),transparent 66%),#000}
+.mmk{background:linear-gradient(160deg,#1e1e21,#0f0f11);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08);color:var(--k3)}
+.tyc{background:radial-gradient(120% 90% at 8% 0%,rgba(255,55,95,.14),transparent 60%),var(--card);box-shadow:var(--edge),var(--hair)}
+/* schlaue Ordner und KI behalten ihr Violett, aber nur im Zeichen */
+.fc.fcadd{background:radial-gradient(130% 90% at 20% -10%,rgba(191,90,242,.13),#111113 75%);box-shadow:0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.06)}
+.fc.fcadd .big{color:#cf9bff}
+.subs{align-items:center}
+.subc.add{box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+
+/* Sperre: ein Lichtkegel von oben auf die Tasten */
+.lock::before{background:radial-gradient(64% 40% at 50% -2%,rgba(255,255,255,.15),rgba(255,255,255,.035) 55%,transparent 78%),var(--grain) 0 0/220px 220px}
+.key{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.045));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07)}
+.lk-i{background:rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.08)}
+.lk-t{font:500 20px var(--rd);letter-spacing:-.01em}
+.cdpack{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--card);box-shadow:var(--edge),var(--hair),0 20px 40px -30px rgba(0,0,0,.9)}
+.cdpack::after{opacity:.18}
+.cdpw{background:linear-gradient(135deg,#7c3aed,#c026d3 50%,#f59e0b);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px -10px rgba(192,38,211,.8)}
+.dum{border-radius:var(--r3);background:var(--card);box-shadow:var(--edge),var(--hair)}
+.duel[data-v=menu] .dutop,.duel[data-v=rank] .dutop,.duel[data-v=end] .dutop{width:100%;max-width:600px;margin-left:auto;margin-right:auto}
+.pltt b,.dutt b{font:700 22px var(--rd);letter-spacing:-.022em;background:none;color:var(--k)}
+.pltt small,.dutt small{color:var(--k2)}
+
+/* leere Zustände: ruhig; die Ordner als kleine Graphit-Kacheln, nur der Haken leuchtet grün */
+.empty{border-radius:var(--r4);padding:36px 22px}
+.empty h3{font:700 23px/1.15 var(--rd);letter-spacing:-.022em}
+.empty p{color:var(--k2);font-size:15px;line-height:1.45;max-width:38ch}
+.mini span{border-radius:15px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,#1d1d20),color-mix(in srgb,var(--c) 12%,#141416));box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.06)}
+.mini span svg{color:color-mix(in srgb,var(--c) 55%,#f4f4f1)}
+.mini .mc{box-shadow:0 0 0 5px rgba(50,215,75,.14),0 12px 30px -8px rgba(50,215,75,.7)}
+.tgl{background:rgba(255,255,255,.16)}
+.hd{margin-bottom:16px}
+
+/* Live-Pille oben: dasselbe Material wie die Leiste unten */
+.lpil{background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%);box-shadow:var(--edge),0 0 0 1px rgba(255,255,255,.09),var(--float)}
+.srow.on{background:var(--fill2);box-shadow:var(--hair)}
+/* ===== Design Studio: Ende ===== */
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -10819,7 +11057,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
