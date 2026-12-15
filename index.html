@@ -2597,6 +2597,8 @@ body.feedon .tabs,body.feedon .fnd{visibility:hidden}
 /* Abdeckung, solange die App im Hintergrund ist */
 #shield{position:fixed;inset:0;z-index:2000;background:#000}#shield[hidden]{display:none}
 /* Links neben dem Namen */
+#fa-body .hd .back{flex:0 1 auto;min-width:0}#fa-body .hd .back .bl{min-width:0}#fa-body .hd #selt{flex:none;white-space:nowrap}
+@media(max-width:360px){#fa-body .hd .back .bl{display:none}#fa-body .hd .back{padding:0 12px}}
 .dvtl{margin:0 0 8px}.dvhint{margin:0 0 12px;color:rgba(244,244,241,.64);font:500 14px/1.4 var(--tx)}
 .dvt.vid .vd{right:7px;bottom:6px}
 .dvrg{touch-action:pan-y}
@@ -3728,10 +3730,11 @@ function renderFolder(box){
   if(!fa){S.open=null;return renderFach();}
   const items=listFor(id),ids=items.map(f=>f.id);
   const par=fa.p?fachById(fa.p):null;
-  const head=h('div',{class:'hd'},h('button',{class:'back',type:'button',onclick:par?()=>openFolder(par.id):closeFolder},ico('back'),par?h('span',{class:'bl',text:par.name}):'Ordner'),h('span',{class:'sp'}),
+  const head=h('div',{class:'hd'},h('button',{class:'back',type:'button',onclick:par?()=>openFolder(par.id):closeFolder},ico('back'),h('span',{class:'bl',text:par?par.name:'Ordner'})),h('span',{class:'sp'}),
     BIG()&&items.length&&!S.selMode?h('button',{class:'btn sm',type:'button',id:'showb',onclick:()=>startShow(ids,0)},ico('film'),'Diashow'):null,
     items.length&&!S.selMode?h('button',{class:'cb gls',type:'button','aria-label':'Alle ansehen',onclick:()=>openFeed(mixIds(ids),0,'browse')},ico('play')):null,
-    items.length?h('button',{class:'btn sm'+(S.selMode?' wh':''),type:'button',id:'selt',onclick:()=>{S.selMode=!S.selMode;S.selIds.clear();renderFach();}},S.selMode?'Fertig':'Auswählen'):null);
+    items.length?h('button',{class:'btn sm'+(S.selMode?' wh':''),type:'button',id:'selt',onclick:()=>{S.selMode=!S.selMode;S.selIds.clear();renderFach();}},S.selMode?'Fertig':'Auswählen'):null,
+    !PSEUDO[id]&&!S.selMode?h('button',{class:'cb gls',type:'button',id:'falnk','aria-label':'Links bearbeiten',onclick:()=>openLinks('f',id)},ico('pencil')):null);
   const sub=h('small',{id:'fsub',text:selInfo(items.length)});
   const title=h('div',{class:'ft'},h('span',{class:'fce',style:fvars(fa)},femo(fa)),h('div',{style:'min-width:0'},h('div',{class:'ftn'},h('h1',{text:fa.name}),PSEUDO[id]?null:lnBtn('f',id)),sub));
   const out=[head,title];
