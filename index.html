@@ -4947,6 +4947,7 @@ function seePlay(C){
   const {L}=C,rk=rankIds(L);
   return [h('div',{class:'svfs'},
     card('duelb','duel','Duell',L.length>=2?duelSub():'Dafür brauchst du zwei Dateien',L.length>=2,()=>openDuel(),covEl(rk.length?rk:mixIds(L.map(f=>f.id)),'strip'),{wide:true,full:true}),
+    card('bsb','flame','Aufgabe oder Strafe','Schaffst du sie nicht, gibt es eine Strafe',L.length>=4,openStrafe,null,{wide:true,g:grd('#ff375f','#4c0519')}),
     card('hitb','trophy','Hitparade',rk.length>=3?'Deine Top '+Math.min(10,rk.length)+' als Countdown':'Erst ein paar Duelle spielen',rk.length>=3,()=>{const s=hitFilm(allLive());if(s)openStory(s,[s]);},null,{g:grd('#ff9f0a','#9a3412')}),
     card('wheelb','wheel','Glücksrad','Drehen, wo es hält, läuft ein Film',L.length>=2,openWheel,null,{g:grd('#bf5af2','#3730a3')}),
     card('bingob','bingo','Bingo',bgSub(),L.length>=2,openBingo,null,{g:grd('#30d158','#115e59'),extra:bgMini()}),
@@ -4958,7 +4959,7 @@ function seePlay(C){
     card('tidyb','broom','Ausmisten',amSub(),amList().length>0,openTidy,null,{g:grd('#8e8e93','#1c1c1e')}),
     card('rateb','star','Schnell bewerten',rateSub(),rateKids().length>0&&rateList().length>0,openRate,null,{g:grd('#ffd60a','#b45309')}),
     card('unsb','quiz','Unsichere durchtippen',usSub(),usList().length>0,openUnsure,null,{g:grd('#64d2ff','#1e3a8a')}),
-    card('bsb','flame','Aufgabe oder Strafe','Schaffst du sie nicht, gibt es eine Strafe',L.length>=4,openStrafe,null,{g:grd('#ff375f','#4c0519')}),...playCards23(C)),...xCards()];
+    ...playCards23(C)),...xCards()];
 }
 function seeArt(C){
   const {L}=C,out=[],ab=albBanner(C.G),ph=L.filter(f=>!isVid(f)),fav=L.filter(f=>f.fav);if(ab)out.push(ab);
@@ -8879,12 +8880,12 @@ function rqSerGroups(fs){const by=fs.filter(f=>f.dsrc==='exif'||f.dsrc==='mov'||
   const cnt=new Map();for(const v of g.values())cnt.set(v,(cnt.get(v)||0)+1);for(const [id,v] of [...g])if(cnt.get(v)<2)g.delete(id);return g;}
 function rqFill(keep){
   const q=rqQ();if(!q){RQ.on=false;return;}rqCacheCheck();
-  const LN=lineage(),os=rqOpts(q),opt=RQ.opt,src=rqSrc(),seen=RQ.seen.get(opt)||new Set(),pool=[],I=new Map(),one=q.kind!=='gate'&&!ivMulti(q);
+  const LN=lineage(),os=rqOpts(q),opt=RQ.opt,src=rqSrc(q,LN),seen=RQ.seen.get(opt)||new Set(),pool=[],I=new Map(),one=q.kind!=='gate'&&!ivMulti(q);
   RQ.cand=new Map();let oc=0;const ocn=new Set();
   for(const f of src){const cs=rqCands(f);
     /* a dot on the other answers where the recognition sees something */
     for(const o of os){if(o.id===opt)continue;const sn=RQ.seen.get(o.id);if(sn&&sn.has(f.id))continue;if(cs.some(c=>c[0]===o.id&&rqV(c)>=SUG_TIP)&&!rqIn(f,o.id,LN))RQ.cand.set(o.id,(RQ.cand.get(o.id)||0)+1);}
-    if(rqIn(f,opt,LN))continue;
+    if(rqIn(f,opt,LN)||!rqOptOk(f,q,opt,LN))continue;
     const ot=rqOther(f,q,opt,LN);if(one&&ot){oc++;for(const x of ot.split(', '))ocn.add(x);continue;}
     /* nothing is skipped away: a picture without an answer stays until it is sorted, what you passed comes again later.
        Only a single folder (yes or no) takes a pass as its no, and a picture already in another answer (with Mehrere) comes once */
@@ -9022,7 +9023,16 @@ function rqDrag(g){let st=null;
 /* what the grid shows: everything, only photos, only videos, or only what came in the last 7 days */
 const RQTY=[['','Fotos+Videos','stack'],['foto','Nur Fotos','photo'],['video','Nur Videos','film'],['neu','Nur neue','sparkle']];
 const rqTyOk=f=>{const t=RQ.ty;return !t||(t==='video'?isVid(f):t==='foto'?!isVid(f):(+f.added||0)>Date.now()-7*DAY);};
-function rqSrc(){const L=RQ.all?allLive().sort(byNew):inbox();return RQ.ty?L.filter(rqTyOk):L;}
+/* the grid only shows what its question can be answered for, like when you sort by hand: Intimrasur only where a vagina is to be seen,
+   Brustgröße only where breasts are, Make-up only where the face is. A question someone turned off counts as answered */
+function rqDepOk(f,q,LN){const X=fachById(q.key);if(!X)return true;const r=IVDEP.find(r=>norm(r[0])===norm(X.name));if(!r)return true;
+  const D=ivFa(r[1]);if(!D||IVP.off.has(D.id)||IVP.off.has(D.id+':ob'))return true;
+  return kidsOf(D.id).some(k=>(!r[2]||r[2].some(n=>norm(n)===norm(k.name)))&&inTree(f,k.id,LN));}
+/* single answers that only make sense after another one (Outfit „Nackt“ only when something nude is to be seen) */
+function rqOptOk(f,q,oid,LN){const X=fachById(q.key),o=fachById(oid);if(!X||!o)return true;const r=IVOPT.find(r=>norm(r[0])===norm(X.name)&&norm(r[1])===norm(o.name));if(!r)return true;
+  const has=(pn,ns)=>{const D=ivFa(pn);if(!D||IVP.off.has(D.id))return null;return kidsOf(D.id).some(k=>(!ns||ns.some(n=>norm(n)===norm(k.name)))&&inTree(f,k.id,LN));};
+  if(r[2]&&has(r[2][0],r[2][1])===false)return false;if(r[3]&&has(r[3][0],r[3][1])===true)return false;return true;}
+function rqSrc(q,LN){let L=RQ.all?allLive().sort(byNew):inbox();if(RQ.ty)L=L.filter(rqTyOk);q=q||rqQ();if(q){LN=LN||lineage();L=L.filter(f=>rqDepOk(f,q,LN));}return L;}
 function rqTySet(t){RQ.ty=t;RQL.ty=t;rqSave();buzz();rqFill();if(!RQ.page.length)rqNextOpt();renderIn();}
 function rqTyBtn(){const i=Math.max(0,RQTY.findIndex(x=>x[0]===(RQ.ty||''))),c=RQTY[i],nx=RQTY[(i+1)%RQTY.length];
   return h('button',{class:'chip rqtb'+(RQ.ty?' on':''),type:'button',id:'rqty','aria-label':c[1]+', tippen für '+nx[1],onclick:()=>rqTySet(nx[0])},ico(c[2],'ci'),c[1].replace('Nur ','').replace('neue','Neu'));}
@@ -9031,7 +9041,7 @@ function rqRender(box){
   const q=rqQ();if(!q){RQ.on=false;renderIn();return;}
   {const one=q.kind!=='gate'&&!ivMulti(q);if((S.rqchk&&RQ.fv!==S.ver)||(RQ.one!=null&&RQ.one!==one))rqRefresh();S.rqchk=0;}
   const os=rqOpts(q),opt=fachById(RQ.opt)||os[0];if(!opt){RQ.on=false;renderIn();return;}RQ.opt=opt.id;
-  const qt=rqTitle(q),LN=lineage(),cnt=counts(),src=rqSrc(),done=src.filter(f=>rqHas(f,q,LN)).length;
+  const qt=rqTitle(q),LN=lineage(),cnt=counts(),src=rqSrc(q,LN),done=src.filter(f=>rqHas(f,q,LN)).length;
   const pg=src.length?Math.round(done/src.length*100):0;
   const head=h('div',{class:'rqh'},h('button',{class:'fb gls',type:'button',id:'rqx','aria-label':RQ.from?'Zurück zum Ordner':'Zurück zum Sortieren',onclick:rqClose},ico('back')),
     h('div',{class:'rqtt'},h('div',{class:'rql1'},h('button',{class:'rqqb',type:'button',id:'rqqb','aria-expanded':RQ.qs?'true':'false','aria-label':'Frage „'+qt+'“, andere Frage wählen',onclick:()=>{RQ.qs=!RQ.qs;buzz();renderIn();}},h('span',{text:qt}),ico('chev')),
@@ -9833,7 +9843,7 @@ function artCards23(C){const {L}=C;return [card('galb','galaxy','Bilder-Galaxie'
 const IVCLOTH=['Unterwäsche','Dessous','Bikini','Angezogen','Kostüm','Kleid','Sportkleidung','Nachtwäsche','Uniform'];
 const IVDEP=[['Brustgröße','Nackt zu sehen',['Brüste']],['Natürlich / Operiert','Nackt zu sehen',['Brüste']],['Intimrasur','Nackt zu sehen',['Vagina']],['Po-Form','Nackt zu sehen',['Po']],
   ['Rolle','Was passiert',['Oral','Sex','Anal','Frau mit Frau']],['Stellung','Was passiert',['Sex','Anal']],
-  ['Ausdruck','Gesicht zu sehen',['Ja']],['Blick','Gesicht zu sehen',['Ja']],['Make-up','Gesicht zu sehen',['Ja']],['Sommersprossen','Gesicht zu sehen',['Ja']],
+  ['Ausdruck','Gesicht zu sehen',['Ja']],['Blick','Gesicht zu sehen',['Ja']],['Make-up','Gesicht zu sehen',['Ja']],['Sommersprossen','Gesicht zu sehen',['Ja']],['Brille','Gesicht zu sehen',['Ja']],
   ['Stoff','Outfit',IVCLOTH],['Outfit-Farbe','Outfit',IVCLOTH]];
 /* einzelne Antworten, die nach einer anderen keinen Sinn ergeben: [Frage, Antwort, braucht (Ordner, Antworten; null = irgendeine), oder schließt aus (Ordner, Antworten)] */
 const IVOPT=[['Outfit','Nackt',['Nackt zu sehen',null],null],['Was passiert','Frau mit Frau',null,['Frauen',['1 Frau']]]];
