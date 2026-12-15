@@ -2581,6 +2581,19 @@ body.feedon .tabs,body.feedon .fnd{visibility:hidden}
 .dvk svg{width:14px;height:14px}
 .dvt.on .dvk{background:var(--ok);box-shadow:none;color:#fff}
 .dvf{display:grid;gap:6px;margin-top:14px}
+/* Long: Weiterschauen und gleich breite Bereiche */
+.svtabs.few .svtab{flex:1 1 0}
+.wtr{margin:0 0 18px}.wtr .svh2{margin:4px 0 10px}
+.wtl{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;margin:0 calc(-1*max(16px,var(--sar))) 0 calc(-1*max(16px,var(--sal)));padding:0 max(16px,var(--sar)) 2px max(16px,var(--sal))}
+.wtl::-webkit-scrollbar{display:none}
+.wtc{flex:none;width:168px;display:flex;flex-direction:column;gap:4px;scroll-snap-align:start}
+.wtb{position:relative;display:block;width:100%;aspect-ratio:16/10;padding:0;border:0;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.06);color:inherit}
+.wtb img{width:100%;height:100%;object-fit:cover;display:block}
+.wtp{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.24)}.wtp i{display:block;height:100%;background:#f4f4f1}
+.wtm{display:flex;align-items:center;gap:4px;min-height:30px}
+.wtm span{flex:1;min-width:0;font:600 13px var(--tx);color:rgba(244,244,241,.64);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtx{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:50%;background:none;color:rgba(244,244,241,.46);display:grid;place-items:center}.wtx svg{width:15px;height:15px}
+@media(min-width:700px){.wtc{width:210px}}
 /* ===== Design Studio: Anfang ===== */
 /* Deine Bilder sind das Licht, die App ist der Raum: ein ruhiges, dunkles Studio.
    Flächen aus Graphit mit feiner Lichtkante, Kreideweiß für das Wichtigste, Farbe nur, wo sie etwas bedeutet
@@ -4122,12 +4135,12 @@ function openFeed(ids,i,mode){
   fillAround(F.i);overlay();warmAround(F.i);rgOpen();settle();lookApply();silkFrame();auSet();
   if(!RM.matches&&fe.animate)fe.animate([{opacity:0,transform:'scale(.97)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
 }
-function sortVid(){try{if(F.on||ST.on||DU.on||WL.on||ALB.on||PL.on||S.view!=='see'||!$('#lock').hidden||document.visibilityState!=='visible')postStop();else seeWake();}catch(e){}const v=document.querySelector('#ctr video');if(!v)return;if(S.view==='in'&&!F.on&&$('#lock').hidden&&document.visibilityState==='visible'){const p=v.play();if(p&&p.catch)p.catch(()=>{});}else v.pause();}
+function sortVid(){try{if(F.on||ST.on||DU.on||WL.on||ALB.on||PL.on||!isSeeV()||!$('#lock').hidden||document.visibilityState!=='visible')postStop();else seeWake();}catch(e){}const v=document.querySelector('#ctr video');if(!v)return;if(S.view==='in'&&!F.on&&$('#lock').hidden&&document.visibilityState==='visible'){const p=v.play();if(p&&p.catch)p.catch(()=>{});}else v.pause();}
 function closeFeed(){
   if(!F.on)return;rgClose();fpvFree();clearTimeout(F.zt);F.tools=false;F.loop=null;F.loopA=null;F.rate=1;F.starts=null;$('#feed').classList.remove('tools');{const t=$('#ftools');if(t)t.remove();}stopVid();vidAll();dwEnd();flushSeen();flushDw();seenReset();const sc=$('#fsc');for(const el of sc.children)clearSlide(el);sc.replaceChildren();
   const fe=$('#feed');fe.hidden=true;fe.style.transform='';fe.style.opacity='';F.on=false;F.zoom=null;
   document.body.classList.remove('feedon','feedtop');if(!PL.on&&!anySheet()&&$('#lock').hidden)document.body.classList.remove('noscroll');
-  FY.last=null;F.seek=null;render();auSet();
+  FY.last=null;F.seek=null;F.wtEnd=null;render();auSet();
 }
 function closeFeedAnim(){const fe=$('#feed');if(RM.matches||!fe.animate){closeFeed();return;}const a=fe.animate([{transform:fe.style.transform||'none',opacity:fe.style.opacity||1},{transform:'translateX(100%)',opacity:0}],{duration:200,easing:'ease-in'});a.onfinish=closeFeed;}
 function fillAround(i){F.fc=i;const sl=$('#fsc').children;for(let k=0;k<sl.length;k++){const dd=Math.abs(k-i);if(dd<=3){if(!sl[k].dataset.on)fillSlide(sl[k],k);}else if(dd>5&&sl[k].dataset.on)clearSlide(sl[k]);}}
@@ -4225,9 +4238,25 @@ async function playVid(f){
   tryPlay();progLoop();vtDraw();rgVid(v);
 }
 function tryPlay(){const v=F.vid;if(!v)return;v.muted=F.muted;const p=v.play();bigPlay(false);if(p&&p.catch)p.catch(()=>{if(!v.muted){F.muted=true;v.muted=true;overlay();v.play().catch(()=>bigPlay(true));}else bigPlay(true);});}
-function stopVid(){const v=F.vid;cancelAnimationFrame(F.raf);if(v){slowOff(v);v.pause();const id=v.dataset.id;if(!(F.on&&[F.i,F.i+1,F.i-1,F.i+2].some(k=>F.ids[k]===id))){vidDrop(v);VP.delete(id);}}F.vid=null;const b=$('#fprog b');if(b)b.style.width='0';}
+/* Weiterschauen: where a video of a minute or more was left, kept on this device */
+const WT=new Map();try{const o=JSON.parse(localStorage.getItem('ablage.wt')||'[]');if(Array.isArray(o))for(const x of o)if(x&&typeof x[0]==='string'&&isFinite(x[1]))WT.set(x[0],{t:+x[1],at:+x[2]||0});}catch(e){}
+const wtSave=()=>{try{localStorage.setItem('ablage.wt',JSON.stringify([...WT].sort((a,b)=>b[1].at-a[1].at).slice(0,40).map(([id,x])=>[id,Math.round(x.t*10)/10,x.at])));}catch(e){}};
+function wtNote(v){const id=v&&v.dataset.id,d=v&&v.duration,t=v&&v.currentTime;if(!id||!isFinite(d)||d<60||!isFinite(t))return;
+  if(F.wtEnd===id||t>=d-Math.max(8,d*.05)){F.wtEnd=null;if(WT.delete(id))wtSave();return;}
+  if(t>=15){WT.set(id,{t,at:Date.now()});wtSave();}}
+function wtList(L){const m=new Map(L.map(f=>[f.id,f]));return [...WT].filter(([id])=>{const f=m.get(id);return f&&isVid(f);}).sort((a,b)=>b[1].at-a[1].at).map(([id,x])=>({f:m.get(id),t:x.t}));}
+function wtPlay(id){const L=wtList(allLive()),i=L.findIndex(x=>x.f.id===id);if(i<0)return;buzz();F.starts=new Map(L.map(x=>[x.f.id,Math.max(0,x.t-2)]));openFeed(L.map(x=>x.f.id),i,'browse');}
+function wtDrop(id){const was=WT.get(id);if(!was)return;WT.delete(id);wtSave();buzz();seeRefill();toast('Aus Weiterschauen entfernt','Rückgängig',()=>{WT.set(id,was);wtSave();seeRefill();});}
+function seeRefill(){if(isSeeV()&&!SEE.sub&&SEE.tab==='fy'){const b=$('#svbody');if(b){seePause(true);seeFill(b,seeCtx());}}}
+function wtRow(C){const L=wtList(C.L);if(!L.length)return null;
+  return h('section',{class:'wtr',id:'wtr','aria-label':'Weiterschauen'},h('h2',{class:'svh2',text:'Weiterschauen'}),
+    h('div',{class:'wtl',role:'list'},...L.slice(0,20).map(({f,t})=>{const d=f.dur||0,left=d?Math.max(0,d-t):0,nm=(fOf(f).map(fachById).filter(Boolean)[0]||{}).name||'Video';
+      return h('div',{class:'wtc',role:'listitem','data-id':f.id},
+        h('button',{class:'wtb',type:'button','aria-label':nm+(left?', noch '+fdur(left):'')+'. Weiterschauen ab '+fdur(t),onclick:()=>wtPlay(f.id)},lazyImg(f),h('span',{class:'wtp','aria-hidden':'true'},h('i',{style:'width:'+(d?Math.min(100,t/d*100):0).toFixed(1)+'%'}))),
+        h('div',{class:'wtm'},h('span',{text:left?'Noch '+fdur(left):fdur(t)}),h('button',{class:'wtx',type:'button','aria-label':'Aus Weiterschauen entfernen',onclick:()=>wtDrop(f.id)},ico('x'))));})));}
+function stopVid(){const v=F.vid;cancelAnimationFrame(F.raf);if(v){wtNote(v);slowOff(v);v.pause();const id=v.dataset.id;if(!(F.on&&[F.i,F.i+1,F.i-1,F.i+2].some(k=>F.ids[k]===id))){vidDrop(v);VP.delete(id);}}F.vid=null;const b=$('#fprog b');if(b)b.style.width='0';}
 function bigPlay(show){const el=$('#fsc').children[F.i];const bp=el&&el.querySelector('.bigplay');if(bp)bp.hidden=!show;}
-function progLoop(){cancelAnimationFrame(F.raf);const b=$('#fprog b');let sc=-1;const step=()=>{const v=F.vid;if(!v||!F.on)return;slowMo(v);const d=v.duration||0;b.style.width=d?(v.currentTime/d*100).toFixed(2)+'%':'0';
+function progLoop(){cancelAnimationFrame(F.raf);const b=$('#fprog b');let sc=-1;const step=()=>{const v=F.vid;if(!v||!F.on)return;slowMo(v);const d=v.duration||0;if(d>=60&&v.currentTime>=d-Math.max(8,d*.05))F.wtEnd=v.dataset.id;b.style.width=d?(v.currentTime/d*100).toFixed(2)+'%':'0';
   /* a loop goes back to its start; the scene number follows the picture */
   const lp=F.loop;if(lp&&lp.id===v.dataset.id&&v.currentTime>=lp.b){try{v.currentTime=lp.a;}catch(e){}}
   if(F.mode==='mix')zmTick();
@@ -4707,7 +4736,11 @@ function playSurprise(){const L=allLive();if(!L.length)return;const LN=lineage()
   buzz();setTimeout(()=>openStory(list[0],list),RM.matches?0:260);}
 /* ---------- Ansehen wie eine Social-Media-App: Stories oben, darunter Für dich, Entdecken, Videos, Spiele und Kreativ ---------- */
 const SEETABS=[['fy','Für dich'],['mood','Sinnlich'],['ctl','Kontrolle'],['ex','Entdecken'],['vid','Videos'],['play','Spiele'],['art','Kreativ']],SVGNS='http://www.w3.org/2000/svg';
-try{const t=localStorage.getItem('ablage.seetab');if(SEETABS.some(x=>x[0]===t))SEE.tab=t;}catch(e){}
+/* Long has only what makes sense with longer videos */
+const LTABS=[['fy','Für dich'],['vid','Videos'],['play','Spiele'],['mood','Sinnlich']],isLongV=()=>S.view==='long',seeTabsNow=()=>isLongV()?LTABS:SEETABS,seeTabKey=()=>isLongV()?'ablage.ltab':'ablage.seetab';
+SEE.tm={see:'fy',long:'fy'};SEE.tv=null;
+try{const t=localStorage.getItem('ablage.seetab');if(SEETABS.some(x=>x[0]===t))SEE.tab=SEE.tm.see=t;const l=localStorage.getItem('ablage.ltab');if(LTABS.some(x=>x[0]===l))SEE.tm.long=l;}catch(e){}
+function seeTabSync(){const v=isLongV()?'long':'see';if(SEE.tv!==v){if(SEE.tv)SEE.tm[SEE.tv]=SEE.tab;SEE.tab=SEE.tm[v]||'fy';SEE.tv=v;}if(!seeTabsNow().some(x=>x[0]===SEE.tab))SEE.tab='fy';}
 /* the taste of everything is worked out once per change, not on every look */
 function seeG(){const k=S.ver+'|'+S.files.size+'|'+ELO.m.size+'|'+DW.m.size+'|'+(isSeeV()?S.view+SCO.sub:'');if(!SEE.G||SEE.G.k!==k)SEE.G={k,g:gusto()};return SEE.G.g;}
 function seeCtx(){const L=allLive(),LN=lineage();return{L,LN,T:taste(L,LN),G:seeG(),rank:new Map(rankIds(L).map((id,i)=>[id,i+1]))};}
@@ -4743,17 +4776,17 @@ function renderSee(){
   const box=$('#see-body');resetIO();seePause(true);
   if(SEE.sub==='stats')return renderStats(box);
   const L=S.ready?allLive():[];
-  const LG=S.view==='long',head=h('div',{class:'hd svhd'},h('h1',{text:LG?'Long':'Short'}),h('span',{class:'sp'}),
+  seeTabSync();const LG=S.view==='long',head=h('div',{class:'hd svhd'},h('h1',{text:LG?'Long':'Short'}),h('span',{class:'sp'}),
     L.length?h('button',{class:'cb gls',type:'button',id:'surp','aria-label':'Überrasch mich',onclick:playSurprise},ico('dice')):null,
-    L.length?h('button',{class:'cb gls',type:'button',id:'statb','aria-label':'Statistik',onclick:()=>{SEE.sub='stats';window.scrollTo(0,0);renderSee();}},ico('chart')):null);
-  const lsw=LG?h('div',{class:'stseg lsub',role:'radiogroup','aria-label':'Länge'},...[['all','Alle'],['lang','1 bis 5 Min.'],['film','Ganzer Film']].map(([k,t])=>h('button',{type:'button',role:'radio','data-l':k,'aria-checked':SCO.sub===k?'true':'false',onclick:()=>{if(SCO.sub===k)return;SCO.sub=k;try{localStorage.setItem('ablage.lsub',k);}catch(e){}seeScope();buzz();window.scrollTo(0,0);renderSee();}},t))):null;
-  if(!L.length){setAmb(null);if(LG&&S.ready&&liveAll().length){box.replaceChildren(head,lsw,h('div',{class:'empty gls'},h('h3',{text:SCO.sub==='film'?'Noch kein ganzer Film':SCO.sub==='lang'?'Noch keine Videos von 1 bis 5 Minuten':'Noch keine langen Videos'}),h('p',{text:'Hier landen Videos ab einer Minute: bis fünf Minuten unter „1 bis 5 Min.“, alles darüber unter „Ganzer Film“. Kürzeres findest du in Short.'})));return;}
+    L.length&&!LG?h('button',{class:'cb gls',type:'button',id:'statb','aria-label':'Statistik',onclick:()=>{SEE.sub='stats';window.scrollTo(0,0);renderSee();}},ico('chart')):null);
+  const lsw=LG?h('div',{class:'stseg lsub',role:'radiogroup','aria-label':'Länge'},...[['all','Über 1 Min.'],['lang','1–5 Min.'],['film','Über 5 Min.']].map(([k,t])=>h('button',{type:'button',role:'radio','data-l':k,'aria-checked':SCO.sub===k?'true':'false',onclick:()=>{if(SCO.sub===k)return;SCO.sub=k;try{localStorage.setItem('ablage.lsub',k);}catch(e){}seeScope();buzz();window.scrollTo(0,0);renderSee();}},t))):null;
+  if(!L.length){setAmb(null);if(LG&&S.ready&&liveAll().length){box.replaceChildren(head,lsw,h('div',{class:'empty gls'},h('h3',{text:SCO.sub==='film'?'Noch keine Videos über 5 Minuten':SCO.sub==='lang'?'Noch keine Videos von 1 bis 5 Minuten':'Noch keine Videos über 1 Minute'}),h('p',{text:'Hier landen Videos ab einer Minute: bis fünf Minuten unter „1–5 Min.“, alles darüber unter „Über 5 Min.“. Kürzeres findest du in Short.'})));return;}
     box.replaceChildren(head,h('div',{class:'empty gls'},h('h3',{text:'Noch nichts zum Ansehen'}),h('p',{text:'Füge Fotos oder Videos hinzu. Daraus werden hier Stories, ein Feed für dich, Spiele und Collagen.'}),
     h('div',{class:'row',style:'justify-content:center'},h('button',{class:'btn wh',type:'button',onclick:openMenu},ico('plus'),'Hinzufügen'))));return;}
   const C=seeCtx(),st=seeStories(C);setAmb(st[0]&&st[0].cover?S.files.get(st[0].cover)||null:null);
   const row=h('div',{class:'svstr',role:'list','aria-label':'Stories'},...st.map(s=>storyBubble(s,st)),
     h('button',{class:'svst add',type:'button',id:'mixb',role:'listitem','aria-label':'Neuer Mix: Ordner kombinieren',onclick:()=>openMixer()},h('span',{class:'svsr'},ico('plus')),h('span',{class:'svsl',text:'Neuer Mix'})));
-  const tabs=h('div',{class:'svtabs',role:'tablist','aria-label':'Bereiche'},...SEETABS.map(([k,t])=>h('button',{class:'svtab',type:'button',role:'tab',id:'svt-'+k,'data-t':k,'aria-selected':SEE.tab===k?'true':'false',onclick:()=>seeTab(k)},t)));
+  const tabs=h('div',{class:'svtabs'+(LG?' few':''),role:'tablist','aria-label':'Bereiche'},...seeTabsNow().map(([k,t])=>h('button',{class:'svtab',type:'button',role:'tab',id:'svt-'+k,'data-t':k,'aria-selected':SEE.tab===k?'true':'false',onclick:()=>seeTab(k)},t)));
   const body=h('div',{class:'svbody',id:'svbody',role:'tabpanel','aria-labelledby':'svt-'+SEE.tab});
   box.replaceChildren(head,...(lsw?[lsw]:[]),row,h('div',{id:'svtop'}),tabs,body);
   seeFill(body,C);
@@ -4763,7 +4796,7 @@ function renderSee(){
 /* when the tabs were scrolled past, the new tab starts at its top */
 function seeToTabs(){const a=$('#svtop'),t=document.querySelector('.svtabs');if(!a||!t)return;const y=a.getBoundingClientRect().top+window.scrollY-(parseFloat(getComputedStyle(t).top)||0);if(window.scrollY>y)window.scrollTo(0,Math.max(0,y));}
 function seeTab(k){
-  buzz();const same=SEE.tab===k;SEE.tab=k;try{localStorage.setItem('ablage.seetab',k);}catch(e){}
+  buzz();const same=SEE.tab===k;SEE.tab=k;try{localStorage.setItem(seeTabKey(),k);}catch(e){}
   if(same&&k==='fy')SEE.posts=null;   /* Für dich once more mixes anew, like pulling down a feed */
   const tabs=document.querySelector('.svtabs'),body=$('#svbody');if(!tabs||!body){renderSee();return;}
   tabs.querySelectorAll('.svtab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k?'true':'false'));body.setAttribute('aria-labelledby','svt-'+k);
@@ -4774,7 +4807,7 @@ function seeFill(body,C){
   body.replaceChildren(...(k==='mood'?seeMood(C):k==='ctl'?seeCtl(C):k==='ex'?seeEx(C):k==='vid'?seeVid(C):k==='play'?seePlay(C):k==='art'?seeArt(C):seeFy(C)).filter(Boolean));
   if(k==='fy')seePostsOn();
 }
-function seeColDone(){if(S.view!=='see'||SEE.sub||SEE.tab!=='art')return;const b=$('#svbody');if(b)seeFill(b,seeCtx());}
+function seeColDone(){if(!isSeeV()||SEE.sub||SEE.tab!=='art')return;const b=$('#svbody');if(b)seeFill(b,seeCtx());}
 
 /* ---------- Für dich: ein Feed, der mitlernt ---------- */
 const FY={b:new Map(),G:null,last:null,lt:0,shown:new Set()};
@@ -4837,7 +4870,7 @@ function postWhy(f,G,rank){
 function postCap(f,fo,C){
   const bits=[],v=seenN(f.id),w=eloW(f.id),r=C.rank.get(f.id);
   if(v)bits.push(plural(v,'Aufruf','Aufrufe'));if(r)bits.push('Platz '+r);else if(w)bits.push(plural(w,'Duell gewonnen','Duelle gewonnen'));
-  const tags=fo.filter(fa=>!fa.auto).slice(0,5).map(fa=>h('button',{class:'svtag',type:'button','aria-label':'Mehr aus '+(featLabel(fa.id)||fa.name),onclick:()=>{SEE.tab='ex';SEE.ex=fa.id;SEE.exl=null;try{localStorage.setItem('ablage.seetab','ex');}catch(e){}renderSee();seeToTabs();}},'#'+(featLabel(fa.id)||fa.name).replace(/\s+/g,'')));
+  const tags=fo.filter(fa=>!fa.auto).slice(0,5).map(fa=>h('button',{class:'svtag',type:'button','aria-label':'Mehr aus '+(featLabel(fa.id)||fa.name),onclick:()=>{if(isLongV()){const LN=lineage(),ids=allLive().filter(g=>inTree(g,fa.id,LN)).map(g=>g.id);if(ids.length){buzz();openFeed(mixIds(ids),0,'browse');}return;}SEE.tab='ex';SEE.ex=fa.id;SEE.exl=null;try{localStorage.setItem('ablage.seetab','ex');}catch(e){}renderSee();seeToTabs();}},'#'+(featLabel(fa.id)||fa.name).replace(/\s+/g,'')));
   if(!bits.length&&!tags.length)return null;
   return h('p',{class:'svpc'},bits.length?h('span',{text:bits.join(', ')+(tags.length?'   ':'')}):null,...tags);
 }
@@ -4874,9 +4907,9 @@ function duelTeaser(){const L=allLive();if(L.length<2)return null;
   return h('button',{class:'svmod',type:'button','aria-label':'Duell: was gefällt dir besser?',onclick:()=>openDuel()},h('span',{class:'svfi',style:'background:linear-gradient(150deg,#ff375f,#bf5af2)'},ico('duel')),h('span',null,h('b',{text:'Was gefällt dir besser?'}),h('small',{text:'Ein Duell macht deinen Feed genauer. '+duelSub()})));}
 function seeFy(C){
   const L=C.L;if(!SEE.posts||SEE.posts.n!==L.length||SEE.posts.ids.some(id=>!S.files.has(id)))SEE.posts={n:L.length,ids:fyPick(12,C.G,new Set()).map(f=>f.id),end:false};
-  const P=SEE.posts,list=h('div',{class:'svps',id:'svps'});
-  P.ids.forEach((id,i)=>{const f=S.files.get(id);if(f)list.append(postEl(f,C));if(i===2){const ab=albBanner(C.G);if(ab)list.append(ab);}if(i===4){const t=favTeaser();if(t)list.append(t);}if(i===7){const d=duelTeaser();if(d)list.append(d);}});
-  return [list,P.end?seeEnd():h('div',{class:'svmore',id:'svmore'})];
+  const P=SEE.posts,list=h('div',{class:'svps',id:'svps'}),LG=isLongV();
+  P.ids.forEach((id,i)=>{const f=S.files.get(id);if(f)list.append(postEl(f,C));if(i===2&&!LG){const ab=albBanner(C.G);if(ab)list.append(ab);}if(i===4){const t=favTeaser();if(t)list.append(t);}if(i===7){const d=duelTeaser();if(d)list.append(d);}});
+  return [LG?wtRow(C):null,list,P.end?seeEnd():h('div',{class:'svmore',id:'svmore'})];
 }
 function seeEnd(){return h('div',{class:'svend',id:'svend'},h('span',{text:'Das war alles für jetzt.'}),h('button',{class:'btn',type:'button',id:'fyagain',onclick:()=>{SEE.posts=null;buzz();renderSee();seeToTabs();}},ico('restore'),'Neu mischen'));}
 function seeMorePosts(){
@@ -4892,14 +4925,14 @@ function seePostsOn(){
   const m=$('#svmore');if(m){SEE.mio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))seeMorePosts();},{rootMargin:'1400px 0px'});SEE.mio.observe(m);}
 }
 function postPlay(a){
-  if(SEE.pv===a||F.on||ST.on||PL.on||DU.on||WL.on||ALB.on||S.view!=='see'||document.visibilityState!=='visible'||!$('#lock').hidden)return;
+  if(SEE.pv===a||F.on||ST.on||PL.on||DU.on||WL.on||ALB.on||!isSeeV()||document.visibilityState!=='visible'||!$('#lock').hidden)return;
   postStop();const f=S.files.get(a.dataset.id),m=a.querySelector('.svpm');if(!f||!m)return;SEE.pv=a;
   getOne('blobs',f.id).then(b=>{if(!b||SEE.pv!==a)return;const v=h('video',{playsinline:true,muted:true,loop:true,preload:'auto','aria-hidden':'true'});v.muted=true;v.defaultMuted=true;v._u=URL.createObjectURL(b);v.src=v._u;
     v.addEventListener('playing',()=>v.classList.add('on'),{once:true});m.insertBefore(v,m.querySelector('.svpv'));const p=v.play();if(p&&p.catch)p.catch(()=>{});}).catch(()=>{});
 }
 function postStop(){const a=SEE.pv;SEE.pv=null;if(!a)return;const v=a.querySelector('.svpm video');if(v)mDrop(v);}
 function seePause(off){postStop();if(off){if(SEE.pio){SEE.pio.disconnect();SEE.pio=null;}if(SEE.mio){SEE.mio.disconnect();SEE.mio=null;}}}
-function seeWake(){if(S.view!=='see'||SEE.sub||SEE.tab!=='fy'||!SEE.pio)return;document.querySelectorAll('#svps .svp').forEach(a=>{const f=S.files.get(a.dataset.id);if(f&&isVid(f)){SEE.pio.unobserve(a);SEE.pio.observe(a);}});}
+function seeWake(){if(!isSeeV()||SEE.sub||SEE.tab!=='fy'||!SEE.pio)return;document.querySelectorAll('#svps .svp').forEach(a=>{const f=S.files.get(a.dataset.id);if(f&&isVid(f)){SEE.pio.unobserve(a);SEE.pio.observe(a);}});}
 
 /* ---------- Entdecken: Raster wie eine Explore-Seite, mit Filtern ---------- */
 function exChips(C){
@@ -4998,6 +5031,11 @@ function bgSub(){const c=BG.c;if(!c)return 'Felder füllen sich beim Wischen im 
 function bgMini(){const c=BG.c;if(!c)return null;return h('span',{class:'bgmini',style:'grid-template-columns:repeat('+c.n+',minmax(0,1fr))','aria-hidden':'true'},...c.hit.map(x=>h('i',{class:x?'on':null})));}
 function seePlay(C){
   const {L}=C,rk=rankIds(L);
+  if(isLongV()){const V=L.filter(isVid);return [h('div',{class:'svfs'},
+    card('duelb','duel','Duell',L.length>=2?duelSub():'Dafür brauchst du zwei Videos',L.length>=2,()=>openDuel(),covEl(rk.length?rk:mixIds(L.map(f=>f.id)),'strip'),{wide:true,full:true}),
+    card('hitb','trophy','Hitparade',rk.length>=3?'Deine Top '+Math.min(10,rk.length)+' als Countdown':'Erst ein paar Duelle spielen',rk.length>=3,()=>{const s=hitFilm(allLive());if(s)openStory(s,[s]);},null,{g:grd('#ff9f0a','#9a3412')}),
+    card('wheelb','wheel','Glücksrad','Drehen, wo es hält, läuft ein Film',L.length>=2,openWheel,null,{g:grd('#bf5af2','#3730a3')}),
+    card('rkb','bolt','Reaktion','Das Video stoppt, tipp schnell, sonst ist es weg',V.length>0,openReact,covEl(mixIds(V.map(f=>f.id)),'one'),{wide:true,g:grd('#ffd60a','#2e2702')}))];}
   return [h('div',{class:'svfs'},
     card('duelb','duel','Duell',L.length>=2?duelSub():'Dafür brauchst du zwei Dateien',L.length>=2,()=>openDuel(),covEl(rk.length?rk:mixIds(L.map(f=>f.id)),'strip'),{wide:true,full:true}),
     card('bsb','flame','Aufgabe oder Strafe','Schaffst du sie nicht, gibt es eine Strafe',L.length>=4,openStrafe,null,{wide:true,g:grd('#ff375f','#4c0519')}),
@@ -7802,7 +7840,7 @@ function homeGlow(){const cs=[...new Set(kidsOf(null).map(fa=>fa.color).filter(B
 function updBadges(){const n=S.ready?inbox().length:0,bd=$('#badge');bd.hidden=!n;bd.textContent=n>999?'999+':n;}
 async function refreshEst(){try{if(navigator.storage&&navigator.storage.estimate)S.est=await navigator.storage.estimate();}catch(e){}if(S.view==='set'&&!F.on)renderSet();}
 async function askPersist(){try{if(navigator.storage&&navigator.storage.persist&&!(await navigator.storage.persisted()))await navigator.storage.persist();}catch(e){}}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{buzz();const v=b.dataset.v;if(v===S.view){if(v==='fach'){S.open=null;S.edit=false;}if(v==='bin')S.bin='deck';if(v==='see')SEE.sub=null;}setView(v);}));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{buzz();const v=b.dataset.v;if(v===S.view){if(v==='fach'){S.open=null;S.edit=false;}if(v==='bin')S.bin='deck';if(v==='see'||v==='long')SEE.sub=null;}setView(v);}));
 $('#fnd').addEventListener('click',()=>{buzz();setView('find');});
 $('#addb').addEventListener('click',openMenu);
 for(const id of ['fi-foto','fi-dir']){const el=$('#'+id);el.addEventListener('change',e=>{S.ext=0;hideSheet('menu');const fs=[...e.target.files];e.target.value='';addFiles(fs);});el.addEventListener('cancel',()=>{S.ext=0;});}
@@ -8091,15 +8129,15 @@ function typeCard(G){const ls=typeLines(G),head=h('div',{class:'tyh'},h('b',{tex
 /* ---------- der Bereich „Sinnlich“ im Ansehen ---------- */
 function seeMood(C){const {L}=C,ph=L.filter(f=>!isVid(f)),hl=hlFilm(L);
   return [h('div',{class:'mdhd'},h('p',{class:'svnote',text:boudoirOn()?'Boudoir ist an. Alles bleibt auf diesem Gerät.':'Für ruhige Abende. Alles bleibt auf diesem Gerät.'}),h('button',{class:'btn sm',type:'button',id:'mdset',onclick:openMood},ico('moon'),'Stimmung')),
-    dateCard(C),dtCard(C),
+    dateCard(C),isLongV()?null:dtCard(C),
     h('div',{class:'svfs'},
       card('arcb','flame','Steigerung','Beginnt ruhig, endet mit deinen Lieblingen',L.length>=3,playArc,L.length>=3?covEl(arcRank(C.G,L).slice(-3).map(f=>f.id),'strip'):null,{wide:true,g:grd('#ff375f','#3d0717')}),
-      card('hzb','pulse','Herzschlag','Im Takt eines Herzens, das schneller wird',ph.length>=2,openHeart,null,{g:grd('#ff453a','#3b0a12')}),
+      ...(isLongV()?[]:[card('hzb','pulse','Herzschlag','Im Takt eines Herzens, das schneller wird',ph.length>=2,openHeart,null,{g:grd('#ff453a','#3b0a12')}),
       card('vhb','curtain','Vorhang auf','Ein Samtvorhang öffnet sich, mit Musik',L.length>0,openCurtain,null,{g:grd('#c2185b','#2a0410')}),
       card('enb','fog','Enthüllen','Aus dem Nebel wird es langsam klar',L.length>0,openReveal,null,{g:grd('#8e7a86','#1f141b')}),
-      card('bstb','flag','Best-of der Momente',hl?plural(hl.n,'Moment','Momente')+', endlos und in Zeitlupe':'Markiere Stellen in Videos mit der Fahne',!!hl,()=>{if(hl)openStory(hl,[hl]);},hl?covEl([...new Set(hl.ids)],'one'):null,{g:grd('#bf5af2','#2a0a3d')})),
+      card('bstb','flag','Best-of der Momente',hl?plural(hl.n,'Moment','Momente')+', endlos und in Zeitlupe':'Markiere Stellen in Videos mit der Fahne',!!hl,()=>{if(hl)openStory(hl,[hl]);},hl?covEl([...new Set(hl.ids)],'one'):null,{g:grd('#bf5af2','#2a0a3d')})])),
     h('h2',{class:'svh2',text:'Stimmungen'}),moodChips(C),
-    typeCard(C.G)];}
+    isLongV()?null:typeCard(C.G)];}
 mdApply();
 
 /* ========== Kontrolle: Regie im Ansehen, Spiele zum Steuern, Belohnungen ========== */
@@ -11298,7 +11336,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
