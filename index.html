@@ -2599,7 +2599,7 @@ body.feedon .tabs,body.feedon .fnd{visibility:hidden}
 /* Glücksrad in Long: das getroffene Video in der Mitte */
 .whhub img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:.85}.whhub b{position:relative;font:800 14px var(--rd);text-shadow:0 1px 4px rgba(0,0,0,.9)}
 /* Ton für stumme Videos */
-.tnn{margin:6px 0 2px}
+.tnn{margin:6px 0 2px}.tnv{position:fixed;left:-9px;top:-9px;width:1px;height:1px;opacity:0;pointer-events:none}
 /* Links neben dem Namen */
 .dvsr .dvhint{margin:0 0 10px}
 #fa-body .hd .back{flex:0 1 auto;min-width:0}#fa-body .hd .back .bl{min-width:0}#fa-body .hd #selt{flex:none;white-space:nowrap}
@@ -8518,18 +8518,56 @@ function camPoint(now,f){if(!CAM.on||!CAM.pts||!f||CAM.id!==f.id)return null;con
 
 /* ---------- Ton für stumme Videos: im Vollbild bekommt ein Video ohne Ton den Ton eines deiner Videos, die du dafür markiert hast.
    Nur beim Abspielen, die Dateien selbst bleiben unverändert ---------- */
-const TN={el:null,u:null,id:null,on:false,vid:null,last:'',unl:false,need:false,hint:false,au:new Map(),tm:0},TNMAX=300;
+const TN={el:null,u:null,id:null,on:false,vid:null,last:'',unl:false,need:false,hint:false,said:false,au:new Map(),pr:new Map(),tm:0},TNMAX=300;
 function tnClean(a){return Array.isArray(a)?[...new Set(a.filter(x=>typeof x==='string'&&x.length<80))].slice(0,TNMAX):[];}
 function tnPool(not){return tnClean(S.tn).filter(id=>{const f=S.files.get(id);return !!f&&isVid(f)&&!f.trash&&id!==not;});}
 function tnMarked(id){return tnClean(S.tn).includes(id);}
 function tnMark(id,on){const L=tnClean(S.tn).filter(x=>x!==id);if(on)L.unshift(id);S.tn=L.slice(0,TNMAX);S.tnt=Date.now();saveFolders();}
+/* does a video have its own sound? Read straight from the file: an MP4 or MOV lists its tracks at the start or the end,
+   so a few small reads are enough. A sound track that only holds silence counts as no sound */
+function tnBoxes(d,s,e){const out=[];let o=s;while(o+8<=e){let sz=d.getUint32(o),hl=8;const ty=String.fromCharCode(d.getUint8(o+4),d.getUint8(o+5),d.getUint8(o+6),d.getUint8(o+7));
+  if(sz===1){if(o+16>e)break;sz=d.getUint32(o+8)*4294967296+d.getUint32(o+12);hl=16;}else if(sz===0)sz=e-o;if(sz<hl||o+sz>e)break;out.push({t:ty,s:o+hl,e:o+sz});o+=sz;}return out;}
+function tnMoov(m){const d=new DataView(m.buffer,m.byteOffset,m.byteLength);let any=false,loud=false;
+  for(const tk of tnBoxes(d,0,m.length)){if(tk.t!=='trak')continue;const md=tnBoxes(d,tk.s,tk.e).find(b=>b.t==='mdia');if(!md)continue;const mb=tnBoxes(d,md.s,md.e),hd=mb.find(b=>b.t==='hdlr');if(!hd||hd.s+12>hd.e)continue;
+    if(String.fromCharCode(d.getUint8(hd.s+8),d.getUint8(hd.s+9),d.getUint8(hd.s+10),d.getUint8(hd.s+11))!=='soun')continue;any=true;
+    const mi=mb.find(b=>b.t==='minf'),st=mi&&tnBoxes(d,mi.s,mi.e).find(b=>b.t==='stbl');if(!st){loud=true;continue;}
+    const sb=tnBoxes(d,st.s,st.e),sd=sb.find(b=>b.t==='stsd'),sz=sb.find(b=>b.t==='stsz');
+    const fmt=sd&&sd.s+16<=sd.e?String.fromCharCode(d.getUint8(sd.s+12),d.getUint8(sd.s+13),d.getUint8(sd.s+14),d.getUint8(sd.s+15)):'';
+    if(fmt!=='mp4a'||!sz||sz.s+12>sz.e){loud=true;continue;}
+    const ss=d.getUint32(sz.s+4),cnt=d.getUint32(sz.s+8);if(ss!==0||cnt<20){loud=true;continue;}
+    let tot=0,n=0;for(let p=sz.s+12;p+4<=sz.e&&n<cnt;p+=4,n++)tot+=d.getUint32(p);
+    if(!n||tot/n>=24)loud=true;}
+  return any&&loud;}
+async function tnFile(b){let off=0;const n=b.size;
+  for(let k=0;k<200&&off+8<=n;k++){const d=new DataView(await b.slice(off,Math.min(n,off+16)).arrayBuffer());if(d.byteLength<8)return null;let sz=d.getUint32(0),hl=8;
+    const ty=String.fromCharCode(d.getUint8(4),d.getUint8(5),d.getUint8(6),d.getUint8(7));
+    if(k===0&&ty!=='ftyp'&&ty!=='wide'&&ty!=='free'&&ty!=='moov'&&ty!=='mdat'&&ty!=='skip'&&ty!=='pnot')return null;
+    if(sz===1){if(d.byteLength<16)return null;sz=d.getUint32(8)*4294967296+d.getUint32(12);hl=16;}else if(sz===0)sz=n-off;
+    if(sz<hl)return null;
+    if(ty==='moov'){if(sz>96e6)return null;return tnMoov(new Uint8Array(await b.slice(off+hl,off+sz).arrayBuffer()));}
+    off+=sz;}
+  return null;}
 /* true: the video has its own sound, false: it has none, null: not known yet */
-function tnHas(v){const id=v&&v.dataset.id;if(!id)return null;if(TN.au.has(id))return TN.au.get(id);let r=null;
-  if(v.readyState>=1){if(v.audioTracks&&typeof v.audioTracks.length==='number')r=v.audioTracks.length>0;else if(typeof v.mozHasAudio==='boolean')r=v.mozHasAudio;}
-  if(typeof v.webkitAudioDecodedByteCount==='number'){if(v.webkitAudioDecodedByteCount>0)r=true;
-    else if(r===null&&!v.muted&&!v.paused&&v.currentTime>0){if(!v._tn0)v._tn0=performance.now();else if(performance.now()-v._tn0>1300)r=false;}}
+function tnHas(v){const id=v&&v.dataset.id;if(!id)return null;if(TN.au.has(id))return TN.au.get(id);const p=TN.pr.get(id);
+  if(p===undefined){TN.pr.set(id,'run');getOne('blobs',id).then(b=>b?tnFile(b):null).catch(()=>null).then(r=>{if(r===null)TN.pr.set(id,'el');else{TN.au.set(id,r);TN.pr.set(id,'ok');}
+    if(F.on&&F.vid&&F.vid.dataset.id===id){tnCheck();if($('#rgp'))rgPanelFill();}});return null;}
+  if(p!=='el')return null;
+  /* another kind of file: ask the player */
+  let r=null;
+  if(typeof v.webkitAudioDecodedByteCount==='number'&&v.webkitAudioDecodedByteCount>0)r=true;
+  else if(typeof v.mozHasAudio==='boolean'&&v.readyState>=1)r=v.mozHasAudio;
+  else if(v.audioTracks&&typeof v.audioTracks.length==='number'&&v.readyState>=2&&v.audioTracks.length>0)r=true;
+  else if(!v.muted&&!v.paused&&v.currentTime>0){if(!v._tn0)v._tn0=performance.now();else if(performance.now()-v._tn0>1500)r=v.audioTracks&&typeof v.audioTracks.length==='number'?v.audioTracks.length>0:typeof v.webkitAudioDecodedByteCount==='number'?false:null;}
   if(r!==null)TN.au.set(id,r);return r;}
-function tnEl(){if(!TN.el){TN.el=h('audio',{preload:'auto','aria-hidden':'true'});TN.el.loop=true;document.body.append(TN.el);}return TN.el;}
+function tnEl(){if(!TN.el){const a=h('audio',{preload:'auto','aria-hidden':'true'});a.loop=true;a.addEventListener('error',tnErr);a.addEventListener('playing',tnIcon);a.addEventListener('pause',tnIcon);document.body.append(a);TN.el=a;}return TN.el;}
+/* if the sound of a film will not play on its own, a hidden video plays it */
+function tnErr(){const el=TN.el;if(!el||!TN.u||el.tagName==='VIDEO'||el.getAttribute('src')!==TN.u)return;
+  const v=h('video',{class:'tnv',playsinline:true,'webkit-playsinline':true,preload:'auto','aria-hidden':'true'});v.loop=true;v.addEventListener('playing',tnIcon);v.addEventListener('pause',tnIcon);
+  el.removeAttribute('src');el.remove();document.body.append(v);TN.el=v;TN.unl=false;const id=TN.id,vv=TN.vid;v.src=TN.u;
+  v.addEventListener('loadedmetadata',()=>{if(TN.id!==id||TN.vid!==vv)return;const d=v.duration;if(isFinite(d)&&d>25){try{v.currentTime=Math.random()*(d-20);}catch(e){}}tnResume();},{once:true});}
+/* the sound button shows a note while another video's sound plays */
+function tnIcon(){const b=$('#fsnd');if(!b||!F.on||F.muted)return;const on=!!(TN.on&&TN.el&&!TN.el.paused&&TN.vid===F.vid);b.replaceChildren(ico(on?'note':'vol'));b.classList.toggle('tnon',on);b.setAttribute('aria-label',on?'Ton aus, gerade läuft der Ton eines markierten Videos':'Ton aus');
+  if(on&&!TN.said){TN.said=true;rgFlash('Ton von einem markierten Video');}}
 function tnCheck(){clearTimeout(TN.tm);const v=F.vid;
   if(!F.on||!v||!FX.snd||F.muted){tnPause();return;}
   const has=tnHas(v);
@@ -8548,7 +8586,7 @@ async function tnStart(v,skip){const pool=tnPool(v.dataset.id);if(!pool.length){
 function tnResume(){const el=TN.el,v=F.vid;if(!el||!TN.on||!TN.u||TN.vid!==v||!v||v.paused||F.muted||!FX.snd||!el.paused)return;
   const p=el.play();if(p&&p.catch)p.catch(()=>{TN.need=true;if(!TN.hint&&F.on){TN.hint=true;rgFlash('Für den Ton einmal ins Bild tippen');}});}
 function tnPause(){if(TN.el&&!TN.el.paused)TN.el.pause();}
-function tnStop(){clearTimeout(TN.tm);const el=TN.el;if(el&&(TN.u||el.getAttribute('src'))){el.pause();el.removeAttribute('src');try{el.load();}catch(e){}}if(TN.u){URL.revokeObjectURL(TN.u);TN.u=null;}TN.on=false;TN.vid=null;TN.id=null;}
+function tnStop(){clearTimeout(TN.tm);const el=TN.el;if(el&&(TN.u||el.getAttribute('src'))){el.pause();el.removeAttribute('src');try{el.load();}catch(e){}}if(TN.u){URL.revokeObjectURL(TN.u);TN.u=null;}TN.on=false;TN.vid=null;TN.id=null;tnIcon();}
 /* the phone lets a sound start only after a tap; one tap in the picture unlocks it for good */
 let TNSIL=null;
 function tnSilence(){if(TNSIL)return TNSIL;const n=1600,b=new Uint8Array(44+n),d=new DataView(b.buffer),w=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i);};
@@ -8561,12 +8599,12 @@ function tnGesture(){if(!FX.snd)return;const el=tnEl();
 /* the row in Regie */
 function tnRow(tg){const v=F.vid,f=curF(),id=f&&isVid(f)?f.id:null,has=v&&id&&v.dataset.id===id?tnHas(v):null,n=tnPool(null).length,mk=id&&tnMarked(id);
   const tip=!n?'Noch kein Video markiert':plural(n,'Video gibt','Videos geben')+' Ton';
-  const row=[tg('snd','note','An',tip,FX.snd)];
-  if(id&&has===true)row.push(mk?h('button',{class:'chip rgt on',type:'button',id:'rg-tnmark','aria-pressed':'true',onclick:()=>{tnMark(id,false);buzz();rgFlash('Ton von diesem Video nicht mehr nehmen');rgPanelFill();}},ico('check','ci'),'Ton von diesem Video',h('small',{text:'wird genommen'}))
+  const row=[tg('snd','note',FX.snd?'An':'Aus',tip,FX.snd)];
+  if(id&&has!==false)row.push(mk?h('button',{class:'chip rgt on',type:'button',id:'rg-tnmark','aria-pressed':'true',onclick:()=>{tnMark(id,false);buzz();rgFlash('Ton von diesem Video nicht mehr nehmen');rgPanelFill();}},ico('check','ci'),'Ton von diesem Video',h('small',{text:'wird genommen'}))
     :h('button',{class:'chip rgt',type:'button',id:'rg-tnmark','aria-pressed':'false',onclick:()=>{tnMark(id,true);buzz();rgFlash('Diesen Ton nehmen');rgPanelFill();}},ico('plus','ci'),'Diesen Ton nehmen'));
   if(id&&has===false&&TN.on&&TN.vid===v&&n>1)row.push(h('button',{class:'chip rgt',type:'button',id:'rg-tnnext',onclick:()=>{buzz();tnStart(v,TN.id);}},ico('repeat','ci'),'Anderer Ton'));
   const note=!n?'Bei einem Video mit Ton hier auf „Diesen Ton nehmen“ tippen. Stumme Videos bekommen dann zufällig einen dieser Töne.'
-    :id&&has===false?(TN.on&&TN.vid===v?'Dieses Video hat keinen Ton, gerade läuft der Ton eines markierten Videos.':'Dieses Video hat keinen Ton.'):'';
+    :id&&has===false?(TN.on&&TN.vid===v?'Dieses Video hat keinen Ton, gerade läuft der Ton eines markierten Videos.':FX.snd?'Dieses Video hat keinen Ton. Ist der Ton am Handy an, läuft hier gleich einer der markierten Töne.':'Dieses Video hat keinen Ton.'):'';
   return h('div',null,h('div',{class:'rgrow wrap',id:'rgtn'},...row),note?h('p',{class:'rgn tnn',text:note}):null);}
 /* ---------- die Regie-Leiste ---------- */
 function rgFlash(t){const fe=$('#feed');let x=$('#flk');if(!x){x=h('div',{class:'flk',id:'flk','aria-live':'polite'});fe.append(x);}x.textContent=t;x.classList.remove('in');void x.offsetWidth;x.classList.add('in');}
@@ -11508,7 +11546,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={tnFile,TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
