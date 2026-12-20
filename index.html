@@ -2630,6 +2630,11 @@ html.lite #flook{display:none}
 /* Schalter in den Listenzeilen: nicht in die Breite ziehen (galt bisher nur für zwei Stellen) */
 .lrow>.tgl{flex:0 0 51px;width:51px}
 @media(orientation:landscape) and (max-height:540px){html.lite .tabs::before{width:auto;height:calc((100% - 8px)/3)}}
+/* Fehlerprotokoll */
+.errl{display:grid;gap:5px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06)}
+.errl b{font:600 15px/1.35 var(--tx);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.errl small{font:400 13px/1.3 var(--tx);color:rgba(235,235,245,.62);overflow-wrap:anywhere}
+.errn{margin:0;font:400 14px/1.4 var(--tx);color:rgba(235,235,245,.7)}
 /* ===== Design Studio: Anfang ===== */
 /* Deine Bilder sind das Licht, die App ist der Raum: ein ruhiges, dunkles Studio.
    Flächen aus Graphit mit feiner Lichtkante, Kreideweiß für das Wichtigste, Farbe nur, wo sie etwas bedeutet
@@ -3080,6 +3085,20 @@ body[data-v=in].rqon:not(.feedon):not(.selm):has(#toast:not([hidden])) .rqh{opac
 {
 const $=s=>document.querySelector(s);
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* ---------- Fehlerprotokoll: was auf diesem Gerät schiefging. Es bleibt auf dem Gerät; ansehen und kopieren unter Einstellungen, Hilfe.
+   Dateinamen und Bildadressen kommen nicht hinein ---------- */
+const ERL={l:[]};
+try{const a=JSON.parse(localStorage.getItem('ablage.errs')||'[]');if(Array.isArray(a))ERL.l=a.filter(x=>x&&typeof x.m==='string'&&typeof x.t==='number').slice(-40);}catch(e){}
+const errSave=()=>{try{localStorage.setItem('ablage.errs',JSON.stringify(ERL.l));}catch(e){}};
+function errLog(m,where){
+  try{const t=String(m==null||m===''?'Fehler':m).replace(/blob:[^\s)'"]+/g,'blob:…').slice(0,240),w=String(where||'').slice(0,60),now=Date.now(),last=ERL.l[ERL.l.length-1];
+    if(/ResizeObserver loop|^Script error\.?$/.test(t))return;
+    let v='';try{v=S.view||'';}catch(e){}
+    if(last&&last.m===t&&last.w===w&&now-last.t<600000){last.n=(last.n||1)+1;last.t=now;}else ERL.l.push({t:now,m:t,w,v});
+    if(ERL.l.length>40)ERL.l=ERL.l.slice(-40);errSave();}catch(e){}
+}
+addEventListener('error',e=>{if(e.target&&e.target!==window)return;errLog(e.message,String(e.filename||'').split('/').pop().split('?')[0].split('#')[0]+':'+(e.lineno||0)+':'+(e.colno||0));});
+addEventListener('unhandledrejection',e=>{const r=e.reason;errLog(r&&typeof r==='object'?(r.name&&r.name!=='Error'?r.name+': ':'')+(r.message||''):r,'im Hintergrund');});
 const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const PAD=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),DEV=PAD?'iPad':'iPhone',FID=PAD?'Touch ID oder Face ID':'Face ID';
 const BIG=()=>matchMedia('(min-width:700px) and (min-height:600px)').matches;
@@ -3088,6 +3107,8 @@ const BIG=()=>matchMedia('(min-width:700px) and (min-height:600px)').matches;
    In den Einstellungen lässt sie sich abschalten (ablage.lite = 0), dann zeigt auch das iPhone wieder alles */
 const LITE=(()=>{let v='';try{v=localStorage.getItem('ablage.lite')||'';}catch(e){}return v==='1'||(v!=='0'&&isIOS&&!PAD);})();
 if(LITE)document.documentElement.classList.add('lite');
+/* in der vollen App gibt es den Hochladen-Punkt nicht: ganz heraus, damit die Leiste genau ihre sieben Punkte hat */
+else{const u=document.getElementById('tabup');if(u)u.remove();}
 const liteView=v=>v==='see'||v==='set';
 if(PAD){const fb=document.getElementById('lk-face');if(fb)fb.setAttribute('aria-label','Mit '+FID+' entsperren');}
 const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -3222,13 +3243,39 @@ function extOpen(){S.ext=Date.now();}
 
 /* ---------- Speicher auf dem Gerät (IndexedDB) ---------- */
 function idbOpen(){return new Promise((res,rej)=>{let r;try{r=indexedDB.open('ablage',1);}catch(e){rej(e);return;}r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('files',{keyPath:'id'});d.createObjectStore('blobs');d.createObjectStore('thumbs');d.createObjectStore('meta');};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error('blocked'));});}
-function tx(stores,fn){return new Promise((res,rej)=>{let t;try{t=DBH.transaction(stores,'readwrite');fn(t);}catch(e){rej(e);return;}t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'));});}
+/* iOS trennt die Verbindung zum Speicher manchmal, wenn die App lange im Hintergrund lag. Bisher schlug dann jeder Zugriff fehl
+   (keine Vorschaubilder, „Speichern ging nicht“), bis die App neu geöffnet wurde. Jetzt öffnet die App die Verbindung einmal neu und
+   wiederholt den Zugriff. Ein Schreibvorgang gilt ganz oder gar nicht, deshalb darf er wiederholt werden. Geht auch das nicht, sagt die App es. */
+const DBS={p:null,n:0,lost:0,said:false};
+function dbBind(d){try{d.onclose=()=>{if(DBH===d)DBS.lost=Date.now();};}catch(e){}return d;}
+function dbT(stores,mode){try{return mode?DBH.transaction(stores,mode):DBH.transaction(stores);}catch(e){if(e&&e.name==='InvalidStateError'){const g=new Error(e.message||'Verbindung geschlossen');g.name='DbGone';throw g;}throw e;}}
+const dbGone=e=>!!e&&(e.name==='DbGone'||(e.name==='UnknownError'&&/connection|server/i.test(String(e.message||''))));
+/* öffnen mit Frist: antwortet der Speicher gar nicht mehr, soll die App das sagen statt ewig zu warten */
+function dbOpenT(ms){return new Promise((res,rej)=>{let done=false;const t=setTimeout(()=>{if(!done){done=true;rej(new Error('Der Speicher antwortet nicht'));}},ms);
+  idbOpen().then(d=>{if(done){try{d.close();}catch(e){}return;}done=true;clearTimeout(t);res(d);},e=>{if(done)return;done=true;clearTimeout(t);rej(e);});});}
+function dbReopen(){
+  if(!DBS.p)DBS.p=(async()=>{let d=null;try{d=await dbOpenT(4000);}catch(e){await new Promise(r=>setTimeout(r,400));d=await dbOpenT(4000);}
+    const old=DBH;DBH=dbBind(d);DBS.n++;DBS.lost=0;try{if(old&&old!==d)old.close();}catch(e){}errLog('Die Verbindung zum Speicher war getrennt und wurde neu aufgebaut','Speicher');return d;})().finally(()=>{DBS.p=null;});
+  return DBS.p;}
+function dbFail(){if(DBS.said)return;DBS.said=true;errLog('Der Speicher antwortet nicht mehr, auch nicht nach neuem Öffnen','Speicher');S.note='Der Speicher auf dem '+DEV+' antwortet nicht mehr. Lade die App neu, dann geht es weiter. Deine Dateien sind noch da.';try{drawMsg();toast('Der Speicher antwortet nicht mehr','Neu laden',()=>location.reload());}catch(e){}}
+async function dbRun(fn){
+  if(!DBH)throw new Error('Der Speicher ist noch nicht bereit');
+  try{return await fn();}
+  catch(e){
+    if(!dbGone(e))throw e;
+    try{await dbReopen();}catch(e2){dbFail();throw e;}
+    try{return await fn();}catch(e3){if(dbGone(e3))dbFail();throw e3;}
+  }
+}
+function tx(stores,fn){return dbRun(()=>new Promise((res,rej)=>{let t;try{t=dbT(stores,'readwrite');fn(t);}catch(e){rej(e);return;}t.oncomplete=()=>res();t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error||new Error('abort'));}));}
 const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
-const getOne=(store,key)=>reqP(DBH.transaction(store).objectStore(store).get(key));
-const getAll=store=>reqP(DBH.transaction(store).objectStore(store).getAll());
+const getOne=(store,key)=>dbRun(()=>reqP(dbT(store).objectStore(store).get(key)));
+const getAll=store=>dbRun(()=>reqP(dbT(store).objectStore(store).getAll()));
+/* zurück im Vordergrund: einmal kurz anfragen, damit eine verlorene Verbindung schon wieder steht, bevor du etwas antippst */
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&DBH&&S.ready)dbRun(()=>reqP(dbT('meta').objectStore('meta').count())).catch(()=>{});});
 function metaOf(f){return{id:f.id,name:f.name,kind:f.kind,mime:f.mime,size:f.size,folders:f.folders.slice(),added:f.added,date:f.date,dsrc:f.dsrc||'',dur:f.dur||0,shot:!!f.shot,path:f.path||'',sorted:f.sorted||null,fav:!!f.fav,kept:f.kept||0,trash:f.trash||0,ph:f.ph||'',sh:f.sh||0,pc:f.pc||'',simok:!!f.simok,bk:f.bk||0,dev:f.dev||'',sf:f.sf||'',st:f.st||0,vw:f.vw||0,vh:f.vh||0,...(f.people&&f.people.length?{people:f.people}:{}),...(f.ai?{ai:f.ai}:{}),...(f.hl&&f.hl.length?{hl:f.hl}:{}),...(f.col?{col:f.col}:{}),...(f.ar?{ar:f.ar}:{}),...(f.pre&&f.pre.length?{pre:f.pre.slice()}:{}),...(f.nf?{nf:1}:{}),...(f.bq?{bq:f.bq}:{}),...(f.qa?{qa:f.qa.slice()}:{}),...(f.bad?{bad:f.bad}:{}),mt:f.mt||f.added||0,...(f.ms?{ms:f.ms}:{}),...(f.smt?{smt:f.smt}:{})};}
 function saveFile(f){return saveMany([f]);}
-function saveMany(list){syncStamp(list);S.ver++;if(!DBH||!list.length)return Promise.resolve();return tx(['files'],t=>{const s=t.objectStore('files');for(const f of list)s.put(metaOf(f));}).then(()=>tell('files')).catch(e=>toast('Speichern ging nicht: '+errMsg(e)));}
+function saveMany(list){syncStamp(list);S.ver++;if(!DBH||!list.length)return Promise.resolve();return tx(['files'],t=>{const s=t.objectStore('files');for(const f of list)s.put(metaOf(f));}).then(()=>tell('files')).catch(e=>{errLog('Speichern ging nicht: '+(e&&e.name||'')+' '+(e&&e.message||''),'Speicher');toast('Speichern ging nicht: '+errMsg(e));});}
 function readSy(v){return v&&typeof v==='object'?{gone:new Set((Array.isArray(v.gone)?v.gone:[]).filter(x=>typeof x==='string')),fm:new Map(Object.entries(v.fm&&typeof v.fm==='object'?v.fm:{}).filter(e=>typeof e[1]==='string'))}:null;}
 function saveSy(){if(!S.sy||!DBH)return;const g=[...S.sy.gone].slice(-50000);tx(['meta'],t=>t.objectStore('meta').put({gone:g,fm:Object.fromEntries(S.sy.fm)},'sync')).catch(()=>{});}
 function markSettings(){S.dirty=true;clearTimeout(setT);setT=setTimeout(flushSettings,400);}
@@ -3259,7 +3306,9 @@ const TQ=new Map();let TQon=false;
 function thumbURL(id){if(TU.has(id))return Promise.resolve(TU.get(id));if(TP.has(id))return TP.get(id);if(!DBH)return Promise.resolve(null);
   const p=new Promise(res=>{TQ.set(id,res);if(!TQon){TQon=true;queueMicrotask(tqFlush);}}).then(b=>{TP.delete(id);if(b===undefined)return null;const u=b?URL.createObjectURL(b):null;TU.set(id,u);return u;});
   TP.set(id,p);return p;}
-function tqFlush(){TQon=false;const q=[...TQ];TQ.clear();if(!q.length)return;try{const st=DBH.transaction('thumbs').objectStore('thumbs');for(const [id,res] of q){const r=st.get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(undefined);}}catch(e){for(const [,res] of q)res(undefined);}}
+function tqFlush(again){TQon=false;const q=[...TQ];TQ.clear();if(!q.length)return;
+  try{const st=dbT('thumbs').objectStore('thumbs');for(const [id,res] of q){const r=st.get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(undefined);}}
+  catch(e){if(dbGone(e)&&again!==true){dbReopen().then(()=>{for(const [id,res] of q)TQ.set(id,res);tqFlush(true);},()=>{for(const [,res] of q)res(undefined);dbFail();});return;}for(const [,res] of q)res(undefined);}}
 function glyph(f){return h('span',{class:'gl',text:(extOf(f&&f.name)||'?').toUpperCase().slice(0,4)});}
 function timg(f,cls){const u=TU.get(f.id);if(u===null)return glyph(f);const im=h('img',{class:cls||null,alt:'',decoding:'async',draggable:'false'});if(u){im.src=u;return im;}if(!cls)bqOn(im,f);thumbURL(f.id).then(x=>{if(x)im.src=x;else if(im.isConnected)im.replaceWith(glyph(f));});return im;}
 let IO=null;
@@ -3279,18 +3328,29 @@ async function imgThumb(file){
   c.getContext('2d').drawImage(src,0,0,c.width,c.height);if(src.close)src.close();if(url)URL.revokeObjectURL(url);
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.82));return b?{thumb:b,ratio:hh/w}:null;
 }
+/* wie viel auf einem Standbild zu sehen ist: [Helligkeit, Kontrast] aus 24 x 24 Punkten */
+function frameLook(src){try{const c=document.createElement('canvas');c.width=24;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let m=0,q=0;for(let i=0;i<d.length;i+=4){const l=d[i]*.299+d[i+1]*.587+d[i+2]*.114;m+=l;q+=l*l;}m/=576;return[m,Math.sqrt(Math.max(0,q/576-m*m))];}catch(e){return[128,64];}}
+const frameOk=l=>l[0]>=30&&l[1]>=10,frameRank=l=>l[1]+Math.min(l[0],90)*.12;
+/* the preview of a video: the first frame shortly after the start, unless it is black or one flat colour (fade-in, title card);
+   then a few later moments are tried and the frame that shows the most is kept */
 function vidThumb(file){return new Promise(res=>{
-  const v=document.createElement('video'),u=URL.createObjectURL(file),t0=Date.now();let done=false,dur=0,busy=false,seek=false;
+  const v=document.createElement('video'),u=URL.createObjectURL(file),t0=Date.now();let done=false,dur=0,busy=false,sk=0,ti=0,times=[],best=null,bestR=-1;
   v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
   v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
   const fin=r=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(r);};
-  const t=setTimeout(()=>fin(dur?{dur}:null),15000);
-  const grab=()=>{if(busy||done||!v.videoWidth||v.readyState<2)return;busy=true;try{v.pause();}catch(e){}
-    try{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>fin(b?{thumb:b,dur,w:v.videoWidth,h:v.videoHeight}:{dur,w:v.videoWidth,h:v.videoHeight}),'image/jpeg',0.8);}catch(e){fin({dur});}};
-  v.addEventListener('loadedmetadata',()=>{dur=isFinite(v.duration)?v.duration:0;seek=true;try{v.currentTime=Math.min(0.6,(dur||1)/3);}catch(e){}});
-  v.addEventListener('seeked',()=>{try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab());setTimeout(grab,250);});
-  v.addEventListener('timeupdate',()=>{if(Date.now()-t0>5000)grab();});
-  v.addEventListener('error',()=>fin(dur?{dur}:null));
+  const out=()=>{if(done)return;const w=v.videoWidth,hh=v.videoHeight,c=best;best=null;busy=true;if(!c){fin(dur?(w?{dur,w,h:hh}:{dur}):null);return;}
+    try{c.toBlob(b=>fin(b?{thumb:b,dur,w,h:hh}:{dur,w,h:hh}),'image/jpeg',0.8);}catch(e){fin({dur,w,h:hh});}};
+  const t=setTimeout(out,15000);
+  const grab=my=>{if(busy||done||my!==sk||v.seeking||!v.videoWidth||v.readyState<2)return;busy=true;try{v.pause();}catch(e){}
+    let c=null,look=null;
+    try{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d').drawImage(v,0,0,c.width,c.height);look=frameLook(c);}catch(e){c=null;}
+    if(c){const r=frameRank(look);if(r>bestR){bestR=r;best=c;}}
+    if(!c||frameOk(look)||ti>=times.length||Date.now()-t0>9000){busy=false;out();return;}
+    busy=false;sk++;try{v.currentTime=times[ti++];}catch(e){out();}};
+  v.addEventListener('loadedmetadata',()=>{dur=isFinite(v.duration)?v.duration:0;const first=Math.min(0.6,(dur||1)/3);times=dur>2?[.12,.3,.5,.75].map(p=>dur*p).filter(x=>x>first+.4):[];sk++;try{v.currentTime=first;}catch(e){}});
+  v.addEventListener('seeked',()=>{const my=sk;try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab(my));setTimeout(()=>grab(my),250);});
+  v.addEventListener('timeupdate',()=>{if(Date.now()-t0>5000)grab(sk);});
+  v.addEventListener('error',()=>{if(best)out();else fin(dur?{dur}:null);});
   document.body.append(v);v.src=u;
   const p=v.play();if(p&&p.catch)p.catch(()=>{});
 });}
@@ -3380,7 +3440,7 @@ async function addFiles(list){
   for(let i=0;i<arr.length;i++){
     const file=arr[i];S.busy={i,n:arr.length,k:'Hinzufügen'};drawMsg();
     try{const pr=await prepOne(file);const f=await commitOne(file,pr);S.files.set(f.id,f);ok++;if(isLongF(f))lng++;if(ok===1||ok%12===0)render();}
-    catch(e){fails.push(file.name);if(e&&e.name==='QuotaExceededError'){S.note='Auf dem '+DEV+' ist kein Platz mehr. '+plural(arr.length-i,'Datei wurde','Dateien wurden')+' nicht abgelegt.';break;}}
+    catch(e){fails.push(file.name);errLog('Hochladen ging nicht ('+(file.type||'unbekannte Art')+', '+fsize(file.size)+'): '+(e&&e.name||'')+' '+(e&&e.message||''),'Hochladen');if(e&&e.name==='QuotaExceededError'){S.note='Auf dem '+DEV+' ist kein Platz mehr. '+plural(arr.length-i,'Datei wurde','Dateien wurden')+' nicht abgelegt.';break;}}
   }
   S.busy=null;
   if(fails.length&&!S.note)S.note='Nicht abgelegt: '+fails.slice(0,6).join(', ')+(fails.length>6?' …':'');
@@ -3739,9 +3799,29 @@ function renderSet(){
     card('set-app','Aussehen',
       h('button',{class:'lrow',type:'button',id:'mdrow',onclick:openMood},h('span',{class:'li',style:'--c:#ff375f'},ico('moon')),h('span',{text:'Stimmung'}),h('small',{class:'lv',text:mdSum()}),ico('chev','chev')),
       LITE?null:bdgRow(),tnSetRow(),liteRow()),
+    card('set-help','Hilfe',errRow()),
+    h('p',{class:'muted',id:'appstand',style:'margin:2px 6px 0;font-size:13px;line-height:1.4',text:'Stand der App: '+appStand()}),
     LITE?h('p',{class:'muted',id:'litenote',style:'margin:2px 6px 0;font-size:13px;line-height:1.4',text:'Einfache Ansicht: Auf dem iPhone lädst du hoch und siehst Fotos und kurze Videos an. Sortieren, lange Videos, Darsteller, Ordner und Papierkorb gibt es am iPad. Alle Dateien bleiben wie bisher auch hier gespeichert.'}):null
   ].filter(Boolean));
 }
+/* ---------- Hilfe: Stand der App und das Fehlerprotokoll ---------- */
+function appStand(){try{const d=new Date(document.lastModified);if(isFinite(d)&&d.getFullYear()>2020)return d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear()+', '+p2(d.getHours())+':'+p2(d.getMinutes())+' Uhr';}catch(e){}return 'unbekannt';}
+const ERV={in:'Sortieren',see:'Short',long:'Long',dar:'Darsteller',fach:'Ordner',find:'Suche',bin:'Papierkorb',set:'Einstellungen'};
+const errWhen=t=>{const d=new Date(t);return d.getDate()+'.'+(d.getMonth()+1)+'., '+p2(d.getHours())+':'+p2(d.getMinutes());};
+function errText(){return ['Ablage, Fehlerprotokoll','Stand der App: '+appStand(),'Gerät: '+DEV+(LITE?', einfache Ansicht':'')+(standalone?', vom Home-Bildschirm':', im Browser'),navigator.userAgent,'']
+  .concat(ERL.l.slice().reverse().map(e=>errWhen(e.t)+' | '+(ERV[e.v]||e.v||'-')+' | '+e.m+(e.w?' ('+e.w+')':'')+(e.n>1?' | '+e.n+'-mal':''))).join('\n');}
+async function errCopy(){const t=errText();let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true;}catch(e){try{const ta=h('textarea',{style:'position:fixed;left:0;top:0;opacity:0'});ta.value=t;document.body.append(ta);ta.select();ok=document.execCommand('copy');ta.remove();}catch(e2){}}
+  buzz();toast(ok?'Protokoll kopiert':'Kopieren ging nicht');}
+function errRow(){return h('button',{class:'lrow',type:'button',id:'errrow',onclick:openErrLog},h('span',{class:'li',style:'--c:#8e8e93'},ico('text')),h('span',{text:'Fehlerprotokoll'}),h('small',{class:'lv',text:ERL.l.length?plural(ERL.l.length,'Eintrag','Einträge'):'leer'}),ico('chev','chev'));}
+function openErrLog(){buzz();const el=plOpen('errpl','Fehlerprotokoll','',{cls:'errpl',onclose:()=>{if(S.view==='set')renderSet();}});el.append(h('div',{class:'plb plsc'},h('div',{class:'plin',id:'errin'})));errDraw();}
+function errDraw(){const box=$('#errin');if(!box)return;const L=ERL.l.slice().reverse();plSub(L.length?plural(L.length,'Eintrag','Einträge')+', bleibt auf diesem '+DEV:'Bleibt auf diesem '+DEV);
+  if(!L.length){box.replaceChildren(h('div',{class:'empty gls'},h('h3',{text:'Keine Fehler aufgezeichnet'}),h('p',{text:'Geht in der App etwas schief, steht es hier. Stand der App: '+appStand()+'.'})));return;}
+  box.replaceChildren(
+    h('div',{class:'row'},h('button',{class:'btn wh',type:'button',id:'errcopy',onclick:errCopy},ico('copy'),'Kopieren'),
+      h('button',{class:'btn',type:'button',id:'errclear',onclick:()=>{const old=ERL.l;ERL.l=[];errSave();buzz();errDraw();toast('Protokoll geleert','Rückgängig',()=>{ERL.l=old.concat(ERL.l).slice(-40);errSave();errDraw();if(S.view==='set'&&!PL.on)renderSet();});}},'Leeren')),
+    h('p',{class:'errn',text:'Kopiere das Protokoll und schick es mit, wenn etwas nicht geht. Stand der App: '+appStand()+'.'}),
+    ...L.map(e=>h('div',{class:'errl gls'},h('b',{text:e.m}),h('small',{text:[errWhen(e.t),ERV[e.v]?'in '+ERV[e.v]:'',e.w,e.n>1?e.n+'-mal':''].filter(Boolean).join(', ')}))));}
 /* five tabs: if a word does not fit, the words get smaller, on a very narrow screen only the symbols stay */
 /* der Schalter für die einfache Ansicht: nur auf dem iPhone (oder wenn sie an ist), das iPad zeigt immer alles */
 function liteRow(){if(!LITE&&!(isIOS&&!PAD))return null;
@@ -7315,7 +7395,7 @@ const EM=new Map(),EA=new Map();
 function emPut(id,q){if(!q||!q.length)return;let s=0;for(let i=0;i<q.length;i++)s+=q[i]*q[i];if(s>0)EM.set(id,{q,n:Math.sqrt(s),p:null});}
 function emSim(a,b){const A=a.q,B=b.q,n=Math.min(A.length,B.length);let s=0;for(let i=0;i<n;i++)s+=A[i]*B[i];return s/(a.n*b.n);}
 function emQuant(vs){const d=vs[0].length,m=new Float32Array(d);for(const v of vs)for(let i=0;i<d&&i<v.length;i++)m[i]+=v[i];let mx=0;for(let i=0;i<d;i++)mx=Math.max(mx,Math.abs(m[i]));const q=new Int8Array(d);if(mx>0)for(let i=0;i<d;i++)q[i]=Math.round(m[i]/mx*127);return q;}
-async function emLoad(){if(!DBH)return;try{const st=DBH.transaction('meta').objectStore('meta'),R=IDBKeyRange.bound('e:','e:\uffff');const [ks,vs]=await Promise.all([reqP(st.getAllKeys(R)),reqP(st.getAll(R))]);
+async function emLoad(){if(!DBH)return;try{const st=dbT('meta').objectStore('meta'),R=IDBKeyRange.bound('e:','e:\uffff');const [ks,vs]=await Promise.all([reqP(st.getAllKeys(R)),reqP(st.getAll(R))]);
   for(let i=0;i<ks.length;i++){const v=vs[i],id=String(ks[i]).slice(2);if(!v||typeof v!=='object')continue;if(v.q&&v.q.length)emPut(id,v.q instanceof Int8Array?v.q:new Int8Array(v.q));const a=cleanAI(v.a);if(a)EA.set(id,a);}}catch(e){}}
 function emSave(id,q,a){return tx(['meta'],t=>t.objectStore('meta').put({q:q||null,a},'e:'+id)).catch(()=>{});}
 /* hair colour from the middle of its brightness range, without shadows and shine */
@@ -9633,6 +9713,24 @@ async function qpPass(){
     if(ch.length)await saveMany(ch);}
   finally{QP.busy=false;}
   if(n&&S.view==='bin')renderBin();
+  vtPass();
+}
+/* videos whose preview is dark (they start black or fade in): once per video a better frame is looked for.
+   Which videos were tried is remembered on this device only, the previews are per device too */
+const VT={busy:false,n:0,done:new Set()};
+try{const a=JSON.parse(localStorage.getItem('ablage.vtf')||'[]');if(Array.isArray(a))for(const x of a)if(typeof x==='string')VT.done.add(x);}catch(e){}
+function bqLook(b64){try{const b=atob(b64);if(b.length!==108)return null;let m=0,q=0;for(let i=0;i<36;i++){const l=b.charCodeAt(i*3)*.299+b.charCodeAt(i*3+1)*.587+b.charCodeAt(i*3+2)*.114;m+=l;q+=l*l;}m/=36;return[m,Math.sqrt(Math.max(0,q/36-m*m))];}catch(e){return null;}}
+function vtDark(f){if(!isVid(f)||!f.bq||!live(f)||VT.done.has(f.id))return false;const l=bqLook(f.bq);return !!l&&(l[0]<26||(l[0]<45&&l[1]<5));}
+async function vtPass(){
+  if(VT.busy||!S.ready||!DBH)return;VT.busy=true;let n=0;
+  try{for(const f of [...S.files.values()].filter(vtDark)){
+      while(F.on||ST.on||WL.on||DU.on||PL.on||S.busy||HEAL.on||document.hidden||Date.now()-AI.lastIn<900)await sleep(1500);
+      const g=S.files.get(f.id);if(!g||!vtDark(g))continue;
+      VT.done.add(g.id);try{localStorage.setItem('ablage.vtf',JSON.stringify([...VT.done].slice(-4000)));}catch(e){}
+      let ok=false;try{ok=await healThumb(g);}catch(e){}
+      if(ok){n++;await saveFile(g);}await sleep(250);}}
+  finally{VT.busy=false;}
+  if(n){VT.n+=n;qpPass();if(!F.on&&!ST.on&&!anySheet())render();}
 }
 /* strict on purpose: only what is plainly too dark or plainly blurred */
 const QDARK=f=>!isVid(f)&&Array.isArray(f.qa)&&f.qa[1]<24&&f.qa[2]<64;
@@ -9719,7 +9817,7 @@ async function healRun(manual){
   if(HEAL.on||!S.ready||!DBH)return;HEAL.on=true;HEAL.i=0;HEAL.n=0;const res={th:0,bad:0,orph:0,dur:0};lpSync();if(manual)drawSpaceSoon();
   try{
     const ids=[...S.files.keys()],have=new Set(ids);HEAL.n=ids.length;
-    const keys=st=>reqP(DBH.transaction(st).objectStore(st).getAllKeys()).then(a=>a.map(String));
+    const keys=st=>dbRun(()=>reqP(dbT(st).objectStore(st).getAllKeys())).then(a=>a.map(String));
     const [tk,bk]=await Promise.all([keys('thumbs'),keys('blobs')]),ths=new Set(tk),bls=new Set(bk);
     /* leftovers that belong to no file any more: their room comes back; checked once more against the store itself */
     const ob=bk.filter(k=>!have.has(k)),ot=tk.filter(k=>!have.has(k));
@@ -11554,7 +11652,7 @@ async function boot(){
   if(SRVM){srvMain();return;}
   if(XTM){xTestMain();return;}
   openLock('unlock');render();
-  try{if(!window.indexedDB)throw new Error('kein Speicher');DBH=await idbOpen();}
+  try{if(!window.indexedDB)throw new Error('kein Speicher');DBH=dbBind(await idbOpen());}
   catch(e){pinReady();S.ready=true;S.note='Der Speicher auf diesem Gerät ist nicht verfügbar. Im privaten Safari-Fenster geht das nicht.';render();return;}
   try{
     /* everything the start needs is asked for at once; the answers are used in the same order as before */
@@ -11579,7 +11677,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={LITE,tnFile,TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={dbh:()=>DBH,ERL,errLog,errText,appStand,openErrLog,DBS,dbRun,dbGone,dbKill:()=>{try{DBH.close();}catch(e){}},thumbURL,TU,getAll,toggleFav,vidThumb,frameLook,vtPass,vtDark,VT,bqLook,LITE,tnFile,TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
 boot();
 }
 </script>
