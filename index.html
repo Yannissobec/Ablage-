@@ -2630,6 +2630,38 @@ html.lite #flook{display:none}
 /* Schalter in den Listenzeilen: nicht in die Breite ziehen (galt bisher nur für zwei Stellen) */
 .lrow>.tgl{flex:0 0 51px;width:51px}
 @media(orientation:landscape) and (max-height:540px){html.lite .tabs::before{width:auto;height:calc((100% - 8px)/3)}}
+/* Statistik: Rangliste mit „Warum“ */
+.stsc{margin:0 0 14px;max-width:460px}
+.strk .stli{display:grid;gap:6px}
+.strw{display:flex;gap:6px;align-items:stretch}
+.strw>.str{flex:1;min-width:0}
+.strk .stx2 small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.stwb{flex:none;min-width:68px;padding:0 12px;border:0;border-radius:18px;background:var(--srf);color:#fff;font:600 14px var(--tx)}
+.stwb[aria-expanded=true]{background:#fff;color:#000}
+.stth>.stv{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:6px;display:grid;place-items:center;background:rgba(0,0,0,.6)}
+.stth>.stv svg{width:12px;height:12px}
+.stw{padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.stwl,.stsrc{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stwr{display:grid;grid-template-columns:26px minmax(0,1fr) 64px 38px;align-items:center;gap:10px}
+.stwi{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.1);flex:none}
+.stwi svg{width:15px;height:15px}
+.stwt{display:grid;gap:1px;min-width:0}
+.stwt b{font:600 14.5px var(--tx)}
+.stwt small{font:400 12.5px/1.3 var(--tx);color:var(--mut);overflow-wrap:anywhere}
+.stwbar{height:6px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}
+.stwbar i{display:block;height:100%;border-radius:3px;background:#30d158}
+.stwr.neg .stwbar i{background:#ff453a;margin-left:auto}
+.stwp{font:700 15px var(--rd);font-variant-numeric:tabular-nums;text-align:right}
+.stwr.neg .stwp{color:#ff6961}
+.stmore{margin-top:10px;width:100%}
+.stunk{grid-template-columns:repeat(6,minmax(0,1fr))}
+.stsrc{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.stsrc li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--srf);font:500 14px var(--tx);min-width:0}
+.stsrc li span:nth-child(2){flex:1;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+.strkb{margin:0 0 10px}
+.stsrc li b{font:700 15px var(--rd);font-variant-numeric:tabular-nums}
+.stsrc li.zero{opacity:.55}
+@media (max-width:420px){.stunk{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* Fehlerprotokoll */
 .errl{display:grid;gap:5px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.06)}
 .errl b{font:600 15px/1.35 var(--tx);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
@@ -4294,8 +4326,9 @@ const F={on:false,ids:[],i:0,mode:'browse',vid:null,vurl:null,muted:false,zoom:n
 try{F.muted=sessionStorage.getItem('ablage.muted')==='1';}catch(e){}
 const curF=()=>S.files.get(F.ids[F.i]);
 const SEEN={m:new Map(),dirty:false,cur:null,since:0};
-function markSeen(id){const o=SEEN.m.get(id),n=(o?o[1]:0)+(SEEN.cur===id?0:1);SEEN.cur=id;SEEN.m.set(id,[Date.now(),Math.max(1,n)]);if(!SEEN.since)SEEN.since=Date.now();SEEN.dirty=true;}
-const seenReset=()=>{SEEN.cur=null;},seenAt=id=>{const o=SEEN.m.get(id);return o?o[0]:0;},seenN=id=>{const o=SEEN.m.get(id);return o?o[1]:0;};
+function markSeen(id){const o=SEEN.m.get(id),n=(o?o[1]:0)+(SEEN.cur===id?0:1);if(SEEN.cur!==id)WV++;SEEN.cur=id;SEEN.m.set(id,[Date.now(),Math.max(1,n)]);if(!SEEN.since)SEEN.since=Date.now();SEEN.dirty=true;}
+/* read together with what the other devices counted (OT, see Gesamtwertung) */
+const seenReset=()=>{SEEN.cur=null;},seenAt=id=>{const o=SEEN.m.get(id),x=OT.seen.get(id);return Math.max(o?o[0]:0,x?x[0]:0);},seenN=id=>{const o=SEEN.m.get(id),x=OT.seen.get(id);return (o?o[1]:0)+(x?x[1]:0);};
 function flushSeen(){if(!SEEN.dirty||!DBH)return;SEEN.dirty=false;const l=[];for(const [id,o] of SEEN.m){if(S.files.has(id))l.push([id,o[0],o[1]]);else SEEN.m.delete(id);}tx(['meta'],t=>t.objectStore('meta').put({l,since:SEEN.since},'seen')).catch(()=>{SEEN.dirty=true;});}
 /* mixed, but not purely at random: never seen first, then by how long ago it was seen, shuffled among what was seen at a
    similar time (age counts between half and full); what you just looked at always comes last */
@@ -4517,7 +4550,7 @@ function resetZoom(anim){const z=F.zoom;if(!z)return;z.s=1;z.x=0;z.y=0;applyZoom
   });
   sc.addEventListener('touchstart',e=>{
     if(e.touches.length===2){if(P)P.multi=true;const m=zoomImg(),f=curF();if(!m||!f){T=null;return;}
-      const [a,b]=e.touches;if(!F.zoom||F.zoom.m!==m)F.zoom=Object.assign({s:1,x:0,y:0},camHand(m),{m});dspFull(m,f);
+      const [a,b]=e.touches;if(!F.zoom||F.zoom.m!==m){F.zoom=Object.assign({s:1,x:0,y:0},camHand(m),{m});dwCare();}dspFull(m,f);
       T={mode:'pinch',d0:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,s0:F.zoom.s,cx:(a.clientX+b.clientX)/2,cy:(a.clientY+b.clientY)/2,x0:F.zoom.x,y0:F.zoom.y};
       sc.style.overflowY='hidden';return;}
     if(e.touches.length>2){T=null;return;}
@@ -4576,9 +4609,11 @@ async function shareIds(ids){
   const key=ids.join(',');
   if(!PREP||PREP.key!==key){const files=[];for(const id of ids){const f=S.files.get(id);if(!f)continue;const b=await getOne('blobs',id);if(b)files.push(new File([b],f.name,{type:b.type||f.mime,lastModified:f.date}));}PREP={key,files};}
   const files=PREP.files;if(!files.length)return;
-  try{if(navigator.canShare&&navigator.canShare({files})){extOpen();await navigator.share({files});S.ext=0;return;}}
+  /* shared files count for the score */
+  const cnt=()=>{for(const id of ids)dwAdd(id,6,1);};
+  try{if(navigator.canShare&&navigator.canShare({files})){extOpen();await navigator.share({files});S.ext=0;cnt();return;}}
   catch(e){S.ext=0;if(e&&e.name==='AbortError')return;if(e&&e.name==='NotAllowedError'){toast('Bereit. Tippe nochmal auf Teilen.');return;}}
-  if(files.length===1)dl(files[0],files[0].name);else dl(await buildZip(files.map(f=>({name:f.name,blob:f,mod:f.lastModified}))),'Ablage.zip');
+  if(files.length===1)dl(files[0],files[0].name);else dl(await buildZip(files.map(f=>({name:f.name,blob:f,mod:f.lastModified}))),'Ablage.zip');cnt();
 }
 function dl(blob,name){const u=URL.createObjectURL(blob);const a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);}
 
@@ -4888,7 +4923,8 @@ function film(id,eyebrow,title,fs,o){return Object.assign({id,eyebrow,title,sub:
 /* what you like: views, favourites and won duels of the files in each folder */
 function taste(L,LN){
   const sc=new Map(),n=new Map();
-  for(const f of L){const w=seenN(f.id)+(f.fav?3:0)+Math.max(0,(eloR(f.id)-1000)/60);for(const id of upIds(f,LN)){n.set(id,(n.get(id)||0)+1);if(w>0)sc.set(id,(sc.get(id)||0)+w);}}
+  const M=wert(true);
+  for(const f of L){const w=Math.max(0,M.pts.get(f.id)||0)/6;for(const id of upIds(f,LN)){n.set(id,(n.get(id)||0)+1);if(w>0)sc.set(id,(sc.get(id)||0)+w);}}
   const val=new Map();for(const [id,c] of n){const fa=fachById(id);if(!fa||fa.g||fa.auto||c<4)continue;val.set(id,(sc.get(id)||0)/Math.sqrt(c));}
   return{val,n};
 }
@@ -4923,8 +4959,8 @@ SEE.tm={see:'fy',long:'fy'};SEE.tv=null;
 try{const t=localStorage.getItem('ablage.seetab');if(SEETABS.some(x=>x[0]===t))SEE.tab=SEE.tm.see=t;const l=localStorage.getItem('ablage.ltab');if(LTABS.some(x=>x[0]===l))SEE.tm.long=l;}catch(e){}
 function seeTabSync(){const v=isLongV()?'long':'see';if(SEE.tv!==v){if(SEE.tv)SEE.tm[SEE.tv]=SEE.tab;SEE.tab=SEE.tm[v]||'fy';SEE.tv=v;}if(!seeTabsNow().some(x=>x[0]===SEE.tab))SEE.tab='fy';}
 /* the taste of everything is worked out once per change, not on every look */
-function seeG(){const k=S.ver+'|'+S.files.size+'|'+ELO.m.size+'|'+DW.m.size+'|'+(isSeeV()?S.view+SCO.sub:'');if(!SEE.G||SEE.G.k!==k)SEE.G={k,g:gusto()};return SEE.G.g;}
-function seeCtx(){const L=allLive(),LN=lineage();return{L,LN,T:taste(L,LN),G:seeG(),rank:new Map(rankIds(L).map((id,i)=>[id,i+1]))};}
+function seeG(){const k=S.ver+'|'+S.files.size+'|'+ELO.m.size+'|'+DW.m.size+'|'+OT.t+'|'+VS.rev+'|'+(isSeeV()?S.view+SCO.sub:'');if(!SEE.G||SEE.G.k!==k)SEE.G={k,g:gusto()};return SEE.G.g;}
+function seeCtx(){const L=allLive(),LN=lineage();return{L,LN,T:taste(L,LN),G:seeG(),rank:new Map(rankIds(rankAll(),true).slice(0,100).map((id,i)=>[id,i+1]))};}
 function hlFilm(L){
   const ids=[],clips=[];for(const f of L){if(!isVid(f)||!f.hl||!f.hl.length)continue;for(const t of f.hl){const d=f.dur||0;ids.push(f.id);clips.push({t0:Math.max(0,t-2.2),t1:d?Math.min(d,t+3.8):t+3.8,h:t});}}
   if(!ids.length)return null;const fs=[...new Set(ids)].map(id=>S.files.get(id));
@@ -4959,7 +4995,7 @@ function renderSee(){
   const L=S.ready?allLive():[];
   seeTabSync();const LG=S.view==='long',head=h('div',{class:'hd svhd'},h('h1',{text:LG?'Long':'Short'}),h('span',{class:'sp'}),
     L.length?h('button',{class:'cb gls',type:'button',id:'surp','aria-label':'Überrasch mich',onclick:playSurprise},ico('dice')):null,
-    L.length&&!LG?h('button',{class:'cb gls',type:'button',id:'statb','aria-label':'Statistik',onclick:()=>{SEE.sub='stats';window.scrollTo(0,0);renderSee();}},ico('chart')):null);
+    L.length?h('button',{class:'cb gls',type:'button',id:'statb','aria-label':'Statistik',onclick:()=>{SEE.sub='stats';window.scrollTo(0,0);renderSee();}},ico('chart')):null);
   const lsw=LG?h('div',{class:'stseg lsub',role:'radiogroup','aria-label':'Länge'},...[['all','Über 1 Min.'],['lang','1–5 Min.'],['film','Über 5 Min.']].map(([k,t])=>h('button',{type:'button',role:'radio','data-l':k,'aria-checked':SCO.sub===k?'true':'false',onclick:()=>{if(SCO.sub===k)return;SCO.sub=k;try{localStorage.setItem('ablage.lsub',k);}catch(e){}seeScope();buzz();window.scrollTo(0,0);renderSee();}},t))):null;
   if(!L.length){setAmb(null);if(LG&&S.ready&&liveAll().length){box.replaceChildren(head,lsw,h('div',{class:'empty gls'},h('h3',{text:SCO.sub==='film'?'Noch keine Videos über 5 Minuten':SCO.sub==='lang'?'Noch keine Videos von 1 bis 5 Minuten':'Noch keine Videos über 1 Minute'}),h('p',{text:'Hier landen Videos ab einer Minute: bis fünf Minuten unter „1–5 Min.“, alles darüber unter „Über 5 Min.“. Kürzeres findest du in Short.'})));return;}
     const onlyLong=LITE&&S.ready&&liveAll().length>0;
@@ -4994,16 +5030,18 @@ function seeColDone(){if(!isSeeV()||SEE.sub||SEE.tab!=='art')return;const b=$('#
 /* ---------- Für dich: ein Feed, der mitlernt ---------- */
 const FY={b:new Map(),G:null,last:null,lt:0,shown:new Set()};
 try{const o=JSON.parse(localStorage.getItem('ablage.fyb')||'null');if(o&&Array.isArray(o.b)){const k=Math.pow(.92,Math.max(0,(Date.now()-(+o.t||0))/864e5));for(const [x,v] of o.b)if(typeof x==='string'&&isFinite(v)&&Math.abs(v*k)>.02)FY.b.set(x,v*k);}}catch(e){}
+/* what „Mehr davon“ and „Weniger davon“ taught, together with the other devices */
+let FYV=0;const fyB=k=>(FY.b.get(k)||0)+(OT.fyb.get(k)||0);
 const fySave=()=>{try{localStorage.setItem('ablage.fyb',JSON.stringify({t:Date.now(),b:[...FY.b].filter(x=>Math.abs(x[1])>.02).slice(-400).map(([k,v])=>[k,Math.round(v*100)/100])}));}catch(e){}};
 const fyW=k=>k[0]==='t'||k[0]==='o'?.35:k[0]==='c'?.5:1;
 const fyFeats=(f,G)=>(G&&G.fs.get(f.id))||featsOf(f,lineage());
-function fyScore(f,G){let s=(G.like.get(f.id)||0)-G.mean;for(const k of fyFeats(f,G))s+=(FY.b.get(k)||0)*fyW(k);if(!seenN(f.id))s+=.35;s+=fyClipZ(f)*.45;return s;}
+function fyScore(f,G){let s=(G.like.get(f.id)||0)-G.mean;for(const k of fyFeats(f,G))s+=fyB(k)*fyW(k);if(!seenN(f.id))s+=.35;s+=fyClipZ(f)*.45;return s;}
 /* by chance, weighted by what you like: the more you like it, the likelier, but never certain */
 function fyPick(n,G,skip){
   const out=[];for(const f of G.L){if(skip.has(f.id)||!S.files.has(f.id)||!live(f))continue;const w=Math.exp(Math.max(-3,Math.min(3,fyScore(f,G)))*1.1);out.push([f,-Math.log(Math.random()||1e-9)/w]);}
   out.sort((a,b)=>a[1]-b[1]);return out.slice(0,n).map(x=>x[0]);
 }
-function fyNudge(f,d){const G=FY.G||seeG();for(const k of fyFeats(f,G))FY.b.set(k,Math.max(-2.5,Math.min(2.5,(FY.b.get(k)||0)+d*fyW(k))));fySave();}
+function fyNudge(f,d){const G=FY.G||seeG();for(const k of fyFeats(f,G))FY.b.set(k,Math.max(-2.5,Math.min(2.5,(FY.b.get(k)||0)+d*fyW(k))));FYV++;fySave();}
 function fySimilar(f,n,ex){
   const L=allLive().filter(g=>g.id!==f.id&&!ex.has(g.id)),LN=lineage();let out=knn(f.id,L,n*2,.55).map(x=>x[0]);
   if(out.length<n){const mine=new Set(featsOf(f,LN).filter(k=>k[0]!=='t'&&k[0]!=='o'));if(mine.size){const sc=L.filter(g=>!out.includes(g)).map(g=>{let s=0;for(const k of featsOf(g,LN))if(mine.has(k))s++;return[g,s/mine.size+Math.random()*.2];}).filter(x=>x[1]>.35).sort((a,b)=>b[1]-a[1]);out=out.concat(sc.map(x=>x[0]));}}
@@ -5034,7 +5072,7 @@ function fyLess(f){
   setTimeout(()=>feedStep(1),140);
 }
 function fyMore(f){
-  if(!f||!F.on)return;fyNudge(f,.6);buzz();const sc=$('#fsc'),sims=fySimilar(f,3,new Set([...F.ids.slice(0,F.i+1),...FY.shown]));let at=F.i+1;
+  if(!f||!F.on)return;fyNudge(f,.6);dwAdd(f.id,5,1);buzz();const sc=$('#fsc'),sims=fySimilar(f,3,new Set([...F.ids.slice(0,F.i+1),...FY.shown]));let at=F.i+1;
   for(const g of sims){const old=F.ids.indexOf(g.id,F.i+1);if(old>=0){const el=sc.children[old];if(el){clearSlide(el);el.remove();}F.ids.splice(old,1);}
     F.ids.splice(at,0,g.id);sc.insertBefore(h('div',{class:'sl'}),sc.children[at]||null);at++;}
   [...sc.children].forEach((x,j)=>{x.dataset.k=String(j);});fillAround(F.i);warmAround(F.i);overlay();
@@ -5045,7 +5083,7 @@ function fyMore(f){
 function postWhy(f,G,rank){
   if(f.fav)return 'Dein Favorit';
   const r=rank.get(f.id);if(r&&r<=10)return 'Platz '+r+' in deinem Ranking';
-  let best=null,bv=.05;for(const k of fyFeats(f,G)){if(k[0]==='t'||k[0]==='o')continue;const v=(G.aff.get(k)||0)+(FY.b.get(k)||0)*.3;if(v>bv&&featLabel(k)){bv=v;best=k;}}
+  let best=null,bv=.05;for(const k of fyFeats(f,G)){if(k[0]==='t'||k[0]==='o')continue;const v=(G.aff.get(k)||0)+fyB(k)*.3;if(v>bv&&featLabel(k)){bv=v;best=k;}}
   if(best){const l=featLabel(best);return 'Weil du '+(/^(Viel|Ohne) /.test(l)?l[0].toLowerCase()+l.slice(1):l)+' magst';}
   return seenN(f.id)?'Neu gemischt für dich':'Noch nie angesehen';
 }
@@ -5074,7 +5112,7 @@ function postEl(f,C){
 function postFav(art,f){const b=art.querySelector('.svpb button');if(!b)return;b.replaceChildren(ico(f.fav?'heartf':'heart'));b.classList.toggle('on',!!f.fav);b.setAttribute('aria-pressed',f.fav?'true':'false');b.setAttribute('aria-label',f.fav?'Kein Favorit mehr':'Favorit');}
 function postOpen(id){const P=SEE.posts;if(!P)return;const i=Math.max(0,P.ids.indexOf(id));FY.G=gusto();FY.shown=new Set(P.ids.slice(0,i+1));FY.last=null;openFeed(P.ids.slice(i,i+5),0,'fy');}
 function postMore(art,f){
-  fyNudge(f,.6);buzz();const P=SEE.posts;if(!P)return;const sims=fySimilar(f,3,new Set(P.ids));if(!sims.length){toast('Gemerkt: mehr davon');return;}
+  fyNudge(f,.6);dwAdd(f.id,5,1);buzz();const P=SEE.posts;if(!P)return;const sims=fySimilar(f,3,new Set(P.ids));if(!sims.length){toast('Gemerkt: mehr davon');return;}
   const C=seeCtx(),i=P.ids.indexOf(f.id);P.ids.splice(i+1,0,...sims.map(g=>g.id));let after=art;
   for(const g of sims){const el=postEl(g,C);el.classList.add('flash');after.after(el);after=el;if(isVid(g)&&SEE.pio)SEE.pio.observe(el);}
   toast('Mehr davon: '+plural(sims.length,'Beitrag','Beiträge')+' darunter');
@@ -5215,13 +5253,13 @@ function seePlay(C){
   const {L}=C,rk=rankIds(L);
   if(isLongV()){const V=L.filter(isVid);return [h('div',{class:'svfs'},
     card('duelb','duel','Duell',L.length>=2?duelSub():'Dafür brauchst du zwei Videos',L.length>=2,()=>openDuel(),covEl(rk.length?rk:mixIds(L.map(f=>f.id)),'strip'),{wide:true,full:true}),
-    card('hitb','trophy','Hitparade',rk.length>=3?'Deine Top '+Math.min(10,rk.length)+' als Countdown':'Erst ein paar Duelle spielen',rk.length>=3,()=>{const s=hitFilm(allLive());if(s)openStory(s,[s]);},null,{g:grd('#ff9f0a','#9a3412')}),
+    card('hitb','trophy','Hitparade',rk.length>=3?'Deine Top '+Math.min(10,rk.length)+' als Countdown':'Erst etwas ansehen oder Duelle spielen',rk.length>=3,()=>{const s=hitFilm(allLive());if(s)openStory(s,[s]);},null,{g:grd('#ff9f0a','#9a3412')}),
     card('wheelb','wheel','Glücksrad','Alle Videos dieser Länge auf dem Rad, wo es hält, läuft es',V.length>=2,openWheel,null,{g:grd('#bf5af2','#3730a3')}),
     card('rkb','bolt','Reaktion','Das Video stoppt, tipp schnell, sonst ist es weg',V.length>0,openReact,covEl(mixIds(V.map(f=>f.id)),'one'),{wide:true,g:grd('#ffd60a','#2e2702')}))];}
   return [h('div',{class:'svfs'},
     card('duelb','duel','Duell',L.length>=2?duelSub():'Dafür brauchst du zwei Dateien',L.length>=2,()=>openDuel(),covEl(rk.length?rk:mixIds(L.map(f=>f.id)),'strip'),{wide:true,full:true}),
     card('bsb','flame','Aufgabe oder Strafe','Schaffst du sie nicht, gibt es eine Strafe',L.length>=4,openStrafe,null,{wide:true,g:grd('#ff375f','#4c0519')}),
-    card('hitb','trophy','Hitparade',rk.length>=3?'Deine Top '+Math.min(10,rk.length)+' als Countdown':'Erst ein paar Duelle spielen',rk.length>=3,()=>{const s=hitFilm(allLive());if(s)openStory(s,[s]);},null,{g:grd('#ff9f0a','#9a3412')}),
+    card('hitb','trophy','Hitparade',rk.length>=3?'Deine Top '+Math.min(10,rk.length)+' als Countdown':'Erst etwas ansehen oder Duelle spielen',rk.length>=3,()=>{const s=hitFilm(allLive());if(s)openStory(s,[s]);},null,{g:grd('#ff9f0a','#9a3412')}),
     card('wheelb','wheel','Glücksrad','Drehen, wo es hält, läuft ein Film',L.length>=2,openWheel,null,{g:grd('#bf5af2','#3730a3')}),
     card('bingob','bingo','Bingo',bgSub(),L.length>=2,openBingo,null,{g:grd('#30d158','#115e59'),extra:bgMini()}),
     card('scratchb','ticket','Rubbellos','Freirubbeln, meistens ein Favorit',L.length>0,openScratch,null,{g:grd('#ffd60a','#a16207')}),
@@ -5321,18 +5359,36 @@ function mxDraw(){
 function mxDel(id){const i=S.mixes.findIndex(x=>x.id===id);if(i<0)return;const x=S.mixes[i];S.mixes.splice(i,1);if(MX.edit===id)MX.edit=null;saveFolders();buzz();mxDraw();if(isSeeV())renderSee();else if(S.view==='fach')renderFach();
   toast('„'+x.name+'“ gelöscht','Rückgängig',()=>{S.mixes.splice(Math.min(i,S.mixes.length),0,x);saveFolders();mxDraw();if(isSeeV())renderSee();else if(S.view==='fach')renderFach();});}
 
-/* ---------- Geschmack: was du magst, gelernt aus Favoriten, Duellen und wie lange du hinsiehst ---------- */
-/* per file: seconds looked at, times opened, quickly swiped away, long looks, taken out of the album */
-const DW={m:new Map(),cur:null,t0:0,dirty:false};
-function dwStart(id){dwEnd();DW.cur=id;DW.t0=performance.now();}
+/* ---------- Geschmack: was du magst, gelernt aus allem, was du in der App tust ---------- */
+/* per file: seconds looked at, times opened, quickly swiped away, long looks, „Weniger davon“, „Mehr davon“, shared, played to the end,
+   looked at closely (zoomed in, looped, slowed down, picked in the time auction) */
+const DW={m:new Map(),cur:null,t0:0,dirty:false,pas:'',care:null},DWN=9,DWZ=Object.freeze([0,0,0,0,0,0,0,0,0]);
+/* counts every change to what the app knows about your taste: the score is worked out again when it moved */
+let WV=0;
+/* what the other devices recorded: iPhone and iPad count together. It stays apart from this device's own numbers
+   and is only added when reading (elo: points away from 1000, duels, wins; dw as above; seen: last time, how often) */
+const OT={elo:new Map(),dw:new Map(),seen:new Map(),fyb:new Map(),devs:[],t:0};
+function dwGet(id){let e=DW.m.get(id);if(!e){e=[0,0,0,0,0,0,0,0,0];DW.m.set(id,e);}while(e.length<DWN)e.push(0);return e;}
+const dwOf=id=>{const e=DW.m.get(id),x=OT.dw.get(id);if(!x)return e||DWZ;if(!e)return x;const o=[];for(let i=0;i<DWN;i++)o.push((e[i]||0)+(x[i]||0));return o;};
+/* how long you look only says something where you set the pace yourself. Not while sorting, in the bin or while the app directs
+   (there nothing is counted); in a time mix the app moves on by itself, there only a quick swipe away counts */
+function dwStart(id){dwEnd();DW.cur=id;DW.t0=performance.now();DW.care=null;DW.pas=!F.on?'':F.ses||F.mode==='sort'||F.mode==='trash'?'skip':F.mode==='mix'?'quick':'';}
 function dwEnd(){
   const id=DW.cur;if(!id)return;DW.cur=null;const f=S.files.get(id);if(!f)return;
-  const ms=performance.now()-DW.t0,d=isVid(f)&&f.dur>0?f.dur*1000:0,e=DW.m.get(id)||[0,0,0,0,0];
+  const ms=performance.now()-DW.t0,d=isVid(f)&&f.dur>0?f.dur*1000:0;
+  if(DW.pas==='skip'||(DW.pas==='quick'&&ms>=1300))return;
+  const e=dwGet(id);
   e[0]=Math.round((e[0]+Math.min(ms,d?d*2:30000)/1000)*10)/10;e[1]++;
   if(ms<1300)e[2]++;else if(d?ms>=Math.min(d*.7,45000):ms>=6500)e[3]++;
-  DW.m.set(id,e);DW.dirty=true;
+  /* a video that ran to its end: once per full run, at most three per look */
+  if(d&&ms>=d*.92)e[7]+=Math.min(3,Math.max(1,Math.round(ms/d)));
+  DW.dirty=true;WV++;
 }
-function dwNo(id,d){const e=DW.m.get(id)||[0,0,0,0,0];e[4]=Math.max(0,e[4]+d);DW.m.set(id,e);DW.dirty=true;flushDw();}
+function dwNo(id,d){const e=dwGet(id);e[4]=Math.max(0,e[4]+d);DW.dirty=true;WV++;flushDw();}
+/* field 5: „Mehr davon“, field 6: shared, field 8: looked at closely */
+function dwAdd(id,i,d){if(!S.files.has(id))return;const e=dwGet(id);e[i]=Math.max(0,e[i]+d);DW.dirty=true;WV++;flushDw();}
+/* zoomed in, looped or slowed down: once per look */
+function dwCare(){const id=DW.cur;if(!id||DW.care===id||DW.pas==='skip')return;DW.care=id;dwAdd(id,8,1);}
 function flushDw(){if(!DW.dirty||!DBH)return;DW.dirty=false;const l=[];for(const [id,e] of DW.m){if(S.files.has(id))l.push([id,...e]);else DW.m.delete(id);}tx(['meta'],t=>t.objectStore('meta').put({l},'dwell')).catch(()=>{DW.dirty=true;});}
 const COLW={rot:'Viel Rot',warm:'Warme Farben',gelb:'Viel Gelb',gruen:'Viel Grün',blau:'Viel Blau',lila:'Viel Lila',rosa:'Viel Rosa',hell:'Hell',dunkel:'Dunkel'};
 /* what a file is: its folders, performers, main colour, photo or video, upright or wide */
@@ -5358,29 +5414,140 @@ function featMark(k){
   if(k.startsWith('t:')||k.startsWith('o:'))return h('span',{class:'gic'},ico(k==='t:v'?'film':k==='t:b'?'photo':k==='o:h'?'phone':'expand'));
   const fa=fachById(k),yn=fa&&IVYN.has(norm(fa.name)),P=yn&&fa.p&&fachById(fa.p);return h('span',{class:'gic',text:(P||fa||{}).emoji||'📁'});
 }
-/* a score for every file: what you showed directly, and what files like it say about the rest */
-function gusto(){
-  const L=allLive(),LN=lineage(),own=new Map(),ev=new Map(),fs=new Map();let lng=0,no=0,fav=0,games=0;
-  for(const [id,x] of ELO.m)if(!id.startsWith('p:')&&S.files.has(id))games+=x[1];
+/* ---------- Gesamtwertung: eine Wertung für jede Datei, aus allem, was du tust, in Punkten je Quelle ----------
+   Direkt: Duelle, Herz, wie oft und wie lange angesehen, weggewischt, ganz geschaut, gemerkte Momente, Mehr und Weniger davon,
+   geteilt, Bewertung, behalten. Dazu „Ähnliches“: was Dateien mit denselben Ordnern, Darstellern, Farben und mit ähnlichem
+   Aussehen bei dir bekommen. Je mehr die App über eine Datei selbst weiß, desto weniger zählt das Ähnliche.
+   Gerechnet wird über alle Dateien (Short und Long zusammen) und mit dem, was die anderen Geräte gezählt haben. */
+/* the sources in the order they are listed: key, name, symbol */
+const WQ=[['duel','Duelle','duel'],['fav','Herz','heartf'],['seen','Oft angesehen','eye'],['long','Lange angesehen','clock'],['full','Ganz geschaut','repeat'],['hl','Gemerkte Momente','flag'],['care','Genau hingesehen','focus'],['more','Mehr davon','sparkle'],['share','Geteilt','share'],['rate','Bewertung','star'],['keep','Behalten','check'],['sim','Ähnliches','copy'],['quick','Weggewischt','skip'],['less','Weniger davon','eyeoff']];
+const WERT={k:'',M:null,gk:'',G:null},WU=16;
+/* a folder „Bewertung“ with numbers below it: the lowest number gives -25, the highest +25 */
+function wertRate(){const ks=rateKids().map(k=>[k.id,parseFloat(k.name)]).filter(x=>isFinite(x[1]));if(ks.length<2)return null;
+  let lo=Infinity,hi=-Infinity;for(const x of ks){lo=Math.min(lo,x[1]);hi=Math.max(hi,x[1]);}if(hi<=lo)return null;return new Map(ks.map(([id,v])=>[id,((v-lo)/(hi-lo)-.5)*50]));}
+/* what you showed about one file yourself: points per source, and how much the app knows about it (ev) */
+function wertParts(f,RT){
+  /* looks that ended with a quick swipe away do not count as looked at */
+  const e=dwOf(f.id),g=eloG(f.id),n=e[1],v=Math.max(0,Math.max(seenN(f.id),n)-e[2]),P={};let ev=0;
+  if(g){P.duel=12*Math.max(-2.5,Math.min(2.5,(eloR(f.id)-1000)/100))*g/(g+1.5);ev+=Math.min(3,g*.5);}
+  if(f.fav){P.fav=25;ev+=2;}
+  if(v>1){P.seen=Math.min(12,5*Math.log2(v));ev+=.3;}
+  if(n){if(e[3])P.long=14*e[3]/(n+1.5);if(e[2])P.quick=-12*e[2]/(n+1.5);ev+=Math.min(2,n*.35);}
+  if(e[7]){P.full=Math.min(10,4*Math.log2(1+e[7]));ev+=.5;}
+  const hl=f.hl?f.hl.length:0;if(hl){P.hl=Math.min(18,8*hl);ev+=1.5;}
+  if(e[5]){P.more=Math.min(20,10*e[5]);ev+=2;}
+  if(e[4]){P.less=-Math.min(32,16*e[4]);ev+=2*e[4];}
+  if(e[6]){P.share=Math.min(12,8*e[6]);ev+=1;}
+  if(e[8]){P.care=Math.min(9,4*Math.log2(1+e[8]));ev+=.7;}
+  if(RT){let r=null;for(const id of f.folders){const x=RT.get(id);if(x!==undefined&&(r===null||x>r))r=x;}if(r!==null){P.rate=r;ev+=3;}}
+  if(f.kept){P.keep=3;ev+=.3;}
+  let own=0;for(const k in P)own+=P[k];
+  return{P,ev,own};
+}
+const wertWf=k=>k[0]==='t'||k[0]==='o'?.4:k[0]==='c'?.6:1;
+/* soft: where a list is only drawn (the page of an area, the next pair of a duel) a score up to twenty seconds old will do,
+   as long as no file changed; the statistics and every number shown are always worked out afresh */
+function wert(soft){
+  const key=S.ver+'|'+WV+'|'+VS.rev+'|'+S.files.size+'|'+OT.t+'|'+FYV,sv=S.ver+'|'+S.files.size+'|'+OT.t;
+  if(WERT.M&&(WERT.k===key||(soft===true&&WERT.sv===sv&&Date.now()-WERT.at<20000)))return WERT.M;
+  const L=liveAll(),LN=lineage(),RT=wertRate(),parts=new Map(),own=new Map(),ev=new Map(),fs=new Map();
+  const sig={fav:0,duels:0,long:0,quick:0,no:0,more:0,hl:0,share:0,full:0,care:0,views:0,sec:0,n:0};let games=0;
   for(const f of L){
-    const e=DW.m.get(f.id)||[0,0,0,0,0],g=eloG(f.id),v=Math.max(seenN(f.id),e[1]);let s=0,w=0;
-    if(f.fav){s+=1.6;w+=2;fav++;}
-    if(g){s+=Math.max(-2,Math.min(2,(eloR(f.id)-1000)/170))*g/(g+2);w+=Math.min(3,g*.5);}
-    if(e[1]){s+=(e[3]-e[2]*.7)/(e[1]+1)*1.4;w+=Math.min(2,e[1]*.35);lng+=e[3];}
-    if(v>1){s+=Math.min(.6,Math.log(v)*.2);w+=.3;}
-    if(e[4]){s-=1.6*e[4];w+=2*e[4];no+=e[4];}
-    own.set(f.id,Math.max(-2.5,Math.min(3,s)));ev.set(f.id,w);fs.set(f.id,featsOf(f,LN));
+    const x=wertParts(f,RT),e=dwOf(f.id);parts.set(f.id,x.P);own.set(f.id,x.own);ev.set(f.id,x.ev);fs.set(f.id,featsOf(f,LN));
+    games+=eloG(f.id);if(f.fav)sig.fav++;sig.long+=e[3];sig.quick+=e[2];sig.no+=e[4];sig.more+=e[5];sig.share+=e[6];sig.full+=e[7];sig.care+=e[8];sig.sec+=e[0];sig.views+=Math.max(seenN(f.id),e[1]);if(f.hl)sig.hl+=f.hl.length;
   }
-  /* each folder, performer, colour and format: how much more you like its files than the rest */
-  const sum=new Map(),wt=new Map(),cnt=new Map();let S0=0,W0=0;
-  for(const f of L){const w=Math.min(3,ev.get(f.id)),s=own.get(f.id);S0+=s*w;W0+=w;
-    for(const k of fs.get(f.id)){cnt.set(k,(cnt.get(k)||0)+1);if(w){sum.set(k,(sum.get(k)||0)+s*w);wt.set(k,(wt.get(k)||0)+w);}}}
+  sig.duels=Math.round(games/2);sig.n=sig.fav+sig.duels+sig.long+sig.no+sig.more+sig.hl+sig.share+sig.full+sig.care;
+  /* each folder, performer, colour and format: how much more you like its files than the rest (in the unit the rest of the app uses) */
+  const sum=new Map(),wt=new Map();let S0=0,W0=0;
+  for(const f of L){const w=Math.min(3,ev.get(f.id));if(!w)continue;const u=Math.max(-2.5,Math.min(3,own.get(f.id)/WU));S0+=u*w;W0+=w;
+    for(const k of fs.get(f.id)){sum.set(k,(sum.get(k)||0)+u*w);wt.set(k,(wt.get(k)||0)+w);}}
   const mean=W0?S0/W0:0,aff=new Map();for(const [k,w] of wt)if(w>=1.5)aff.set(k,(sum.get(k)-mean*w)/(w+2.5));
-  const wf=k=>k[0]==='t'||k[0]==='o'?.4:k[0]==='c'?.6:1,like=new Map(),pred=new Map();
-  for(const f of L){let a=0,b=0;for(const k of fs.get(f.id)){const x=aff.get(k);if(x===undefined)continue;a+=x*wf(k);b+=wf(k);}
-    const p=mean+(b?a/(b+.8):0),w=ev.get(f.id);pred.set(f.id,p);like.set(f.id,w?(own.get(f.id)*w+p*1.5)/(w+1.5):p);}
-  const duels=Math.round(games/2);
-  return{L,LN,own,ev,fs,aff,cnt,like,pred,mean,sig:{fav,duels,long:lng,no,n:fav+duels+lng+no}};
+  /* duels between performers: who is ahead there pulls his or her files along */
+  for(const p of S.prof){const k='p:'+p.id,g=eloG(k);if(g>=2)aff.set(k,(aff.get(k)||0)+.35*Math.max(-2.5,Math.min(2.5,(eloR(k)-1000)/100))*g/(g+1.5));}
+  const pts=new Map(),like=new Map(),pred=new Map(),ownU=new Map(),simRaw=new Map();
+  for(const f of L){let a=0,b=0,fa=0,fb=0;
+    for(const k of fs.get(f.id)){const w=wertWf(k),x=aff.get(k);if(x!==undefined){a+=x*w;b+=w;}const y=fyB(k);if(y)fa+=y*fyW(k);fb+=fyW(k);}
+    const raw=Math.max(-15,Math.min(15,(b?a/(b+.8):0)*WU*.5+(fb?10*fa/fb:0)+8*(VS.m.get(f.id)||0))),e=ev.get(f.id),sim=raw/(1+e/2),o=own.get(f.id);
+    if(Math.abs(sim)>=.5)parts.get(f.id).sim=sim;simRaw.set(f.id,raw);
+    const t=o+(Math.abs(sim)>=.5?sim:0);pts.set(f.id,t);like.set(f.id,t/WU);ownU.set(f.id,o/WU);pred.set(f.id,mean+raw/WU);
+  }
+  /* the ranking: everything with at least one point, the best first; with the same points what the app knows more about */
+  const order=L.filter(f=>pts.get(f.id)>=1).sort((x,y)=>pts.get(y.id)-pts.get(x.id)||ev.get(y.id)-ev.get(x.id)||(y.added||0)-(x.added||0)).map(f=>f.id),rank=new Map(order.map((id,i)=>[id,i+1]));
+  WERT.k=key;WERT.sv=sv;WERT.at=Date.now();WERT.G=null;
+  return WERT.M={L,LN,parts,own,ownU,ev,fs,aff,mean,pts,like,pred,simRaw,order,rank,sig,RT};
+}
+/* the points of one file as they are shown: the sum of the rounded sources, so the list below adds up */
+function wertPts(id){const P=wert().parts.get(id);if(!P)return 0;let t=0;for(const k in P)t+=Math.round(P[k]);return t;}
+const wertSign=n=>(n>0?'+':n<0?'−':'±')+Math.abs(n);
+/* why a file stands where it stands: every source with its points and what is behind it, the biggest first */
+function wertWhy(f){
+  const M=wert(),P=M.parts.get(f.id)||{},e=dwOf(f.id),v=Math.max(0,Math.max(seenN(f.id),e[1])-e[2]),out=[];
+  const fact={
+    duel:()=>eloW(f.id)+' von '+plural(eloG(f.id),'Duell','Duellen')+' gewonnen',
+    fav:()=>'als Favorit markiert',
+    seen:()=>v+'× angesehen',
+    long:()=>e[3]+'× lange hingesehen'+(e[0]>=60?', zusammen '+wertTime(e[0]):''),
+    quick:()=>e[2]+'× schnell weggewischt',
+    full:()=>e[7]+'× bis zum Ende gelaufen',
+    hl:()=>plural(f.hl?f.hl.length:0,'Moment','Momente')+' gemerkt',
+    more:()=>e[5]+'× angetippt',
+    less:()=>e[4]+'× angetippt',
+    share:()=>e[6]+'× über Teilen verschickt',
+    care:()=>e[8]+'× vergrößert, wiederholt, verlangsamt oder in der Zeit-Auktion gewählt',
+    rate:()=>{const k=rateKids().find(k=>f.folders.includes(k.id));return k?'Bewertung '+k.name:'bewertet';},
+    keep:()=>'beim Ausmisten behalten',
+    sim:()=>{const up=P.sim>0,ks=[];for(const k of M.fs.get(f.id)||[]){if(k[0]==='t'||k[0]==='o')continue;const x=(M.aff.get(k)||0)+fyB(k)*.3;if((up?x>.04:x<-.04)&&featLabel(k))ks.push([k,x]);}
+      ks.sort((a,b)=>up?b[1]-a[1]:a[1]-b[1]);const t=ks.slice(0,3).map(x=>featLabel(x[0])),vs=VS.m.get(f.id)||0,look=up?vs>.25:vs<-.25;
+      return (up?'ähnlich wie das, was du magst':'ähnlich wie das, was du weniger magst')+(t.length?': '+t.join(', '):'')+(look?(t.length?', auch':':')+' vom Aussehen':'');}
+  };
+  for(const [k,name,ic] of WQ){const p=P[k];if(p===undefined)continue;const r=Math.round(p);if(!r&&k!=='fav')continue;out.push({k,name,ic,pts:r,fact:fact[k]()});}
+  return out.sort((a,b)=>Math.abs(b.pts)-Math.abs(a.pts));
+}
+const wertTime=s=>s<90?Math.round(s)+' Sek.':s<5400?Math.round(s/60)+' Min.':(Math.round(s/360)/10).toLocaleString('de-DE')+' Std.';
+/* the short line under a file: the three biggest sources */
+function wertLine(f,n){const w=wertWhy(f);return w.length?w.slice(0,n||3).map(x=>x.name+' '+wertSign(x.pts)).join(', '):'Noch keine Punkte';}
+
+/* ---------- Ähnlich nach Aussehen: wie sehr ein Bild denen gleicht, die du magst, und denen, die du nicht magst.
+   Rechnet im Hintergrund, in kleinen Stücken; das Ergebnis fließt bei „Ähnliches“ ein ---------- */
+const VS={m:new Map(),sig:'',busy:false,rev:0,tm:0,src:'',tv:-1,es:''};
+const vsVec=(id,src)=>src==='ce'?ceOf(id):(EM.get(id)||null),vsDot=(a,b,src)=>src==='ce'?ceDot(a,b):emSim(a,b);
+function vsKick(ms){clearTimeout(VS.tm);VS.tm=setTimeout(vsRun,ms==null?4000:ms);}
+async function vsRun(){
+  if(VS.busy||!S.ready)return;
+  if(document.hidden||F.on||ST.on||DU.on||PL.on||S.busy){vsKick(8000);return;}
+  const M=wert(),L=M.L;if(L.length<12)return;
+  let nc=0,ne=0;for(const f of L){if(EM.has(f.id))ne++;const a=EA.get(f.id);if(a&&typeof a.ce==='string')nc++;}
+  const src=nc>=8&&nc>=ne*.6?'ce':ne>=8?'em':'',clear=()=>{if(VS.m.size){VS.m=new Map();VS.rev++;}};
+  if(!src){VS.sig='';clear();return;}
+  const W=L.filter(f=>vsVec(f.id,src)),pos=W.filter(f=>M.own.get(f.id)>=12).sort((a,b)=>M.own.get(b.id)-M.own.get(a.id)).slice(0,48),
+    neg=W.filter(f=>M.own.get(f.id)<=-8).sort((a,b)=>M.own.get(a.id)-M.own.get(b.id)).slice(0,24);
+  const sig=src+'|'+W.length+'|'+pos.map(f=>f.id).join(',')+'|'+neg.map(f=>f.id).join(',');
+  if(sig===VS.sig)return;
+  if(pos.length<3){VS.sig=sig;clear();return;}
+  VS.busy=true;
+  try{
+    const PV=pos.map(f=>[f.id,vsVec(f.id,src)]),NV=neg.length>=3?neg.map(f=>[f.id,vsVec(f.id,src)]):[],raw=new Map();
+    /* the mean of the three closest ones */
+    const near=(id,v,A)=>{let a=-9,b=-9,c=-9,n=0;for(const [o,p] of A){if(o===id)continue;const d=vsDot(v,p,src);n++;if(d>a){c=b;b=a;a=d;}else if(d>b){c=b;b=d;}else if(d>c)c=d;}return n>=3?(a+b+c)/3:n===2?(a+b)/2:n?a:0;};
+    let i=0,t0=performance.now();
+    for(const f of W){const v=vsVec(f.id,src);raw.set(f.id,near(f.id,v,PV)-(NV.length?near(f.id,v,NV)*.6:0));
+      if(++i%25===0&&performance.now()-t0>10){await sleep(0);while(F.on||DU.on||ST.on)await sleep(1500);t0=performance.now();}}
+    let a=0,b=0,n=0;for(const x of raw.values()){a+=x;b+=x*x;n++;}const mu=n?a/n:0,sd=Math.sqrt(Math.max(1e-6,n?b/n-mu*mu:1)),m=new Map();
+    for(const [id,x] of raw)m.set(id,Math.max(-1,Math.min(1,(x-mu)/sd/2)));
+    VS.m=m;VS.sig=sig;VS.src=src;VS.rev++;
+  }catch(e){}
+  finally{VS.busy=false;}
+}
+/* looks every now and then whether something changed that the look-alikes depend on */
+setInterval(()=>{if(!S.ready||VS.busy)return;const es=EM.size+':'+EA.size;if(WV!==VS.tv||es!==VS.es){VS.tv=WV;VS.es=es;vsKick(3000);}},20000);
+
+/* the taste as the rest of the app reads it: the list of the area you are in, the scores from the whole */
+function gusto(Lx){
+  const M=wert(!Lx),L=Lx||allLive(),gk=(isSeeV()?S.view+SCO.sub:'')+'|'+L.length;
+  if(!Lx&&WERT.G&&WERT.gk===gk)return WERT.G;
+  const cnt=new Map();for(const f of L)for(const k of M.fs.get(f.id)||[])cnt.set(k,(cnt.get(k)||0)+1);
+  const G={L,LN:M.LN,own:M.ownU,ev:M.ev,fs:M.fs,aff:M.aff,cnt,like:M.like,pred:M.pred,mean:M.mean,sig:M.sig};
+  if(!Lx){WERT.gk=gk;WERT.G=G;}return G;
 }
 /* what stands out, for you or against: only what not nearly every file has */
 function gTop(G,sign,n){const all=G.L.length;return [...G.aff.entries()].filter(([k,v])=>(sign>0?v>.03:v<-.05)&&featLabel(k)&&(G.cnt.get(k)||0)<all*.9).sort((a,b)=>sign>0?b[1]-a[1]:a[1]-b[1]).slice(0,n);}
@@ -5389,23 +5556,30 @@ const cntAnd=fs=>{const v=fs.filter(isVid).length,p=fs.length-v;return [p?plural
 /* ---------- Duell: zwei auf einmal, du tippst an, was dir besser gefällt; klassisch, als Turnier oder als König ---------- */
 const ELO={m:new Map(),dirty:false,t:0,best:0},DU={on:false,v:'menu',from:'menu',mode:'classic',what:'f',pool:'all',size:16,ids:[],a:null,b:null,busy:false,last:[],hist:[],cup:null,king:null,tab:'f'};
 try{const o=JSON.parse(localStorage.getItem('ablage.duel')||'{}');if(typeof o.pool==='string')DU.pool=o.pool;if([4,8,16,32].includes(o.size))DU.size=o.size;if(o.what==='p')DU.what='p';}catch(e){}
-const duSave=()=>{try{localStorage.setItem('ablage.duel',JSON.stringify({pool:DU.pool,size:DU.size,what:DU.what}));}catch(e){}};
-const eloE=id=>ELO.m.get(id)||[1000,0,0],eloR=id=>eloE(id)[0],eloG=id=>eloE(id)[1],eloW=id=>eloE(id)[2]||0;
+const duSave=()=>{try{localStorage.setItem('ablage.duel',JSON.stringify({pool:DU.pool==='x'?(DU.poolWas||'all'):DU.pool,size:DU.size,what:DU.what}));}catch(e){}};
+/* duels count together with the other devices: their points away from 1000, their duels and wins are added */
+const ELO0=Object.freeze([1000,0,0]),eloE=id=>{const o=ELO.m.get(id),x=OT.elo.get(id);if(!x)return o||ELO0;return[(o?o[0]:1000)+x[0],(o?o[1]:0)+x[1],(o?o[2]||0:0)+x[2]];},eloR=id=>eloE(id)[0],eloG=id=>eloE(id)[1],eloW=id=>eloE(id)[2]||0;
 const eloLive=id=>id.startsWith('p:')?!!profById(id.slice(2)):S.files.has(id);
 const eloDirty=()=>{ELO.dirty=true;clearTimeout(ELO.t);ELO.t=setTimeout(flushElo,800);};
 /* s is 1 when a wins, 0 when b wins, 0.5 when both are as good */
 function eloRes(a,b,s){
-  const k=g=>g<10?40:24,ea=1/(1+Math.pow(10,(eloR(b)-eloR(a))/400));
-  const A=[eloR(a)+k(eloG(a))*(s-ea),eloG(a)+1,eloW(a)+(s===1?1:0)],B=[eloR(b)+k(eloG(b))*(ea-s),eloG(b)+1,eloW(b)+(s===0?1:0)];
-  ELO.m.set(a,A);ELO.m.set(b,B);eloDirty();
+  const k=g=>g<10?40:24,ea=1/(1+Math.pow(10,(eloR(b)-eloR(a))/400)),oa=ELO.m.get(a)||ELO0,ob=ELO.m.get(b)||ELO0;
+  /* what is expected comes from all devices together, the result is written to this device's own numbers */
+  const A=[oa[0]+k(eloG(a))*(s-ea),oa[1]+1,(oa[2]||0)+(s===1?1:0)],B=[ob[0]+k(eloG(b))*(ea-s),ob[1]+1,(ob[2]||0)+(s===0?1:0)];
+  ELO.m.set(a,A);ELO.m.set(b,B);WV++;eloDirty();
 }
 function flushElo(){clearTimeout(ELO.t);if(!ELO.dirty||!DBH)return;ELO.dirty=false;const l=[];for(const [id,o] of ELO.m){if(eloLive(id))l.push([id,Math.round(o[0]*10)/10,o[1],o[2]||0]);else ELO.m.delete(id);}tx(['meta'],t=>t.objectStore('meta').put({l,best:ELO.best},'elo')).catch(()=>{ELO.dirty=true;});}
-const rankIds=L=>L.filter(f=>eloG(f.id)>=2).sort((a,b)=>eloR(b.id)-eloR(a.id)).map(f=>f.id);
-function duelSub(p){let g=0;for(const [id,x] of ELO.m)if(id.startsWith('p:')===!!p)g+=x[1];g=Math.round(g/2);return g?plural(g,'Duell','Duelle')+' bisher':'Daraus wird deine Rangliste';}
+/* rankings are for all files, Short and Long together; the simple view of the iPhone only has Short */
+const rankAll=()=>LITE?liveAll().filter(f=>!isLongF(f)):liveAll();
+const wertTxt=n=>(n<0?'−'+Math.abs(n):n)+' '+(Math.abs(n)===1?'Punkt':'Punkte');
+/* the ranking of a list of files: by the overall score, the best first */
+const rankIds=(L,soft)=>{const M=wert(soft);if(L.length===M.L.length)return M.order.slice();const set=new Set();for(const f of L)set.add(f.id);return M.order.filter(id=>set.has(id));};
+function duelSub(p){let g=0;for(const [id,x] of ELO.m)if(id.startsWith('p:')===!!p)g+=x[1];for(const [id,x] of OT.elo)if(id.startsWith('p:')===!!p)g+=x[1];g=Math.round(g/2);return g?plural(g,'Duell','Duelle')+' bisher':'Zählt für deine Wertung';}
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
 /* what can compete: everything, favourites, photos, videos, your mixes, one performer's pictures, single folders */
 function duPools(){
   const L=allLive(),LN=lineage(),ph=L.filter(f=>!isVid(f)),V=L.filter(isVid),fav=L.filter(f=>f.fav),out=[['all','Alles',L]];
+  if(DU.custom){const fs=DU.custom.ids.map(id=>S.files.get(id)).filter(f=>f&&live(f));if(fs.length>=2)out.push(['x',DU.custom.name,fs]);}
   if(fav.length>=2)out.push(['fav','Favoriten',fav]);
   if(ph.length>=2&&V.length)out.push(['pho','Fotos',ph]);
   if(V.length>=2&&ph.length)out.push(['vid','Videos',V]);
@@ -5420,17 +5594,21 @@ const duSizes=n=>{const s=[8,16,32].filter(x=>x<=n);return s.length?s:n>=4?[4]:[
 const duSize=n=>{const s=duSizes(n);return s.includes(DU.size)?DU.size:s[s.length-1];};
 const seedOrder=n=>{let o=[1];while(o.length<n){const m=o.length*2+1;o=o.flatMap(x=>[x,m-x]);}return o;};
 const roundName=n=>({2:'Finale',4:'Halbfinale',8:'Viertelfinale',16:'Achtelfinale',32:'Sechzehntelfinale'})[n]||'Runde';
-/* new ones first, then pairs that are close in your ranking */
+/* where something stands: files by the overall score, performers by their duels */
+function duSc(id,M){return id.startsWith('p:')?(eloR(id)-1000)/4:((M||wert()).pts.get(id)||0);}
+/* first what the app knows least about, counting everything and not only duels; against something that stands close to it:
+   such a pair tells the most */
 function duPair(ids){
-  ids=ids.filter(eloLive);if(ids.length<2)return null;const recent=new Set(DU.last.slice(-4).flat());
-  const by=ids.slice().sort((x,y)=>eloG(x)-eloG(y)||Math.random()-.5),pool=by.slice(0,Math.max(6,Math.ceil(ids.length/3))).filter(id=>!recent.has(id));
-  const src=pool.length?pool:by,a=src[(Math.random()*Math.min(src.length,12))|0];
-  const cand=ids.filter(id=>id!==a&&!recent.has(id)).sort((x,y)=>Math.abs(eloR(x)-eloR(a))-Math.abs(eloR(y)-eloR(a))||eloG(x)-eloG(y));
+  ids=ids.filter(eloLive);if(ids.length<2)return null;const recent=new Set(DU.last.slice(-4).flat()),M=wert(true);
+  const kn=id=>id.startsWith('p:')?eloG(id)*.5:(M.ev.get(id)||0)+eloG(id)*.25,rnd=new Map(ids.map(id=>[id,Math.random()]));
+  const kn0=new Map(ids.map(id=>[id,kn(id)])),by=ids.slice().sort((x,y)=>kn0.get(x)-kn0.get(y)||rnd.get(x)-rnd.get(y)),pool=by.slice(0,Math.max(6,Math.ceil(ids.length/3))).filter(id=>!recent.has(id));
+  const src=pool.length?pool:by,a=src[(Math.random()*Math.min(src.length,12))|0],sa=duSc(a,M),dist=new Map(ids.map(id=>[id,Math.abs(duSc(id,M)-sa)])),kv=new Map(ids.map(id=>[id,kn(id)]));
+  const cand=ids.filter(id=>id!==a&&!recent.has(id)).sort((x,y)=>dist.get(x)-dist.get(y)||kv.get(x)-kv.get(y));
   const c2=cand.length?cand:ids.filter(id=>id!==a);return [a,c2[(Math.random()*Math.min(5,c2.length))|0]];
 }
 /* a performer is shown with one of the pictures you like most of them */
 function duFace(pid){const fs=allLive().filter(f=>f.people&&f.people.some(x=>x.prof===pid));if(!fs.length)return null;
-  fs.sort((a,b)=>((b.fav?1:0)-(a.fav?1:0))||(eloR(b.id)-eloR(a.id))||(seenN(b.id)-seenN(a.id)));const t=fs.slice(0,4);return t[(Math.random()*t.length)|0].id;}
+  const M=wert();fs.sort((a,b)=>(M.pts.get(b.id)||0)-(M.pts.get(a.id)||0));const t=fs.slice(0,4);return t[(Math.random()*t.length)|0].id;}
 function duMedia(key){
   const id=key.startsWith('p:')?duFace(key.slice(2)):key,f=id&&S.files.get(id);if(!f)return h('span');
   if(isVid(f)){const v=h('video',{playsinline:true,loop:true,muted:true,preload:'auto'});v.muted=true;const tu=TU.get(id);if(tu)v.poster=tu;else thumbURL(id).then(u=>{if(u&&!v.poster)v.poster=u;});
@@ -5465,14 +5643,14 @@ function duMenuV(){
   const card=(k,ic,t,d,ok,more)=>h('div',{class:'dum'+(ok?'':' off'),'data-m':k},h('button',{class:'dumb',type:'button',id:'dum-'+k,disabled:!ok,onclick:()=>duStart(k)},h('span',{class:'dumi'},ico(ic)),h('span',{class:'dumt'},h('b',{text:t}),h('small',{text:d}))),ok?more||null:null);
   const sz=sizes.length?h('div',{class:'dusz'},h('span',{text:'Wie viele?'}),...sizes.map(s=>h('button',{class:'chip mxc',type:'button','data-size':String(s),'aria-pressed':s===duSize(n)?'true':'false','aria-label':'Turnier mit '+s,onclick:()=>{DU.size=s;duSave();duStart('cup');}},String(s)))):null;
   return [duTop('Duell',duelSub()),h('div',{class:'dumenu'},what,pool,
-    card('classic','duel','Klassisch','Immer zwei, so lange du willst. Daraus wird deine Rangliste.',n>=2),
+    card('classic','duel','Klassisch','Immer zwei, so lange du willst. Zuerst kommt, worüber die App am wenigsten weiß.',n>=2),
     card('cup','bracket','Turnier',sizes.length?'Im K.-o.-System, bis nur noch '+one+' übrig ist.':'Dafür braucht es mindestens vier.',sizes.length>0,sz),
     card('king','crown','König','Der Sieger bleibt, bis ihn einer schlägt.'+(ELO.best>1?' Dein Rekord: '+plural(ELO.best,'Sieg','Siege')+' in Folge.':''),n>=3),
     h('button',{class:'btn dumrank',type:'button',id:'durank',onclick:()=>duView('rank')},ico('trophy'),'Rangliste'))];
 }
 /* a tournament: half your favourites so far, half others; the strongest meet late */
 function duStart(m){
-  const keys=duKeys().filter(eloLive),G=DU.what==='f'&&m!=='classic'?gusto():null,rate=k=>eloR(k)+(G?(G.like.get(k)||0)*120:0);
+  const keys=duKeys().filter(eloLive),rate=duSc;
   DU.mode=m;DU.ids=keys;DU.hist=[];DU.last=[];DU.cup=null;DU.king=null;DU.pn=DU.what==='p'?'Darsteller':DU.pool!=='all'?((duPools().find(p=>p[0]===DU.pool)||[])[1]||''):'';
   if(m==='cup'){const N=duSize(keys.length);if(!N)return;const by=shuf(keys.slice()).sort((x,y)=>rate(y)-rate(x)),half=N>>1;
     const ent=by.slice(0,half).concat(shuf(by.slice(half)).slice(0,N-half)).sort((x,y)=>rate(y)-rate(x));
@@ -5499,7 +5677,7 @@ function duNext(){
   if(DU.mode==='cup'){const c=DU.cup;if(c.i*2>=c.round.length){c.round=c.next;c.next=[];c.i=0;}if(c.round.length<2){duView('end');return;}pr=[c.round[c.i*2],c.round[c.i*2+1]];}
   else if(DU.mode==='king'){const K=DU.king,keys=DU.ids.filter(k=>k!==K.id&&eloLive(k));if(!keys.length){duView('menu');return;}
     const m=keys.length-1,seen=new Set(m>0?K.seen.slice(-m):[]),c=keys.filter(k=>!seen.has(k)),src=c.length?c:keys;
-    src.sort((x,y)=>Math.abs(eloR(x)-eloR(K.id))-Math.abs(eloR(y)-eloR(K.id)));pr=[K.id,Math.random()<.3?src[(Math.random()*src.length)|0]:src[(Math.random()*Math.min(6,src.length))|0]];}
+    const Mk=wert(),sk=duSc(K.id,Mk),dk=new Map(src.map(id=>[id,Math.abs(duSc(id,Mk)-sk)]));src.sort((x,y)=>dk.get(x)-dk.get(y));pr=[K.id,Math.random()<.3?src[(Math.random()*src.length)|0]:src[(Math.random()*Math.min(6,src.length))|0]];}
   else pr=duPair(DU.ids.length?DU.ids:duKeys());
   if(!pr){duView('menu');return;}
   duShow(pr[0],pr[1]);
@@ -5533,7 +5711,7 @@ function duSkip(){if(DU.busy||DU.v!=='play')return;buzz();if(DU.mode==='king'&&D
 /* back to the pair before, with the ranking as it was */
 function duUndo(){
   if(!DU.on||DU.busy)return;const x=DU.hist.pop();if(!x){toast('Noch nichts zum Zurücknehmen');return;}
-  for(const [id,v] of x.elo){if(v)ELO.m.set(id,v);else ELO.m.delete(id);}ELO.best=x.best;eloDirty();
+  for(const [id,v] of x.elo){if(v)ELO.m.set(id,v);else ELO.m.delete(id);}ELO.best=x.best;WV++;eloDirty();
   DU.cup=x.cup;DU.king=x.king;buzz();
   if(DU.v!=='play'){DU.v='play';const el=$('#duel');el.dataset.v='play';el.replaceChildren(...duPlayV());}
   duShow(x.a,x.b);
@@ -5553,24 +5731,23 @@ function duEndV(){
   achBump('cup',1);buzz();return el;
 }
 function duWatch(order,k){
-  let ids;if(k.startsWith('p:')){const pid=k.slice(2);ids=allLive().filter(f=>f.people&&f.people.some(x=>x.prof===pid)).sort((a,b)=>eloR(b.id)-eloR(a.id)).map(f=>f.id);}
+  let ids;if(k.startsWith('p:')){const pid=k.slice(2);ids=likedOrder(allLive().filter(f=>f.people&&f.people.some(x=>x.prof===pid))).map(f=>f.id);}
   else{const i=Math.max(0,order.indexOf(k));ids=order.slice(i).concat(order.slice(0,i)).filter(id=>S.files.has(id));}
   if(!ids.length)return;const s={id:'cup',eyebrow:'Turnier',title:k.startsWith('p:')?duName(k):'Dein Turnier',sub:cntTxt(ids.map(id=>S.files.get(id))),n:ids.length,ids,cover:ids[0],shuffle:false};openStory(s,[s]);
 }
 function duRankV(){
-  const files=rankIds(allLive()).slice(0,50),pr=S.prof.filter(p=>eloG('p:'+p.id)>=2).sort((a,b)=>eloR('p:'+b.id)-eloR('p:'+a.id));
+  const files=rankIds(rankAll()).slice(0,50),pr=S.prof.filter(p=>eloG('p:'+p.id)>=2).sort((a,b)=>eloR('p:'+b.id)-eloR('p:'+a.id));
   if(DU.tab==='p'&&!pr.length)DU.tab='f';const P=DU.tab==='p',keys=P?pr.map(p=>'p:'+p.id):files;
   const tabs=null;
   const won=k=>eloW(k)+' von '+plural(eloG(k),'Duell','Duellen')+' gewonnen';
-  const where=id=>{const f=S.files.get(id);if(!f)return '';const pn=peopleNames(f);if(pn.length)return pn.join(' & ');const fo=fOf(f)[0];return fo?pathName(fo):(isVid(f)?'Video':'Foto');};
-  const list=keys.length?h('ol',{class:'stl durl'},...keys.map((k,i)=>h('li',null,h('button',{class:'str',type:'button','data-id':k,'aria-label':(i+1)+'. Platz'+(P?', '+duName(k):'')+', '+won(k),onclick:()=>duWatch(keys.filter(x=>!x.startsWith('p:')),k)},
-    h('span',{class:'stk',text:String(i+1)}),duThumb(k),h('span',{class:'stx2'},h('b',{text:P?duName(k):won(k)}),h('small',{text:P?won(k):where(k)})),ico('chev','chev'))))):
-    h('div',{class:'empty gls'},h('p',{text:'Noch keine Rangliste. Nach ein paar Duellen steht hier, was bei dir vorne liegt.'}));
+  const list=keys.length?h('ol',{class:'stl durl'},...keys.map((k,i)=>h('li',null,h('button',{class:'str',type:'button','data-id':k,'aria-label':(i+1)+'. Platz'+(P?', '+duName(k)+', '+won(k):', '+wertTxt(wertPts(k))),onclick:()=>duWatch(keys.filter(x=>!x.startsWith('p:')),k)},
+    h('span',{class:'stk',text:String(i+1)}),duThumb(k),h('span',{class:'stx2'},h('b',{text:P?duName(k):wertTxt(wertPts(k))}),h('small',{text:P?won(k):wertLine(S.files.get(k))})),ico('chev','chev'))))):
+    h('div',{class:'empty gls'},h('p',{text:P?'Noch keine Rangliste. Nach ein paar Duellen steht hier, wer bei dir vorne liegt.':'Noch keine Rangliste. Sieh dir etwas an, markiere Favoriten oder spiel Duelle, dann steht hier, was bei dir vorne liegt.'}));
   const back=()=>duView(DU.from==='play'&&DU.a?'play':DU.from==='end'&&DU.cup?'end':'menu');
   return [duTop('Rangliste',P?plural(keys.length,'Darsteller','Darsteller'):keys.length?'Deine Top '+keys.length:'',back),h('div',{class:'durank'},tabs,list,
     !P&&files.length>=2?h('button',{class:'btn wh',type:'button',id:'durfilm',onclick:()=>duWatch(files.slice(0,20),files[0])},ico('play'),'Top '+Math.min(20,files.length)+' als Film'):null)];
 }
-function closeDuel(){if(!DU.on)return;DU.on=false;duStop();const el=$('#duel');if(el)el.remove();flushElo();
+function closeDuel(){if(!DU.on)return;DU.on=false;duStop();const el=$('#duel');if(el)el.remove();flushElo();DU.custom=null;if(DU.pool==='x')DU.pool=DU.poolWas||'all';
   if(!F.on&&!ST.on&&!WL.on&&!ALB.on&&!anySheet()&&$('#lock').hidden)document.body.classList.remove('noscroll');sortVid();if(isSeeV())renderSee();}
 function duKey(e){
   if(e.key==='Escape'){if(DU.v==='menu')closeDuel();else if(DU.v==='rank'){const b=$('#duback');if(b)b.click();}else duView('menu');return;}
@@ -5635,8 +5812,8 @@ function albSpreads(ids){
 function albDraw(G){
   const el=$('#alb');if(!el)return;G=G||gusto();const A=albTidy(ALB.a);if(!A.ids.length){closeAlbum();return;}
   const fs=A.ids.map(id=>S.files.get(id)),cf=S.files.get(A.cover),sg=G.sig;
-  const from=[sg.duels?plural(sg.duels,'Duell','Duellen'):'',sg.fav?plural(sg.fav,'Favorit','Favoriten'):'',sg.long?'dem, was du lange ansiehst':''].filter(Boolean);
-  const learned=from.length?'Gelernt aus '+(from.length>1?from.slice(0,-1).join(', ')+' und '+from[from.length-1]:from[0])+'.':'Noch weiß die App wenig über deinen Geschmack. Mach ein paar Duelle oder markiere Favoriten, dann wird das Album genauer.';
+  const from=[sg.duels?plural(sg.duels,'Duell','Duellen'):'',sg.fav?plural(sg.fav,'Favorit','Favoriten'):'',sg.hl?plural(sg.hl,'gemerkten Moment','gemerkten Momenten'):'',sg.more||sg.no?'„Mehr davon“ und „Weniger davon“':'',sg.long||sg.quick?'dem, was du lange ansiehst oder wegwischst':''].filter(Boolean);
+  const learned=from.length?'Gelernt aus '+(from.length>1?from.slice(0,-1).join(', ')+' und '+from[from.length-1]:from[0])+'.':'Noch weiß die App wenig über deinen Geschmack. Sieh dir etwas an, mach ein paar Duelle oder markiere Favoriten, dann wird das Album genauer.';
   const ci=h('div',{class:'albci'},cf?albImg(cf):null);
   if(cf&&!isVid(cf))fullURL(cf.id).then(u=>{const im=ci.querySelector('img');if(!u||!im)return;const x=new Image();x.decoding='async';x.src=u;const show=()=>{if(im.isConnected)im.src=u;};(x.decode?x.decode():Promise.resolve()).then(show,show);}).catch(()=>{});
   const top=h('div',{class:'albtop'},h('span',{class:'albtt',text:albTitle(A)})),
@@ -5731,29 +5908,148 @@ function closeWall(){if(!WL.on)return;WL.on=false;clearInterval(WL.t);WL.t=0;con
   if(!F.on&&!ST.on&&!DU.on&&!ALB.on&&!anySheet()&&$('#lock').hidden)document.body.classList.remove('noscroll');sortVid();}
 
 /* ---------- Statistik: was du oft und was du selten ansiehst ---------- */
+/* ---------- Statistik: deine Wertung aus allem, was du tust. Warum etwas oben steht, was unten liegt, was noch unklar ist ---------- */
+const STS={sc:'all',n:10,why:new Set()};
+try{const v=localStorage.getItem('ablage.stsc');if(v==='short'||v==='long')STS.sc=v;}catch(e){}
+/* Short and Long are counted together; the switch narrows it down. The simple view of the iPhone only has Short */
+function stsScope(){const A=liveAll(),hasL=A.some(isLongF),hasS=A.some(f=>!isLongF(f));return{A,both:!LITE&&hasL&&hasS,sc:LITE?'short':hasL&&hasS?STS.sc:'all'};}
+function stsFiles(){const {A,sc}=stsScope();return sc==='short'?A.filter(f=>!isLongF(f)):sc==='long'?A.filter(isLongF):A;}
+/* the points of one file, source by source */
+function stWhyEl(f){const w=wertWhy(f),mx=Math.max(1,...w.map(x=>Math.abs(x.pts)));
+  return h('div',{class:'stw'},w.length?h('ul',{class:'stwl'},...w.map(x=>h('li',{class:'stwr'+(x.pts<0?' neg':''),'data-k':x.k},h('span',{class:'stwi'},ico(x.ic)),h('span',{class:'stwt'},h('b',{text:x.name}),h('small',{text:x.fact})),
+    h('span',{class:'stwbar','aria-hidden':'true'},h('i',{style:'width:'+Math.max(4,Math.round(Math.abs(x.pts)/mx*100))+'%'})),h('b',{class:'stwp',text:wertSign(x.pts)})))):h('p',{class:'muted',text:'Über diese Datei weiß die App noch nichts.'}));}
+function stRow(f,i,ids){
+  const pts=wertPts(f.id),li=h('li',{class:'stli','data-id':f.id});
+  const wb=h('button',{class:'stwb',type:'button','aria-expanded':STS.why.has(f.id)?'true':'false','aria-label':'Warum: die Punkte je Quelle',onclick:()=>{const on=!STS.why.has(f.id);if(on)STS.why.add(f.id);else STS.why.delete(f.id);buzz();wb.setAttribute('aria-expanded',on?'true':'false');const old=li.querySelector('.stw');if(old)old.remove();if(on)li.append(stWhyEl(f));}},'Warum');
+  li.append(h('div',{class:'strw'},h('button',{class:'str',type:'button','aria-label':(i+1)+'. Platz, '+wertTxt(pts)+'. Ansehen',onclick:()=>openFeed(ids,i,'browse')},
+    h('span',{class:'stk',text:String(i+1)}),h('span',{class:'stth'},timg(f,null),isVid(f)?h('span',{class:'stv'},ico('film')):null),h('span',{class:'stx2'},h('b',{text:wertTxt(pts)}),h('small',{text:wertLine(f)}))),wb));
+  if(STS.why.has(f.id))li.append(stWhyEl(f));
+  return li;
+}
+/* what went into the score, counted over the files shown */
+function stCounts(L){const t={duel:0,fav:0,seen:0,long:0,full:0,hl:0,care:0,more:0,share:0,quick:0,less:0,sec:0};let g=0;
+  for(const f of L){const e=dwOf(f.id);g+=eloG(f.id);if(f.fav)t.fav++;t.seen+=seenN(f.id);t.long+=e[3];t.full+=e[7];if(f.hl)t.hl+=f.hl.length;t.more+=e[5];t.share+=e[6];t.care+=e[8];t.quick+=e[2];t.less+=e[4];t.sec+=e[0];}
+  t.duel=Math.round(g/2);return t;}
 function renderStats(box){
   setAmb(null);
-  const L=allLive(),n=L.length,seen=L.filter(f=>seenN(f.id)>0),views=L.reduce((a,f)=>a+seenN(f.id),0),never=n-seen.length;
-  const head=h('div',{class:'hd'},h('button',{class:'back',type:'button',onclick:()=>{SEE.sub=null;window.scrollTo(0,0);renderSee();}},ico('back'),'Ansehen'));
-  const title=h('div',{class:'ft'},h('span',{class:'fce',style:'--c:#5e5ce6'},ico('chart')),h('div',null,h('h1',{text:'Statistik'}),h('small',{text:'Was du oft und was du selten ansiehst'})));
+  const SC=stsScope(),L=stsFiles(),n=L.length,M=wert(),seen=L.filter(f=>seenN(f.id)>0),views=L.reduce((a,f)=>a+seenN(f.id),0),never=n-seen.length;
+  const head=h('div',{class:'hd'},h('button',{class:'back',type:'button',onclick:()=>{SEE.sub=null;window.scrollTo(0,0);renderSee();}},ico('back'),isLongV()?'Long':'Short'));
+  const title=h('div',{class:'ft'},h('span',{class:'fce',style:'--c:#5e5ce6'},ico('chart')),h('div',null,h('h1',{text:'Statistik'}),h('small',{text:'Deine Wertung aus allem, was du tust'})));
+  const seg=SC.both?h('div',{class:'stseg stsc',role:'radiogroup','aria-label':'Welche Dateien'},...[['all','Alles'],['short','Short'],['long','Long']].map(([k,t])=>h('button',{type:'button',role:'radio','data-sc':k,'aria-checked':SC.sc===k?'true':'false',onclick:()=>{if(STS.sc===k)return;STS.sc=k;STS.n=10;try{localStorage.setItem('ablage.stsc',k);}catch(e){}buzz();renderStats(box);}},t))):null;
   const tile=(v,t)=>h('div',{class:'stt'},h('b',{text:String(v)}),h('span',{text:t}));
   const where=f=>{const pn=peopleNames(f);if(pn.length)return pn.join(' & ');const fo=fOf(f)[0];return fo?pathName(fo):'Unsortiert';};
   const list=(items,ids,first)=>h('ol',{class:'stl'},...items.map((f,i)=>h('li',null,h('button',{class:'str',type:'button','aria-label':(i+1)+'. Platz, '+first(f),onclick:()=>openFeed(ids,i,'browse')},
     h('span',{class:'stk',text:String(i+1)}),h('span',{class:'stth'},timg(f,null)),h('span',{class:'stx2'},h('b',{text:first(f)}),h('small',{text:where(f)})),ico('chev','chev')))));
+  const out=[head,title,seg,h('div',{class:'sttiles'},tile(seen.length.toLocaleString('de-DE'),'von '+n.toLocaleString('de-DE')+' schon angesehen'),tile(views.toLocaleString('de-DE'),views===1?'Aufruf':'Aufrufe'),tile(never.toLocaleString('de-DE'),'noch nie gesehen'))];
+  /* the ranking: everything counts */
+  const rk=rankIds(L),top=rk.slice(0,STS.n).map(id=>S.files.get(id)).filter(Boolean),tids=top.map(f=>f.id);
+  out.push(h('h2',{class:'sth2',text:'Dein Ranking'}));
+  const rkb=rk.length>=3?h('div',{class:'row strkb'},h('button',{class:'btn sm',type:'button',id:'stfame',onclick:openFame},ico('crown'),'Ruhmeshalle'),h('button',{class:'btn sm',type:'button',id:'stduel',onclick:()=>openDuel()},ico('duel'),'Duell')):null;
+  if(!top.length)out.push(h('div',{class:'empty gls',id:'strk0'},h('p',{text:'Noch keine Rangliste. Sieh dir etwas an, markiere Favoriten oder spiel Duelle, dann steht hier, was bei dir vorne liegt.'}),n>=2?h('button',{class:'btn wh',type:'button',onclick:()=>openDuel()},ico('duel'),'Duell'):null));
+  else{out.push(h('p',{class:'muted sthx',text:'Punkte aus allem, was du tust. „Warum“ zeigt bei jeder Datei, woher sie kommen.'}),rkb,h('ol',{class:'stl strk',id:'strk'},...top.map((f,i)=>stRow(f,i,tids))));
+    if(rk.length>STS.n)out.push(h('button',{class:'btn stmore',type:'button',id:'stmore',onclick:()=>{STS.n=Math.min(100,STS.n+40);buzz();renderStats(box);}},'Mehr zeigen'));}
+  /* what you like least: only where you showed it yourself */
+  const low=L.filter(f=>M.ev.get(f.id)>=1&&M.pts.get(f.id)<=-1).sort((a,b)=>M.pts.get(a.id)-M.pts.get(b.id)).slice(0,10),lids=low.map(f=>f.id);
+  out.push(h('h2',{class:'sth2',text:'Schlusslichter'}));
+  if(low.length)out.push(h('p',{class:'muted sthx',text:'Was du am wenigsten magst: oft weggewischt, im Duell verloren oder „Weniger davon“.'}),h('ol',{class:'stl strk',id:'stlow'},...low.map((f,i)=>stRow(f,i,lids))));
+  else out.push(h('p',{class:'muted sthx',id:'stlow0',text:'Noch nichts. Hier landet, was du oft wegwischst, im Duell verlieren lässt oder mit „Weniger davon“ markierst.'}));
+  /* what the app knows little about */
+  const unk=L.filter(f=>(M.ev.get(f.id)||0)<1).sort((a,b)=>(M.ev.get(a.id)||0)-(M.ev.get(b.id)||0)||Math.abs(M.pts.get(a.id)||0)-Math.abs(M.pts.get(b.id)||0)),uids=unk.map(f=>f.id);
+  out.push(h('div',{class:'sth2r'},h('h2',{class:'sth2',text:'Noch unklar'}),unk.length>=2?h('button',{class:'btn sm wh',type:'button',id:'stclear',onclick:()=>duelWith('Noch unklar',uids)},ico('duel'),'Im Duell klären'):null));
+  if(unk.length){out.push(h('p',{class:'muted sthx',id:'stunkt',text:'Über '+plural(unk.length,'Datei','Dateien')+' weiß die App noch wenig'+(unk.length>=2?'. Ein Duell klärt das am schnellsten.':'.')}));
+    out.push(h('div',{class:'stg stunk',id:'stunk'},...unk.slice(0,6).map((f,i)=>h('button',{class:'stc',type:'button','aria-label':seenN(f.id)?seenN(f.id)+' Mal angesehen':'Noch nie angesehen',onclick:()=>openFeed(uids,i,'browse')},lazyImg(f),h('span',{class:'stb',text:seenN(f.id)+'×'})))));}
+  else out.push(h('p',{class:'muted sthx',id:'stunkt',text:n?'Nichts mehr. Über jede Datei weiß die App schon etwas.':'Noch keine Dateien.'}));
+  /* what counts */
+  const c=stCounts(L),src=[['duel','Duelle',c.duel],['heartf','Herzen',c.fav],['eye','Aufrufe',c.seen],['clock','Lange angesehen',c.long],['repeat','Ganz geschaut',c.full],['flag','Gemerkte Momente',c.hl],['focus','Genau hingesehen',c.care],['sparkle','Mehr davon',c.more],['share','Geteilt',c.share],['skip','Weggewischt',c.quick],['eyeoff','Weniger davon',c.less]];
+  out.push(h('h2',{class:'sth2',text:'Das zählt'}),h('p',{class:'muted sthx',text:'Jede Datei bekommt Punkte aus allem, was du mit ihr tust'+(c.sec>=60?' (angesehen hast du zusammen '+wertTime(c.sec)+')':'')+'. Ein paar Punkte gibt es dazu, wenn sie dem ähnelt, was du magst: gleiche Ordner, Darsteller, Farben oder ähnliches Aussehen. Das Ähnliche zählt umso weniger, je mehr die App über die Datei selbst weiß.'}),
+    h('ul',{class:'stsrc',id:'stsrc'},...src.map(([ic,t,v])=>h('li',{class:v?null:'zero'},h('span',{class:'stwi'},ico(ic)),h('span',{text:t}),h('b',{text:v.toLocaleString('de-DE')})))),
+    h('p',{class:'muted sthx',id:'stdev',style:'margin-top:10px',text:tasteDevText()}));
   const most=seen.slice().sort((a,b)=>seenN(b.id)-seenN(a.id)||seenAt(b.id)-seenAt(a.id)).slice(0,10);
   const least=L.slice().sort((a,b)=>seenN(a.id)-seenN(b.id)||seenAt(a.id)-seenAt(b.id)).slice(0,30);
-  const out=[head,title,h('div',{class:'sttiles'},tile(seen.length+' von '+n,'schon angesehen'),tile(views,views===1?'Aufruf':'Aufrufe'),tile(never,'noch nie gesehen'))];
   out.push(h('h2',{class:'sth2',text:'Am meisten angesehen'}));
   if(!most.length)out.push(h('div',{class:'empty gls'},h('p',{text:'Noch nichts angesehen. Öffne ein Foto oder spiel einen Film ab, dann zählt die App hier mit.'})));
   else out.push(list(most,most.map(f=>f.id),f=>seenN(f.id)+'× angesehen'));
-  const rk=rankIds(L).slice(0,10);
-  if(rk.length>=3){const fs=rk.map(id=>S.files.get(id));out.push(h('div',{class:'sth2r'},h('h2',{class:'sth2',text:'Dein Ranking'}),h('span',{class:'row',style:'gap:8px;margin:0'},h('button',{class:'btn sm',type:'button',id:'stfame',onclick:openFame},ico('crown'),'Ruhmeshalle'),h('button',{class:'btn sm',type:'button',id:'stduel',onclick:()=>openDuel()},ico('duel'),'Duell'))));
-    out.push(list(fs,rk,f=>plural(eloG(f.id),'Duell','Duelle')+', '+Math.round(eloR(f.id))+' Punkte'));}
-  const lids=least.map(f=>f.id),lst={id:'least',eyebrow:'Selten gesehen',title:'Selten gesehen',sub:plural(lids.length,'Datei','Dateien'),n:lids.length,ids:lids.slice(),cover:lids[0],shuffle:true};
-  out.push(h('div',{class:'sth2r'},h('h2',{class:'sth2',text:'Am wenigsten angesehen'}),lids.length?h('button',{class:'btn sm wh',type:'button',id:'leastplay',onclick:()=>openStory(lst,[lst])},ico('play'),'Ansehen'):null));
-  out.push(h('div',{class:'stg'},...least.map((f,i)=>h('button',{class:'stc',type:'button','aria-label':seenN(f.id)?seenN(f.id)+' Mal angesehen':'Noch nie angesehen',onclick:()=>openFeed(lids,i,'browse')},lazyImg(f),h('span',{class:'stb',text:seenN(f.id)+'×'})))));
+  const leids=least.map(f=>f.id),lst={id:'least',eyebrow:'Selten gesehen',title:'Selten gesehen',sub:plural(leids.length,'Datei','Dateien'),n:leids.length,ids:leids.slice(),cover:leids[0],shuffle:true};
+  out.push(h('div',{class:'sth2r'},h('h2',{class:'sth2',text:'Am wenigsten angesehen'}),leids.length?h('button',{class:'btn sm wh',type:'button',id:'leastplay',onclick:()=>openStory(lst,[lst])},ico('play'),'Ansehen'):null));
+  out.push(h('div',{class:'stg'},...least.map((f,i)=>h('button',{class:'stc',type:'button','aria-label':seenN(f.id)?seenN(f.id)+' Mal angesehen':'Noch nie angesehen',onclick:()=>openFeed(leids,i,'browse')},lazyImg(f),h('span',{class:'stb',text:seenN(f.id)+'×'})))));
   out.push(...statsExtra(L));
-  box.replaceChildren(...out);
+  box.replaceChildren(...out.filter(Boolean));
+}
+/* ---------- iPhone und iPad zählen zusammen: jedes Gerät legt auf den Laptop, was es selbst gezählt hat (Duelle, Aufrufe,
+   Ansehdauer, Mehr und Weniger davon), und liest, was die anderen gezählt haben. Vermischt wird nichts: die Zahlen der anderen
+   bleiben getrennt und werden erst beim Rechnen dazugezählt, so zählt nichts doppelt, egal wie oft abgeglichen wird ---------- */
+const TS={h:'',docs:{},busy:false,ok:null,at:0,err:''};
+try{TS.h=localStorage.getItem('ablage.tsh')||'';}catch(e){}
+const tsKey=d=>'taste-'+String(d).toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,50),tsDev=d=>typeof d==='string'&&/^[a-z0-9_-]{4,50}$/.test(d),tsNum=x=>typeof x==='number'&&isFinite(x);
+/* only what has the right shape is taken from another device */
+function tsClean(o){
+  if(!o||typeof o!=='object'||!tsDev(o.dev))return null;
+  const idok=x=>typeof x==='string'&&x.length>=2&&x.length<=80,arr=a=>Array.isArray(a)?a.slice(0,200000):[];
+  return{dev:o.dev,kind:o.kind==='iPad'?'iPad':o.kind==='iPhone'?'iPhone':'',t:+o.t||0,ft:0,
+    elo:arr(o.elo).filter(e=>Array.isArray(e)&&idok(e[0])&&tsNum(e[1])&&tsNum(e[2])&&e[2]>0).map(e=>[e[0],Math.max(-2000,Math.min(2000,e[1])),Math.round(e[2]),Math.max(0,Math.round(+e[3]||0))]),
+    dw:arr(o.dw).filter(e=>Array.isArray(e)&&idok(e[0])).map(e=>[e[0],...[1,2,3,4,5,6,7,8,9].map(i=>Math.max(0,+e[i]||0))]),
+    seen:arr(o.seen).filter(e=>Array.isArray(e)&&idok(e[0])&&tsNum(e[1])).map(e=>[e[0],e[1],Math.max(1,Math.round(+e[2]||1))]),
+    fyb:arr(o.fyb).filter(e=>Array.isArray(e)&&idok(e[0])&&tsNum(e[1])).map(e=>[e[0],Math.max(-2.5,Math.min(2.5,e[1]))])};
+}
+/* folders have their own ids on every device: „Mehr davon“ for a folder travels with the shared id */
+function tsFm(){const fm=S.sy&&S.sy.fm||new Map(),rev=new Map([...fm].map(([a,b])=>[b,a]));return{out:k=>/^[ptco]:/.test(k)?k:(rev.get(k)||k),inn:k=>/^[ptco]:/.test(k)?k:(fm.get(k)||k)};}
+/* everything the other devices counted, added up */
+function otBuild(){
+  const elo=new Map(),dw=new Map(),seen=new Map(),fyb=new Map(),devs=[],F0=tsFm(),now=Date.now();
+  for(const d in TS.docs){const D=TS.docs[d];if(!D||d===S.dev)continue;devs.push({id:d,kind:D.kind,t:D.t});
+    for(const e of D.elo){const x=elo.get(e[0]);if(x){x[0]+=e[1];x[1]+=e[2];x[2]+=e[3];}else elo.set(e[0],[e[1],e[2],e[3]]);}
+    for(const e of D.dw){let x=dw.get(e[0]);if(!x){x=[0,0,0,0,0,0,0,0,0];dw.set(e[0],x);}for(let i=0;i<DWN;i++)x[i]+=e[i+1]||0;}
+    for(const e of D.seen){const x=seen.get(e[0]);if(x){x[0]=Math.max(x[0],e[1]);x[1]+=e[2];}else seen.set(e[0],[e[1],e[2]]);}
+    const age=Math.pow(.92,Math.max(0,(now-(D.t||now))/864e5));
+    for(const e of D.fyb){const k=F0.inn(e[0]);fyb.set(k,(fyb.get(k)||0)+e[1]*age);}}
+  OT.elo=elo;OT.dw=dw;OT.seen=seen;OT.fyb=fyb;OT.devs=devs;OT.t++;
+}
+/* what this device counted itself */
+function tasteDoc(){
+  const F0=tsFm(),elo=[],dw=[],seen=[],fyb=[];
+  for(const [id,o] of ELO.m)if(eloLive(id)&&o[1]>0)elo.push([id,Math.round((o[0]-1000)*10)/10,o[1],o[2]||0]);
+  for(const [id,e] of DW.m)if(S.files.has(id)&&e.some(x=>x))dw.push([id,...e]);
+  for(const [id,o] of SEEN.m)if(S.files.has(id))seen.push([id,o[0],o[1]]);
+  for(const [k,v] of FY.b)if(Math.abs(v)>.02)fyb.push([F0.out(k),Math.round(v*100)/100]);
+  return{v:1,dev:S.dev,kind:DEV,elo,dw,seen,fyb};
+}
+function tsStore(){if(!DBH)return;tx(['meta'],t=>t.objectStore('meta').put({docs:TS.docs},'tasteo')).catch(()=>{});}
+function tsLoad(v){TS.docs={};if(v&&v.docs&&typeof v.docs==='object')for(const d in v.docs){const c=tsClean(v.docs[d]);if(c&&c.dev!==S.dev)TS.docs[c.dev]=c;}otBuild();}
+async function tasteSync(){
+  if(TS.busy||!srvReady()||!tsDev(S.dev))return;TS.busy=true;
+  try{
+    const kv=async k=>{try{return await srvJ('/api/kv/'+k,{},30000);}catch(e){if(e&&e.nf)return null;throw e;}};
+    const put=(k,o)=>srvF('/api/kv/'+k,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)},60000);
+    const isIdx=x=>!!x&&typeof x==='object'&&!!x.devs&&typeof x.devs==='object'&&!Array.isArray(x.devs);
+    flushSeen();flushDw();flushElo();
+    const me=S.dev,doc=tasteDoc(),sig=srvSig(JSON.stringify(doc)),now=Date.now();let idx=await kv('taste-index');const had=isIdx(idx);if(!had)idx={v:1,devs:{}};
+    /* 1. what this device counted goes to the laptop when it changed */
+    if(sig!==TS.h||!idx.devs[me]){doc.t=now;await put(tsKey(me),doc);
+      const fresh=had?await kv('taste-index'):null,I=isIdx(fresh)?fresh:{v:1,devs:{}};I.devs[me]={t:now,kind:DEV};await put('taste-index',I);idx=I;
+      TS.h=sig;try{localStorage.setItem('ablage.tsh',sig);}catch(e){}}
+    /* 2. what the others counted comes from the laptop when it is newer (and every half hour anyway) */
+    let ch=false;
+    for(const d in idx.devs){if(d===me||!tsDev(d))continue;const have=TS.docs[d],t=+((idx.devs[d]||{}).t)||0;
+      if(have&&have.t>=t&&now-(have.ft||0)<30*60000)continue;
+      const c=tsClean(await kv(tsKey(d)));if(!c||c.dev!==d)continue;c.ft=now;if(!have||have.t!==c.t)ch=true;TS.docs[d]=c;}
+    if(ch){tsStore();otBuild();if(isSeeV()&&SEE.sub==='stats'&&!F.on&&!DU.on&&!PL.on&&!ST.on&&!anySheet())renderSee();}
+    TS.ok=true;TS.err='';TS.at=now;
+  /* nf: the laptop does not know this path (an older server) */
+  }catch(e){TS.ok=false;TS.err=e&&e.nf?'nf':'net';}
+  finally{TS.busy=false;}
+}
+/* which devices count together */
+function tasteDevText(){
+  if(OT.devs.length){const ks=[...new Set(OT.devs.map(d=>d.kind&&d.kind!==DEV?d.kind:''))],t=Math.max(...OT.devs.map(d=>d.t||0)),w=ks.includes('')?(ks.length>1?ks.filter(Boolean).join(', ')+' und einem früheren Stand':'einem früheren Stand dieses Geräts'):ks.join(' und ');
+    return 'Zählt zusammen mit '+w+(t?' (Stand '+errWhen(t)+')':'')+'. Abgeglichen wird über den Laptop.';}
+  if(srvReady()&&TS.ok===false&&TS.err==='nf')return 'Der Laptop kann die Zählungen der Geräte noch nicht zusammenführen: sein Server-Programm ist dafür zu alt. Bis dahin zählt jedes Gerät für sich.';
+  return srvReady()?'iPhone und iPad zählen zusammen, sobald beide mit dem Laptop abgeglichen haben.':'Verbinde den Laptop in den Einstellungen, dann zählen iPhone und iPad zusammen.';
+}
+/* a duel among the given files only, straight into the classic mode */
+function duelWith(name,ids){
+  if(DU.on)return;ids=ids.filter(id=>{const f=S.files.get(id);return f&&live(f);});if(ids.length<2){toast('Dafür braucht es mindestens zwei Dateien.');return;}
+  DU.custom={name,ids};openDuel();if(!DU.on){DU.custom=null;return;}
+  DU.what='f';DU.poolWas=DU.pool;DU.pool='x';duStart('classic');
 }
 
 if(!Array.isArray(S.mixes))S.mixes=[];
@@ -6304,11 +6600,11 @@ function vtMarks(){
   if(lp&&d)kids.push(h('b',{class:'floop',style:'left:'+(lp.a/d*100).toFixed(2)+'%;width:'+Math.max(.5,(lp.b-lp.a)/d*100).toFixed(2)+'%'}));
   m.replaceChildren(...kids);
 }
-function vtRate(){const k=RATES.indexOf(F.rate||1);F.rate=RATES[(k+1)%RATES.length];if(F.vid)F.vid.playbackRate=F.rate;buzz();vtDraw();toast('Tempo '+rateText(F.rate));}
+function vtRate(){const k=RATES.indexOf(F.rate||1);F.rate=RATES[(k+1)%RATES.length];if(F.vid)F.vid.playbackRate=F.rate;if(F.rate<1)dwCare();buzz();vtDraw();toast('Tempo '+rateText(F.rate));}
 /* a loop: first tap sets its start, the second its end, the third ends it */
 function vtLoop(){const f=curF(),v=F.vid;if(!f||!v)return;buzz();
   if(F.loop&&F.loop.id===f.id){F.loop=null;F.loopA=null;toast('Schleife aus');}
-  else if(F.loopA&&F.loopA.id===f.id){const a=F.loopA.t,b=v.currentTime;if(b-a<.4){toast('Erst ein Stück weiterlaufen lassen, dann das Ende setzen.');return;}F.loop={id:f.id,a,b};F.loopA=null;try{v.currentTime=a;}catch(e){}toast('Schleife läuft');}
+  else if(F.loopA&&F.loopA.id===f.id){const a=F.loopA.t,b=v.currentTime;if(b-a<.4){toast('Erst ein Stück weiterlaufen lassen, dann das Ende setzen.');return;}F.loop={id:f.id,a,b};F.loopA=null;try{v.currentTime=a;}catch(e){}dwCare();toast('Schleife läuft');}
   else{F.loopA={id:f.id,t:v.currentTime};F.loop=null;toast('Anfang gesetzt. Tippe noch einmal, wo die Schleife enden soll.');}
   vtDraw();}
 /* scenes: a second, hidden player looks at the video every few seconds and notes where the picture changes completely */
@@ -8402,7 +8698,7 @@ for(const r of RWL)LOOKN[r[1]]=r[2];
 const RW={max:0,seen:-1};
 try{const o=JSON.parse(localStorage.getItem('ablage.rw')||'{}');RW.max=Math.max(0,+o.max||0);if(o.seen!=null&&isFinite(+o.seen))RW.seen=+o.seen;}catch(e){}
 const rwSave=()=>{try{localStorage.setItem('ablage.rw',JSON.stringify({max:RW.max,seen:RW.seen}));}catch(e){}};
-function duelsDone(){let g=0;for(const x of ELO.m.values())g+=x[1];return Math.round(g/2);}
+function duelsDone(){let g=0;for(const x of ELO.m.values())g+=x[1];for(const x of OT.elo.values())g+=x[1];return Math.round(g/2);}
 /* unlocked stays unlocked, even when pictures are deleted later */
 function rwN(){const n=duelsDone();if(n>RW.max){RW.max=n;rwSave();}return RW.max;}
 const rwHave=()=>{const n=rwN();return RWL.filter(x=>n>=x[0]);};
@@ -9134,7 +9430,8 @@ function zaDraw(){const b=$('#zabody');if(!b)return;const left=zaLeft(),step=ZA.
 /* the smallest bid first, the biggest one as the finale */
 function zaGo(){const pr=[...ZA.bid].filter(([id,n])=>n>0&&S.files.has(id)).sort((a,b)=>a[1]-b[1]);if(!pr.length)return;const ids=[],clips=[];
   for(const [id,n] of pr){const f=S.files.get(id),d=f.dur||0;let t0=0;if(f.hl&&f.hl.length)t0=Math.max(0,f.hl[0]-Math.min(3,n/3));else if(d>n+1)t0=Math.random()*(d-n)*.8;if(d)t0=Math.max(0,Math.min(t0,d-n));ids.push(id);clips.push({t0,t1:d?Math.min(d,t0+n):t0+n});}
-  const tot=pr.reduce((a,x)=>a+x[1],0),s={id:'za',eyebrow:'Zeit-Auktion',title:'Deine Sekunden',sub:plural(ids.length,'Video','Videos')+', '+tot+' Sekunden',n:ids.length,ids,clips,cover:ids[ids.length-1],shuffle:false};
+  const tot=pr.reduce((a,x)=>a+x[1],0);if(pr.length>=2)for(const [id,n] of pr)if(n>=tot/pr.length)dwAdd(id,8,1);
+  const s={id:'za',eyebrow:'Zeit-Auktion',title:'Deine Sekunden',sub:plural(ids.length,'Video','Videos')+', '+tot+' Sekunden',n:ids.length,ids,clips,cover:ids[ids.length-1],shuffle:false};
   buzz();plClose(true);openStory(s,[s]);}
 
 /* ---------- Kopfkino-Folge: Fotos mit Klang ---------- */
@@ -9950,7 +10247,7 @@ function mapTap(nd){if(nd.kids.length&&MAP.focus!==nd){mapZoom(nd);return;}const
 
 /* ========== Ansehen in 3D: Bilder-Galaxie und Coverflow ========== */
 /* the pictures a 3D view shows: favourites and the ones you like most first */
-function likedOrder(L,n){const G=L.length>=10?gusto():null,sc=f=>(f.fav?2:0)+(G?(G.like.get(f.id)||0):0)+(eloG(f.id)?(eloR(f.id)-1000)/400:0);return L.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,n||L.length);}
+function likedOrder(L,n){const M=wert(),sc=f=>M.pts.get(f.id)||0;return L.slice().sort((a,b)=>sc(b)-sc(a)).slice(0,n||L.length);}
 /* a small square sprite from a preview, with rounded corners */
 async function spriteOf(f,px){const b=await getOne('thumbs',f.id).catch(()=>null);if(!b)return null;const src=await qpDecode(b);if(!src)return null;
   const w=src.width||src.naturalWidth,hh=src.height||src.naturalHeight,s=Math.min(w,hh),c=document.createElement('canvas');c.width=c.height=px;const x=c.getContext('2d');
@@ -10098,21 +10395,21 @@ const RUN={n:0};
 function runBump(k){RUN.n+=k;if(RUN.n>(ACHS.runbest||0)){ACHS.runbest=RUN.n;achSave();}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)RUN.n=0;});
 
-/* ---------- Höher oder tiefer: hat das nächste mehr Duell-Punkte? ---------- */
+/* ---------- Höher oder tiefer: hat das nächste mehr Punkte in deiner Wertung? ---------- */
 const HL={a:null,b:null,n:0,busy:false,ids:[]};
-function hlPool(){return allLive().filter(f=>eloG(f.id)>=2).map(f=>f.id);}
-function openHiLo(){const ids=hlPool();if(ids.length<6){toast('Erst ein paar Duelle spielen: es braucht sechs Bilder mit Punkten');return;}
+function hlPool(){return rankIds(allLive()).slice(0,300);}
+function openHiLo(){const ids=hlPool();if(ids.length<6){toast('Es braucht sechs Dateien mit Punkten. Sieh dir etwas an oder spiel Duelle.');return;}
   HL.ids=ids;HL.n=0;HL.busy=false;HL.a=ids[(Math.random()*ids.length)|0];HL.b=hlNext(HL.a);
-  const el=plOpen('hlol','Höher oder tiefer','Hat das zweite mehr Duell-Punkte?',{cls:'hlol',keys:e=>{if(e.key==='ArrowUp'){hlGuess(1);return true;}if(e.key==='ArrowDown'){hlGuess(-1);return true;}return false;}});
+  const el=plOpen('hlol','Höher oder tiefer','Hat das zweite mehr Punkte in deiner Wertung?',{cls:'hlol',keys:e=>{if(e.key==='ArrowUp'){hlGuess(1);return true;}if(e.key==='ArrowDown'){hlGuess(-1);return true;}return false;}});
   el.style.setProperty('--g1','#30d158');el.style.setProperty('--g2','#0a84ff');el.append(h('div',{class:'hlw',id:'hlw'}));hlDraw();}
-function hlNext(a){const ra=eloR(a),c=HL.ids.filter(id=>id!==a&&Math.abs(eloR(id)-ra)>=6);return c.length?c[(Math.random()*c.length)|0]:HL.ids.find(id=>id!==a);}
-function hlCard(id,show,k){const f=S.files.get(id);return h('div',{class:'hlc','data-k':k,'data-id':id},f?plMedia(f,{muted:true,loop:true}):null,h('span',{class:'hlp'+(show?'':' q'),id:'hlp-'+k},show?h('b',{text:String(Math.round(eloR(id)))}):h('b',{text:'?'}),h('small',{text:'Punkte'})));}
+function hlNext(a){const ra=wertPts(a),c=HL.ids.filter(id=>id!==a&&Math.abs(wertPts(id)-ra)>=2);return c.length?c[(Math.random()*c.length)|0]:HL.ids.find(id=>id!==a);}
+function hlCard(id,show,k){const f=S.files.get(id);return h('div',{class:'hlc','data-k':k,'data-id':id},f?plMedia(f,{muted:true,loop:true}):null,h('span',{class:'hlp'+(show?'':' q'),id:'hlp-'+k},show?h('b',{text:String(wertPts(id))}):h('b',{text:'?'}),h('small',{text:'Punkte'})));}
 function hlDraw(){const w=$('#hlw');if(!w)return;w.querySelectorAll('video').forEach(mDrop);
   w.replaceChildren(h('div',{class:'hlg'},hlCard(HL.a,true,'a'),h('span',{class:'hlvs',text:'vs'}),hlCard(HL.b,false,'b')),
     h('div',{class:'hlbar'},h('span',{class:'hls',id:'hls'},'Serie ',h('b',{text:String(HL.n)}),ACHS.hlbest?h('small',{text:'Rekord '+ACHS.hlbest}):null),
       h('div',{class:'hlbt'},h('button',{class:'btn hlb up',type:'button',id:'hlup',onclick:()=>hlGuess(1)},ico('up'),'Höher'),h('button',{class:'btn hlb dn',type:'button',id:'hldn',onclick:()=>hlGuess(-1)},ico('up','flip'),'Tiefer'))));}
-function hlGuess(d){if(HL.busy||!HL.a||!HL.b)return;HL.busy=true;const ra=Math.round(eloR(HL.a)),rb=Math.round(eloR(HL.b)),ok=d>0?rb>=ra:rb<=ra;buzz();
-  const p=$('#hlp-b');if(p){p.classList.remove('q');const b=p.querySelector('b');let t0=performance.now();const D=RM.matches?1:650,from=Math.max(0,rb-120);const tick=t=>{const q=Math.min(1,(t-t0)/D);if(b)b.textContent=String(Math.round(from+(rb-from)*(1-Math.pow(1-q,3))));if(q<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}
+function hlGuess(d){if(HL.busy||!HL.a||!HL.b)return;HL.busy=true;const ra=wertPts(HL.a),rb=wertPts(HL.b),ok=d>0?rb>=ra:rb<=ra;buzz();
+  const p=$('#hlp-b');if(p){p.classList.remove('q');const b=p.querySelector('b');let t0=performance.now();const D=RM.matches?1:650,from=rb-25;const tick=t=>{const q=Math.min(1,(t-t0)/D);if(b)b.textContent=String(Math.round(from+(rb-from)*(1-Math.pow(1-q,3))));if(q<1)requestAnimationFrame(tick);};requestAnimationFrame(tick);}
   const c=document.querySelector('.hlc[data-k="b"]');if(c)c.classList.add(ok?'ok':'no');
   setTimeout(()=>{if(!$('#hlw'))return;if(ok){HL.n++;if(HL.n>(ACHS.hlbest||0)){ACHS.hlbest=HL.n;achSave();achSoon();}HL.a=HL.b;HL.b=hlNext(HL.a);HL.busy=false;hlDraw();}else hlOver();},RM.matches?300:1150);}
 function hlOver(){const w=$('#hlw');if(!w)return;w.querySelectorAll('video').forEach(mDrop);const rec=HL.n>0&&HL.n>=(ACHS.hlbest||0);
@@ -10155,7 +10452,7 @@ const CD=(()=>{try{const o=JSON.parse(localStorage.getItem('ablage.cards')||'{}'
 const cdSave=()=>{try{localStorage.setItem('ablage.cards',JSON.stringify(CD));}catch(e){}};
 function cdHave(){const s=new Set();for(const id in CD.have)if(S.files.has(id)&&live(S.files.get(id)))s.add(id);return s;}
 /* how strong a card is: its duel points, or what the app has learned you like */
-function cdPower(G,f){return eloG(f.id)>=2?Math.round(eloR(f.id)):Math.round(1000+(G?(G.like.get(f.id)||0):0)*110+(f.fav?60:0));}
+function cdPower(G,f){return Math.round(1000+(wert().pts.get(f.id)||0)*4);}
 function cdRank(){const L=allLive(),G=L.length>=10?gusto():null,ps=L.map(f=>[f,cdPower(G,f)]).sort((a,b)=>b[1]-a[1]),m=new Map();
   ps.forEach(([f,p],i)=>{const q=(i+.5)/ps.length,r=RAR.find(x=>q<=x[3])||RAR[3];m.set(f.id,{r,p});});return m;}
 function cdEarned(){let sorted=0;for(const f of S.files.values())if(live(f)&&valid(f).length)sorted++;return 1+Math.floor(sorted/25)+Math.floor(duelsDone()/10);}
@@ -10226,7 +10523,7 @@ function slSpin(){
 const PRD=(()=>{try{const o=JSON.parse(localStorage.getItem('ablage.pred')||'{}');return{n:+o.n||0,ok:+o.ok||0,G:null,gt:0,cur:null};}catch(e){return{n:0,ok:0,G:null,gt:0,cur:null};}})();
 function prdMake(a,b){PRD.cur=null;if(!a||!b||a.startsWith('p:')||b.startsWith('p:'))return;
   if(!PRD.G||Date.now()-PRD.gt>60000){try{PRD.G=allLive().length>=10?gusto():null;}catch(e){PRD.G=null;}PRD.gt=Date.now();}
-  const G=PRD.G,sc=id=>eloR(id)+(G?(G.like.get(id)||0)*120:0)+(S.files.get(id)&&S.files.get(id).fav?25:0);PRD.cur={a,b,k:sc(a)>=sc(b)?'a':'b'};}
+  const M=wert(),sc=id=>M.pts.get(id)||0;PRD.cur={a,b,k:sc(a)>=sc(b)?'a':'b'};}
 function prdCheck(k,ar){const P=PRD.cur;PRD.cur=null;if(!P||k==='='||P.a!==DU.a||P.b!==DU.b)return;const ok=P.k===k;PRD.n++;if(ok)PRD.ok++;
   try{localStorage.setItem('ablage.pred',JSON.stringify({n:PRD.n,ok:PRD.ok}));}catch(e){}
   const el=ar&&ar.querySelector('.dui[data-k="'+P.k+'"]');if(el)el.append(h('span',{class:'dupr'+(ok?' ok':' no')},ico(ok?'check':'eye'),ok?'Vorhergesagt':'Getippt, daneben'));}
@@ -10239,12 +10536,15 @@ const seqCol=q=>SEQ[Math.round(Math.max(0,Math.min(1,q))*(SEQ.length-1))];
 /* your favourites: what you marked, plus the quarter you like most, as in Dein Typ */
 function likedSet(G){const L=G.L,q=[...L].sort((a,b)=>(G.like.get(b.id)||0)-(G.like.get(a.id)||0)).slice(0,Math.max(5,Math.round(L.length*.25)));return [...new Set(L.filter(f=>f.fav).concat(q))];}
 const tyOut=fa=>[fa.id,...upOf(fa.id)].some(id=>TYX.has(norm((fachById(id)||{}).name)));
+/* which files lie in which folder (or below it), worked out once for a whole list: the same answer as inTree, but in one pass */
+function treeIdx(L,LN){const m=new Map(),add=(x,fid)=>{const l=LN.get(x);if(!l)return;for(const a of l){let t=m.get(a);if(!t){t=new Set();m.set(a,t);}t.add(fid);}};
+  for(const f of L){for(const x of f.folders)add(x,f.id);if(f.pre)for(const x of f.pre)add(x,f.id);}return m;}
 /* ---------- Dein Typ in Zahlen: jede Antwort einer Frage, in deinen Lieblingen und bei allen ---------- */
 function tzGroups(G){
-  const L=G.L,LN=G.LN,liked=likedSet(G),out=[];
+  const L=G.L,LN=G.LN,liked=likedSet(G),out=[],TI=treeIdx(L,LN),inT=(f,id)=>{const t=TI.get(id);return !!t&&t.has(f.id);};
   for(const P of S.faecher){if(P.auto||tyOut(P))continue;const ks=kidsOf(P.id).filter(k=>!k.auto);if(ks.length<2||ks.some(k=>hasKids(k.id)))continue;
-    const hasA=f=>ks.some(k=>inTree(f,k.id,LN)),lA=liked.filter(hasA),aA=L.filter(hasA);if(lA.length<3)continue;
-    const rows=ks.map(k=>({k,inL:lA.filter(f=>inTree(f,k.id,LN)).length,all:aA.filter(f=>inTree(f,k.id,LN)).length})).filter(r=>r.all>0);if(rows.length<2)continue;
+    const hasA=f=>ks.some(k=>inT(f,k.id)),lA=liked.filter(hasA),aA=L.filter(hasA);if(lA.length<3)continue;
+    const rows=ks.map(k=>({k,inL:lA.filter(f=>inT(f,k.id)).length,all:aA.filter(f=>inT(f,k.id)).length})).filter(r=>r.all>0);if(rows.length<2)continue;
     out.push({P,nl:lA.length,rows:rows.map(r=>Object.assign(r,{pl:r.inL/lA.length,pa:r.all/aA.length})).sort((a,b)=>b.pl-a.pl||b.pa-a.pa)});}
   return out.sort((a,b)=>b.nl-a.nl).slice(0,12);}
 function tzSection(G){const gs=tzGroups(G);if(!gs.length)return null;
@@ -10261,7 +10561,7 @@ function tzOpen(G,id){const fs=likedSet(G).filter(f=>inTree(f,id,G.LN)).sort((a,
 function kkData(G){
   const L=G.L,LN=G.LN,liked=new Set(likedSet(G).map(f=>f.id));
   const leaves=S.faecher.filter(fa=>!fa.auto&&!hasKids(fa.id)&&norm(fa.name)!=='nein'&&!tyOut(fa));
-  const mem=new Map(leaves.map(fa=>[fa.id,new Set(L.filter(f=>inTree(f,fa.id,LN)).map(f=>f.id))])),nl=id=>{let n=0;for(const x of mem.get(id))if(liked.has(x))n++;return n;};
+  const TI=treeIdx(L,LN),mem=new Map(leaves.map(fa=>[fa.id,TI.get(fa.id)||new Set()])),nlc=new Map(),nl=id=>{let n=nlc.get(id);if(n===undefined){n=0;for(const x of mem.get(id))if(liked.has(x))n++;nlc.set(id,n);}return n;};
   const top=leaves.filter(fa=>mem.get(fa.id).size>=3&&mem.get(fa.id).size<L.length*.97).sort((a,b)=>nl(b.id)-nl(a.id)||mem.get(b.id).size-mem.get(a.id).size).slice(0,innerWidth>=700?10:7);
   const cells=[];for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){const A=mem.get(top[i].id),B=mem.get(top[j].id),both=[...A].filter(id=>B.has(id));
     const c={i,j,n:both.length,ids:both,nl:both.filter(id=>liked.has(id)).length,v:null};if(both.length>=3)c.v=both.reduce((t,id)=>t+(G.like.get(id)||0),0)/both.length;cells.push(c);}
@@ -10279,29 +10579,29 @@ function kkSection(G){const D=kkData(G),n=D.top.length;if(n<3||!D.cells.some(c=>
 function kkPick(el,c,t,G){document.querySelectorAll('.kkx.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');buzz();const box=$('#kkinfo');if(!box)return;
   const ids=c.ids.slice().sort((a,b)=>(G.like.get(b)||0)-(G.like.get(a)||0));
   box.replaceChildren(h('span',{class:'kkt'},h('b',{text:t}),h('small',{text:plural(c.n,'Datei','Dateien')+', '+c.nl+' davon Lieblinge'})),h('button',{class:'btn sm wh',type:'button',id:'kkplay',onclick:()=>openFeed(ids,0,'browse')},ico('play'),'Ansehen'));}
-function statsExtra(L){if(L.length<10)return [];const G=gusto(),out=[],tz=tzSection(G),kk=kkSection(G);
+function statsExtra(L){if(L.length<10)return [];const G=gusto(L),out=[],tz=tzSection(G),kk=kkSection(G);
   if(tz)out.push(h('h2',{class:'sth2',text:'Dein Typ in Zahlen'}),h('p',{class:'muted sthx',text:'Der Balken zeigt, wie oft eine Antwort in deinen Lieblingen vorkommt, der Strich, wie oft bei allen Dateien. Antippen zeigt die Lieblinge.'}),tz);
   if(kk)out.push(h('h2',{class:'sth2',text:'Kombi-Karte'}),h('p',{class:'muted sthx',text:'Welche Paare von Ordnern du am meisten magst. Je heller ein Feld, desto lieber.'}),kk);
   return out;}
 
-/* ---------- Ruhmeshalle: deine Top 10 aus den Duellen in goldenen Rahmen ---------- */
+/* ---------- Ruhmeshalle: deine Top 10 nach der Gesamtwertung in goldenen Rahmen ---------- */
 function openFame(){
-  const L=allLive();let ids=rankIds(L).slice(0,10),fb=false;
+  const L=rankAll();let ids=rankIds(L).slice(0,10),fb=false;
   if(ids.length<3){ids=likedOrder(L.filter(f=>f.fav),10).map(f=>f.id);fb=true;}
-  if(!ids.length){toast('Spiel ein paar Duelle, dann hängen hier deine Sieger');return;}
-  const el=plOpen('famel','Ruhmeshalle',fb?'Deine Favoriten, bis die Duelle eine Rangliste ergeben':'Deine Top '+ids.length+' aus den Duellen',{cls:'famel'});
+  if(!ids.length){toast('Sieh dir etwas an oder spiel Duelle, dann hängen hier deine Lieblinge');return;}
+  const el=plOpen('famel','Ruhmeshalle',fb?'Deine Favoriten, bis es eine Rangliste gibt':'Deine Top '+ids.length+' aus allem, was du tust',{cls:'famel'});
   el.style.setProperty('--g1','#ffd60a');el.style.setProperty('--g2','#c2185b');
-  const fr=(id,i)=>{const f=S.files.get(id);return h('button',{class:'fmf p'+(i+1),type:'button','data-id':id,'aria-label':'Platz '+(i+1)+(eloG(id)?', '+Math.round(eloR(id))+' Punkte':'')+'. Ansehen',onclick:()=>{buzz();openFeed(ids,i,'browse');}},
+  const fr=(id,i)=>{const f=S.files.get(id);return h('button',{class:'fmf p'+(i+1),type:'button','data-id':id,'aria-label':'Platz '+(i+1)+', '+wertTxt(wertPts(id))+'. Ansehen',onclick:()=>{buzz();openFeed(ids,i,'browse');}},
     h('span',{class:'fmm'},f?(i<3?plMedia(f,{muted:true,loop:true}):timg(f,null)):null,i===0?h('span',{class:'fmcr'},ico('crown')):null),
-    h('span',{class:'fmpl'},h('b',{text:'Platz '+(i+1)}),eloG(id)?h('small',{text:Math.round(eloR(id))+' Punkte'}):null));};
+    h('span',{class:'fmpl'},h('b',{text:'Platz '+(i+1)}),h('small',{text:wertTxt(wertPts(id))})));};
   el.append(h('div',{class:'fmw'},h('div',{class:'fml','aria-hidden':'true'},h('i'),h('i'),h('i')),h('div',{class:'fmtop'},...ids.slice(0,3).map((id,i)=>fr(id,i))),ids.length>3?h('div',{class:'fmrest'},...ids.slice(3).map((id,i)=>fr(id,i+3))):null));
 }
 
 /* ---------- Karten im Ansehen: Spiele und Kreativ ---------- */
 function playCards23(C){const {L}=C,rk=rankIds(L),[an,am]=achCount(),ph=L.filter(f=>!isVid(f)),pk=cdPacks();
   return [card('achb','trophy','Erfolge',an+' von '+am+' Pokalen',true,openAch,null,{g:grd('#ffd60a','#92400e')}),
-    card('fameb','crown','Ruhmeshalle',rk.length>=3?'Deine Top 10 in goldenen Rahmen':'Erst ein paar Duelle, sonst deine Favoriten',rk.length>=3||L.some(f=>f.fav),openFame,null,{g:grd('#c2185b','#3b0a1e')}),
-    card('hlob','updown','Höher oder tiefer',ACHS.hlbest?'Rekord: '+ACHS.hlbest+' in Folge':'Wer hat mehr Duell-Punkte?',hlPool().length>=6,openHiLo,null,{g:grd('#30d158','#14532d')}),
+    card('fameb','crown','Ruhmeshalle',rk.length>=3?'Deine Top 10 in goldenen Rahmen':'Erst etwas ansehen oder Duelle spielen, sonst deine Favoriten',rk.length>=3||L.some(f=>f.fav),openFame,null,{g:grd('#c2185b','#3b0a1e')}),
+    card('hlob','updown','Höher oder tiefer',ACHS.hlbest?'Rekord: '+ACHS.hlbest+' in Folge':'Wer hat mehr Punkte in deiner Wertung?',hlPool().length>=6,openHiLo,null,{g:grd('#30d158','#14532d')}),
     card('cutb','crop','Ausschnitt-Raten','Zu welchem Bild gehört der Ausschnitt?',ph.length>=4,openCutGuess,null,{g:grd('#ff9f0a','#7c2d12')}),
     card('cardsb','gem','Sammelkarten',cdHave().size+' gesammelt'+(pk?', '+plural(pk,'Päckchen','Päckchen')+' offen':''),L.length>=5,openCards,null,{g:grd('#bf5af2','#3b0764'),n:pk||null}),
     card('slotb','slot','Slot-Maschine','Drei gleiche gewinnen einen Look',L.length>=6,openSlot,null,{g:grd('#ff375f','#7f1d1d')})];}
@@ -10455,7 +10755,7 @@ async function srvRun(force){
   if(!force&&Date.now()-SRV.last<SRVGAP)return;
   SRV.busy=true;SRV.i=0;SRV.n=0;SRV.k='';SRV.tryT=Date.now();lpSync();srvDraw();
   try{await srvJ('/api/ping',{},12000);SRV.okT=Date.now();
-    const m=await srvSync(),n=await srvAI();
+    const m=await srvSync(),n=await srvAI();await tasteSync();
     SRV.st=[m,n?plural(n,'Datei','Dateien')+' vom Laptop erkannt':''].filter(Boolean).join('. ');SRV.err='';SRV.last=Date.now();}
   catch(e){SRV.err=String(e&&e.message||'Fehler');}
   SRV.busy=false;srvSave();lpSync();srvDraw();
@@ -11192,7 +11492,7 @@ function apHead(){const b=$('#apb');if(!b)return;const n=S.ready&&!S.edit&&!RS.o
 const FYC={t:0,v:undefined,mu:0,sd:1,n:0};
 function fyClip(){
   if(Date.now()-FYC.t<60000&&FYC.v!==undefined)return FYC.v?FYC:null;FYC.t=Date.now();FYC.v=null;
-  const L=allLive(),liked=[];for(const f of L){let w=f.fav?1:0;const g=eloG(f.id);if(g>=2)w+=Math.max(0,(eloR(f.id)-1000)/200);if(w>0){const c=ceOf(f.id);if(c)liked.push([c,w]);}}
+  const L=allLive(),M=wert(),liked=[];for(const f of L){const w=Math.max(0,M.own.get(f.id)||0)/25;if(w>=.4){const c=ceOf(f.id);if(c)liked.push([c,w]);}}
   if(liked.length<3)return null;
   const d=liked[0][0].length,m=new Float32Array(d);for(const [c,w] of liked)for(let i=0;i<d&&i<c.length;i++)m[i]+=c[i]*w;let s=0;for(let i=0;i<d;i++)s+=m[i]*m[i];s=Math.sqrt(s)||1;for(let i=0;i<d;i++)m[i]/=s;
   let a=0,b=0,n=0;for(const f of L){const c=ceOf(f.id);if(!c||c.length!==d)continue;const x=ceDot(c,m);a+=x;b+=x*x;n++;}
@@ -11663,9 +11963,10 @@ async function boot(){
     if(fc&&typeof fc.id==='string')S.face=fc;
     if(dv&&typeof dv.id==='string')S.dev=dv.id;else{S.dev=newId()+newId();try{await tx(['meta'],t=>t.objectStore('meta').put({id:S.dev},'dev'));}catch(e){}}
     S.sy=readSy(sy0);
+    try{tsLoad(await getOne('meta','tasteo'));}catch(e){}
     await pE;
     if(el0&&Array.isArray(el0.l)){for(const e of el0.l)if(Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='number')ELO.m.set(e[0],[e[1],Math.max(0,+e[2]||0),Math.max(0,+e[3]||0)]);ELO.best=Math.max(0,+el0.best||0);}
-    if(dw0&&Array.isArray(dw0.l))for(const e of dw0.l)if(Array.isArray(e)&&typeof e[0]==='string')DW.m.set(e[0],[1,2,3,4,5].map(i=>Math.max(0,+e[i]||0)));
+    if(dw0&&Array.isArray(dw0.l))for(const e of dw0.l)if(Array.isArray(e)&&typeof e[0]==='string')DW.m.set(e[0],[1,2,3,4,5,6,7,8,9].map(i=>Math.max(0,+e[i]||0)));
     if(sn&&Array.isArray(sn.l)){for(const e of sn.l)if(Array.isArray(e)&&typeof e[0]==='string'&&typeof e[1]==='number')SEEN.m.set(e[0],[e[1],typeof e[2]==='number'&&e[2]>0?e[2]:1]);SEEN.since=+sn.since||[...SEEN.m.values()].reduce((x,o)=>Math.min(x,o[0]),Date.now());}
     const mig=[];for(const v of await pF){const f=cleanFile(v);S.files.set(f.id,f);if(!Array.isArray(v.folders))mig.push(f);}
     if(mig.length)await saveMany(mig);
@@ -11673,11 +11974,11 @@ async function boot(){
     const old=[...S.files.values()].filter(f=>f.trash&&Date.now()-f.trash>TDAYS*DAY).map(f=>f.id);if(old.length)await purgeNow(old);
     tplFlags();
   }catch(e){S.note='Deine Daten konnten nicht geladen werden. Öffne die App neu.';}
-  pinReady();S.ready=true;render();refreshEst();lockText();faceCheck();faceSoon();aiKick(4000);setTimeout(()=>{qpPass();achCheck();},5000);setTimeout(healAuto,25000);bdgSync();
+  pinReady();S.ready=true;render();refreshEst();lockText();faceCheck();faceSoon();aiKick(4000);setTimeout(()=>{qpPass();achCheck();},5000);vsKick(9000);setTimeout(healAuto,25000);bdgSync();
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={dbh:()=>DBH,ERL,errLog,errText,appStand,openErrLog,DBS,dbRun,dbGone,dbKill:()=>{try{DBH.close();}catch(e){}},thumbURL,TU,getAll,toggleFav,vidThumb,frameLook,vtPass,vtDark,VT,bqLook,LITE,tnFile,TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,aiHitEl,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,ceOf,CEC,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqOpen,rqFill,rqApply,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiCands,aiObjCand,aiObAgg,obOf,cleanOb,cleanAI,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,lpTasks,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,statsExtra,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,aiWant,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,dbh:()=>DBH,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderFach,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,rankIds,eloR,eloG,gusto,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiSoft,aiHairCand,EA,AIV:typeof AIV!=='undefined'?AIV:0,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,lookKeys,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,ELO,eloRes,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,AIT,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,SEE,FY,PL,TV,MV,WH,BG,MM,MOS,CO,TO,hlAdd,plClose,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,IVP,S,F,ELO,DW,eloE,allLive,isVid,openFeed,settle,closeFeed,gusto,EA,EM,NB,IV,WD,AI,habits,ivList,ivQs,knn,sortedPool,emSim,wdFind,gapFind,nbBuild,renderIn,saveMany,lineage,fachById,kidsOf};
+if(window.__ab===1)window.__ab={dwCare,dwStart,dwEnd,hitFilmT:L=>hitFilm(L),cdPowerT:f=>cdPower(null,f),statsExtra,stCounts,stRow,tzSection,kkSection,TS,tasteSync,tasteDoc,otBuild,tsLoad,tsKey,dwNo,eloW,tasteDevText,wertTxt,emPutT:(id,q)=>emPut(id,q),saveManyT:l=>saveMany(l),STS,stsFiles,renderStats,duelWith,rankAll,duSc,duPair,wert,wertParts,wertPts,wertWhy,wertLine,WERT,WQ,VS,vsRun,OT,dwOf,dwAdd,dwGet,DW,gusto,rankIds,seenN,seenAt,markSeen,SEEN,fyB,tvBump:()=>{WV++;},dbh:()=>DBH,ERL,errLog,errText,appStand,openErrLog,DBS,dbRun,dbGone,dbKill:()=>{try{DBH.close();}catch(e){}},thumbURL,TU,getAll,toggleFav,vidThumb,frameLook,vtPass,vtDark,VT,bqLook,LITE,tnFile,TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiObjCand,aiObAgg,obOf,cleanOb,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,eloR,eloG,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiHairCand,EA,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,FY,TV,MV,BG,MM,MOS,CO,TO,hlAdd,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,eloE,isVid,settle,NB,WD,habits,ivList,knn,sortedPool,emSim,gapFind,nbBuild};
 boot();
 }
 </script>
