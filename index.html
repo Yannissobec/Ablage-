@@ -723,7 +723,11 @@ button.ivr .chev{flex:none;width:16px;height:16px;opacity:.5}
 .vsf{aspect-ratio:16/10;min-width:0;border:0;padding:0;border-radius:6px;background:#1c1c1e center/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
 .vsf.on{box-shadow:0 0 0 2px #fff}
 .vsg{display:none}
-.vst.sheet{inset:0;right:0;bottom:0;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;border-radius:26px;overflow:hidden;background:#000}
+.vst.sheet{inset:0;right:0;bottom:0;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:2px;border-radius:26px;overflow:hidden;background:#000}
+.vst.sheet .vsf{grid-column:span 2}
+.vst.sheet[data-n="5"] .vsf:nth-child(n+4),.vst.sheet[data-n="4"] .vsf,.vst.sheet[data-n="2"] .vsf{grid-column:span 3}
+.vst.sheet[data-n="1"] .vsf{grid-column:span 6}
+.vst.sheet[data-n="1"],.vst.sheet[data-n="2"],.vst.sheet[data-n="3"]{grid-template-rows:minmax(0,1fr)}
 .vst.sheet .vsf{aspect-ratio:auto;height:100%;border-radius:0;box-shadow:none}
 .vst.sheet.play{inset:auto;left:8px;top:8px;right:auto;bottom:auto;display:block;background:none;border-radius:0;overflow:visible}
 .vst.sheet.play .vsf{display:none}
@@ -3362,29 +3366,71 @@ async function imgThumb(file){
 }
 /* wie viel auf einem Standbild zu sehen ist: [Helligkeit, Kontrast] aus 24 x 24 Punkten */
 function frameLook(src){try{const c=document.createElement('canvas');c.width=24;c.height=24;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(src,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let m=0,q=0;for(let i=0;i<d.length;i+=4){const l=d[i]*.299+d[i+1]*.587+d[i+2]*.114;m+=l;q+=l*l;}m/=576;return[m,Math.sqrt(Math.max(0,q/576-m*m))];}catch(e){return[128,64];}}
-const frameOk=l=>l[0]>=30&&l[1]>=10,frameRank=l=>l[1]+Math.min(l[0],90)*.12;
-/* the preview of a video: the first frame shortly after the start, unless it is black or one flat colour (fade-in, title card);
-   then a few later moments are tried and the frame that shows the most is kept */
-function vidThumb(file){return new Promise(res=>{
-  const v=document.createElement('video'),u=URL.createObjectURL(file),t0=Date.now();let done=false,dur=0,busy=false,sk=0,ti=0,times=[],best=null,bestR=-1;
-  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
-  v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
-  const fin=r=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(r);};
-  const out=()=>{if(done)return;const w=v.videoWidth,hh=v.videoHeight,c=best;best=null;busy=true;if(!c){fin(dur?(w?{dur,w,h:hh}:{dur}):null);return;}
-    try{c.toBlob(b=>fin(b?{thumb:b,dur,w,h:hh}:{dur,w,h:hh}),'image/jpeg',0.8);}catch(e){fin({dur,w,h:hh});}};
-  const t=setTimeout(out,15000);
-  const grab=my=>{if(busy||done||my!==sk||v.seeking||!v.videoWidth||v.readyState<2)return;busy=true;try{v.pause();}catch(e){}
-    let c=null,look=null;
-    try{const s=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight));c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d').drawImage(v,0,0,c.width,c.height);look=frameLook(c);}catch(e){c=null;}
-    if(c){const r=frameRank(look);if(r>bestR){bestR=r;best=c;}}
-    if(!c||frameOk(look)||ti>=times.length||Date.now()-t0>9000){busy=false;out();return;}
-    busy=false;sk++;try{v.currentTime=times[ti++];}catch(e){out();}};
-  v.addEventListener('loadedmetadata',()=>{dur=isFinite(v.duration)?v.duration:0;const first=Math.min(0.6,(dur||1)/3);times=dur>2?[.12,.3,.5,.75].map(p=>dur*p).filter(x=>x>first+.4):[];sk++;try{v.currentTime=first;}catch(e){}});
-  v.addEventListener('seeked',()=>{const my=sk;try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab(my));setTimeout(()=>grab(my),250);});
-  v.addEventListener('timeupdate',()=>{if(Date.now()-t0>5000)grab(sk);});
-  v.addEventListener('error',()=>{if(best)out();else fin(dur?{dur}:null);});
-  document.body.append(v);v.src=u;
-  const p=v.play();if(p&&p.catch)p.catch(()=>{});
+const frameOk=l=>l[0]>=30&&l[1]>=10,frameRank=l=>l[1]+Math.min(l[0],90)*.12,frameBlack=l=>l[0]<9&&l[1]<5;
+/* the picture a video shows right now, drawn into c (longest side at most side); told is how it looks ([brightness, spread]),
+   or nothing when the browser has none to give yet. c is filled first with a colour no video shows: is it still there
+   afterwards, nothing was drawn. The canvases are handed in and used again: an iPhone is slow to give the memory of
+   thrown-away ones back */
+let FSC=null;const cvDrop=c=>{try{if(c)c.width=c.height=0;}catch(e){}};
+function frameShot(v,c,side){
+  const w=v.videoWidth,hh=v.videoHeight;if(!w||!hh||v.readyState<2||!c)return null;
+  try{const k=Math.min(1,(side||480)/Math.max(w,hh)),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(hh*k));if(c.width!==cw)c.width=cw;if(c.height!==ch)c.height=ch;
+    const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#ff00ff';x.fillRect(0,0,cw,ch);x.drawImage(v,0,0,cw,ch);
+    if(!FSC){FSC=document.createElement('canvas');FSC.width=FSC.height=24;}
+    const y=FSC.getContext('2d',{willReadFrequently:true});y.drawImage(c,0,0,24,24);const d=y.getImageData(0,0,24,24).data;
+    let m=0,q=0,mg=0;for(let i=0;i<d.length;i+=4){const l=d[i]*.299+d[i+1]*.587+d[i+2]*.114;m+=l;q+=l*l;if(d[i]>235&&d[i+1]<25&&d[i+2]>235)mg++;}
+    if(mg>=560)return null;m/=576;return[m,Math.sqrt(Math.max(0,q/576-m*m))];
+  }catch(e){return null;}
+}
+/* a video that is only there to take pictures from: muted, running, in the page but out of sight. Only a running video
+   gives pictures reliably on the iPhone; a paused or detached one often hands back black */
+function vShot(){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
+  v.style.cssText='position:fixed;left:0;top:0;width:64px;height:64px;opacity:.01;pointer-events:none;z-index:-1';return v;}
+const vWait=t=>new Promise(r=>setTimeout(r,t));
+const vOnce=(v,n,t)=>new Promise(r=>{let d=false;const f=ok=>{if(d)return;d=true;v.removeEventListener(n,on);clearTimeout(tm);r(ok);},on=()=>f(true),tm=setTimeout(()=>f(false),t);v.addEventListener(n,on);});
+const vPlay=v=>{try{const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}};
+/* wait for the next picture the video shows, not for an event: after a jump the iPhone often has none ready yet, and how
+   long that takes depends on the file. Never faster than about ten looks a second */
+const vTick=v=>v.requestVideoFrameCallback?Promise.all([Promise.race([new Promise(r=>{try{v.requestVideoFrameCallback(()=>r());}catch(e){r();}}),vWait(v.paused?260:180)]),vWait(90)]):vWait(140);
+/* until the video gives its first picture at all, black or not: a large file needs a moment after loading */
+const vWarm=async(v,c,side,n,dead)=>{for(let i=0;i<n&&!dead();i++){if(!v.seeking&&frameShot(v,c,side))return true;await vTick(v);}return false;};
+const vGone=(v,u)=>{try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);};
+/* the preview of a video. Every picture taken is looked at: is it black or one flat colour, the app waits for the next ones
+   and then tries later moments. Kept is the picture that shows the most; of a black one no preview is made.
+   One preview at a time (VTL), and next to it at most one video for moments (VGL): a phone can only decode a few at once,
+   and what you are waiting for (the moments of the video in front of you) must not queue behind what is made up for later.
+   ms: how long it may take at most (short while adding files, they are made up for later; long when making up) */
+let VTL=Promise.resolve(),VGL=Promise.resolve();
+function vidThumb(file,ms){const p=VTL.then(()=>vidThumb1(file,ms));VTL=p.then(()=>{},()=>{});return p;}
+function vidThumb1(file,ms){return new Promise(res=>{
+  const u=URL.createObjectURL(file),t0=Date.now(),lim=ms>0?ms:12000;
+  let done=false,err=false,dur=0,ca=document.createElement('canvas'),cb=document.createElement('canvas'),bestL=null,bestR=-1,hold=false,stop=0,v=null;
+  const fin=r=>{if(done)return;done=true;clearTimeout(stop);if(v)vGone(v,u);else URL.revokeObjectURL(u);cvDrop(cb);if(!hold)cvDrop(ca);res(r);};
+  stop=setTimeout(()=>fin(dur?{dur}:null),lim+8000);
+  (async()=>{
+    v=vShot();v.loop=true;v.addEventListener('error',()=>{err=true;if(!dur)fin(null);});
+    const meta=vOnce(v,'loadedmetadata',9000);document.body.append(v);v.src=u;vPlay(v);
+    if(v.readyState<1&&!(await meta)){fin(null);return;}
+    dur=isFinite(v.duration)?v.duration:0;
+    const first=Math.min(.6,(dur||1)/3),times=[first].concat(dur>2?[.12,.3,.5,.75].map(p=>dur*p).filter(x=>x>first+.4):[]);
+    let hit=false;
+    for(let ti=0;ti<times.length&&!hit&&!err&&!done&&Date.now()-t0<lim;ti++){
+      const sk=vOnce(v,'seeked',2500);try{v.currentTime=times[ti];}catch(e){break;}await sk;vPlay(v);
+      if(!ti){await vWarm(v,cb,0,30,()=>err||done||Date.now()-t0>lim*.55);if(done)return;}
+      for(let k=0,K=ti?8:15;k<K&&!err&&!done&&Date.now()-t0<lim+500;k++){
+        if(k)await vTick(v);if(done)return;if(v.seeking)continue;
+        const l=frameShot(v,cb);if(!l)continue;const ok=frameOk(l),r=frameRank(l)+(ok?1000:0);
+        if(r>bestR){bestR=r;bestL=l;const t=ca;ca=cb;cb=t;}
+        if(ok){hit=true;break;}
+      }
+    }
+    if(done)return;
+    const w=v.videoWidth,hh=v.videoHeight,bare=dur?(w?{dur,w,h:hh}:{dur}):null;
+    if(!bestL){fin(bare);return;}
+    if(frameBlack(bestL)){fin(Object.assign({black:true,dark:true,look:bestL},bare||{dur}));return;}
+    const dark=!frameOk(bestL),keep=ca;hold=true;
+    try{keep.toBlob(b=>{fin(b?{thumb:b,dur,w,h:hh,dark,black:false,look:bestL}:bare);cvDrop(keep);},'image/jpeg',0.8);}catch(e){fin(bare);cvDrop(keep);}
+  })().catch(()=>fin(null));
 });}
 async function exifDate(file){
   try{
@@ -3449,7 +3495,8 @@ async function prepOne(file,extra){
     if(/^(screenshot|bildschirmfoto)/i.test(name))f.shot=true;
   }else{
     const md=await movDate(file);if(md){f.date=md;f.dsrc='mov';}else{const nd=nameDate(name);if(nd){f.date=nd;f.dsrc='name';}}
-    const r=await vidThumb(file);if(r){th=r.thumb||null;f.dur=r.dur||0;if(r.w&&r.h){f.vw=r.w;f.vh=r.h;}}
+    /* nothing to see on it (black): better no preview than a black one; it is made up for later */
+    const r=await vidThumb(file,6000);if(r){th=r.black?null:(r.thumb||null);f.dur=r.dur||0;if(r.w&&r.h){f.vw=r.w;f.vh=r.h;}}
   }
   if(extra)Object.assign(f,extra);
   return{f,th};
@@ -4421,6 +4468,7 @@ function vidEl(f){
   let v=VP.get(f.id);if(v)return v;
   v=h('video',{class:'fit',playsinline:true,'webkit-playsinline':true,loop:true,preload:'auto'});v.muted=F.muted;v.dataset.id=f.id;
   v.addEventListener('playing',()=>{if(v===F.vid)tnCheck();});v.addEventListener('pause',()=>{if(v===F.vid)tnPause();});v.addEventListener('volumechange',()=>{if(v===F.vid)tnCheck();});v.addEventListener('loadedmetadata',()=>{if(v===F.vid)tnCheck();});
+  v.addEventListener('timeupdate',()=>{if(v===F.vid)vtLive(v,f.id);});
   const pu=TU.get(f.id);if(pu)v.poster=pu;else thumbURL(f.id).then(x=>{if(x&&!v.poster)v.poster=x;});VP.set(f.id,v);
   v._ready=getOne('blobs',f.id).then(b=>{if(!b||VP.get(f.id)!==v)return;v._u=URL.createObjectURL(b);v.src=v._u;try{v.load();}catch(e){}}).catch(()=>{});
   return v;
@@ -5148,7 +5196,7 @@ function postPlay(a){
   if(SEE.pv===a||F.on||ST.on||PL.on||DU.on||WL.on||ALB.on||!isSeeV()||document.visibilityState!=='visible'||!$('#lock').hidden)return;
   postStop();const f=S.files.get(a.dataset.id),m=a.querySelector('.svpm');if(!f||!m)return;SEE.pv=a;
   getOne('blobs',f.id).then(b=>{if(!b||SEE.pv!==a)return;const v=h('video',{playsinline:true,muted:true,loop:true,preload:'auto','aria-hidden':'true'});v.muted=true;v.defaultMuted=true;v._u=URL.createObjectURL(b);v.src=v._u;
-    v.addEventListener('playing',()=>v.classList.add('on'),{once:true});m.insertBefore(v,m.querySelector('.svpv'));const p=v.play();if(p&&p.catch)p.catch(()=>{});}).catch(()=>{});
+    v.addEventListener('playing',()=>v.classList.add('on'),{once:true});v.addEventListener('timeupdate',()=>vtLive(v,f.id));m.insertBefore(v,m.querySelector('.svpv'));const p=v.play();if(p&&p.catch)p.catch(()=>{});}).catch(()=>{});
 }
 function postStop(){const a=SEE.pv;SEE.pv=null;if(!a)return;const v=a.querySelector('.svpm video');if(v)mDrop(v);}
 function seePause(off){postStop();if(off){if(SEE.pio){SEE.pio.disconnect();SEE.pio=null;}if(SEE.mio){SEE.mio.disconnect();SEE.mio=null;}}}
@@ -6277,7 +6325,7 @@ function plClose(quick){
 const plSub=t=>{const e=PL.on&&document.querySelector('#'+PL.id+' .pltt small');if(e)e.textContent=t;};
 /* a picture or a video for the players; a video gets its own address, given back when it goes */
 function plMedia(f,o){o=o||{};
-  if(isVid(f)){const v=h('video',{playsinline:true,preload:'auto'});v.loop=!!o.loop;v.muted=o.muted!==false;v.defaultMuted=v.muted;const tu=TU.get(f.id);if(tu)v.poster=tu;
+  if(isVid(f)){const v=h('video',{playsinline:true,preload:'auto'});v.loop=!!o.loop;v.muted=o.muted!==false;v.defaultMuted=v.muted;const tu=TU.get(f.id);if(tu)v.poster=tu;v.addEventListener('timeupdate',()=>vtLive(v,f.id));
     getOne('blobs',f.id).then(b=>{if(!b||v._gone)return;v._u=URL.createObjectURL(b);v.src=v._u;if(o.play!==false){const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{});});}}).catch(()=>{});return v;}
   const im=h('img',{alt:'',decoding:'async',draggable:'false'}),tu=TU.get(f.id);if(tu)im.src=tu;else thumbURL(f.id).then(u=>{if(u&&!im.getAttribute('src'))im.src=u;});
   fullURL(f.id).then(u=>{if(!u||im._gone)return;const x=new Image();x.decoding='async';x.onload=()=>{if(!im._gone)im.src=u;};x.src=u;}).catch(()=>{});return im;}
@@ -7406,16 +7454,20 @@ function ivLong(card){
 }
 /* six moments of a video, so it can be judged without watching; a tap there jumps the video to that moment */
 const VF=new Map();
-function vFrames(f){
+function vFrames(f,skip){
   if(VF.has(f.id))return VF.get(f.id);
-  const p=vidGrab(f,[.08,.25,.42,.58,.75,.92],200).then(cs=>cs.map(c=>{try{return{t:c.t,u:c.toDataURL('image/jpeg',.72)};}catch(e){return null;}}).filter(Boolean)).catch(()=>[]);
+  /* nothing came of it (skipped, or the video gave no picture): asked again the next time, not remembered as empty */
+  const p=vidGrab(f,[.08,.25,.42,.58,.75,.92],200,skip).then(cs=>{const o=cs.map(c=>{let r=null;try{r={t:c.t,u:c.toDataURL('image/jpeg',.72)};}catch(e){}cvDrop(c);return r;}).filter(Boolean);if(!o.length&&VF.get(f.id)===p)VF.delete(f.id);return o;}).catch(()=>{if(VF.get(f.id)===p)VF.delete(f.id);return [];});
   VF.set(f.id,p);if(VF.size>40)VF.delete(VF.keys().next().value);return p;
 }
 const VSP=new Set();
 function vStrip(f){
   const el=h('div',{class:'vst'+(VSP.has(f.id)?' play':''),role:'group','aria-label':'Video auf einen Blick','data-id':f.id},...Array.from({length:6},(_,i)=>h('button',{class:'vsf',type:'button','aria-label':'Zur Stelle '+(i+1)+' von 6',onclick:e=>{e.stopPropagation();vSeek(el,i);}})),
-    h('button',{class:'vsg',type:'button','aria-label':'Sechs Stellen zeigen',onclick:e=>{e.stopPropagation();VSP.delete(f.id);el.classList.remove('play');buzz();}},ico('grid')));
-  vFrames(f).then(fr=>{if(!fr.length){el.remove();return;}fr.forEach((x,i)=>{const b=el.children[i];if(b){b.dataset.t=String(x.t);b.style.backgroundImage='url('+x.u+')';}});el.classList.add('ok');});
+    h('button',{class:'vsg',type:'button','aria-label':'Stellen zeigen',onclick:e=>{e.stopPropagation();VSP.delete(f.id);el.classList.remove('play');buzz();}},ico('grid')));
+  /* a field only for a moment there is a picture of: the fields that are left share the room */
+  vFrames(f,()=>!el.isConnected).then(fr=>{if(!fr.length){el.remove();return;}const bs=[...el.querySelectorAll('.vsf')];
+    bs.forEach((b,i)=>{const x=fr[i];if(!x){b.remove();return;}b.dataset.t=String(x.t);b.style.backgroundImage='url('+x.u+')';if(fr.length<6)b.setAttribute('aria-label','Zur Stelle '+(i+1)+' von '+fr.length);});
+    el.dataset.n=String(fr.length);el.classList.add('ok');});
   return el;
 }
 function vSeek(el,i){
@@ -7718,21 +7770,40 @@ async function aiThumb(f){
   try{const bm=await createImageBitmap(b);const c=aiCanvas(bm,bm.width,bm.height);if(bm.close)bm.close();return c;}catch(e){}
   const u=URL.createObjectURL(b);try{const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u;});return im?aiCanvas(im,im.naturalWidth,im.naturalHeight):null;}finally{URL.revokeObjectURL(u);}
 }
-/* moments from a video: for the recognition five larger ones, for the strip while sorting six small ones */
-function vidGrab(f,fr,side){return new Promise(res=>{
+/* moments from a video as pictures: larger ones for the recognition, six small ones for the strip while sorting.
+   Taken like the preview: the video runs, every picture is looked at, and at a moment that is black the app waits a little
+   and then looks a bit further on. Of what stays black no picture is made, so the answer can hold fewer than asked for
+   (each one tells its moment t and its place fi in the list asked for).
+   skip: asked when it is this video's turn; says it yes, nothing is made and the answer carries skip */
+const grabOk=l=>l[1]>=4||frameOk(l);
+function vidGrab(f,fr,side,skip){const p=VGL.then(()=>{if(skip&&skip()){const o=[];o.skip=true;return o;}return vidGrab1(f,fr,side);});VGL=p.then(()=>{},()=>{});return p;}
+function vidGrab1(f,fr,side){return new Promise(res=>{
   getOne('blobs',f.id).then(b=>{
     if(!b){res([]);return;}
-    const v=document.createElement('video'),u=URL.createObjectURL(b),out=[];let done=false,k=0,ts=[],got=false;
-    v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
-    v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
-    const fin=()=>{if(done)return;done=true;clearTimeout(t);try{v.pause();}catch(e){}v.removeAttribute('src');try{v.load();}catch(e){}v.remove();URL.revokeObjectURL(u);res(out);};
-    const t=setTimeout(fin,20000);
-    const next=()=>{if(k>=ts.length){fin();return;}got=false;try{v.currentTime=ts[k];}catch(e){fin();}};
-    const grab=()=>{if(done||got||v.readyState<2||!v.videoWidth)return;got=true;try{const s=Math.min(1,side/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(v.videoWidth*s));c.height=Math.max(1,Math.round(v.videoHeight*s));c.getContext('2d',{willReadFrequently:true}).drawImage(v,0,0,c.width,c.height);c.t=ts[k];c.fi=k;out.push(c);}catch(e){}k++;next();};
-    v.addEventListener('loadedmetadata',()=>{const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}ts=fr.map(k=>d*k);try{v.pause();}catch(e){}next();});
-    v.addEventListener('seeked',()=>{try{v.pause();}catch(e){}if(v.requestVideoFrameCallback)v.requestVideoFrameCallback(()=>grab());setTimeout(grab,300);});
-    v.addEventListener('error',fin);
-    document.body.append(v);v.src=u;const p=v.play();if(p&&p.catch)p.catch(()=>{});
+    const u=URL.createObjectURL(b),out=[],t0=Date.now(),mk=()=>{const c=document.createElement('canvas');try{c.getContext('2d',{willReadFrequently:true});}catch(e){}return c;};
+    let done=false,err=false,ca=mk(),cb=mk(),v=null;
+    const fin=()=>{if(done)return;done=true;clearTimeout(stop);if(v)vGone(v,u);else URL.revokeObjectURL(u);cvDrop(ca);cvDrop(cb);res(out);};
+    const stop=setTimeout(fin,20000);
+    (async()=>{
+      v=vShot();v.addEventListener('error',()=>{err=true;fin();});
+      const meta=vOnce(v,'loadedmetadata',9000);document.body.append(v);v.src=u;vPlay(v);
+      if(v.readyState<1&&!(await meta)){fin();return;}
+      const d=isFinite(v.duration)?v.duration:0;if(d<1.5){fin();return;}
+      const ts=fr.map(k=>d*k);
+      /* the best picture around one moment, left in ca; told is how it looks, or nothing */
+      const at=async(t,K,warm)=>{let L=null,R=-1;const sk=vOnce(v,'seeked',2500);try{v.currentTime=Math.max(0,Math.min(d-.05,t));}catch(e){return null;}await sk;vPlay(v);
+        if(warm){await vWarm(v,cb,side,30,()=>err||done||Date.now()-t0>8000);if(done)return null;}
+        for(let k=0;k<K&&!err&&!done&&Date.now()-t0<19000;k++){
+          if(k)await vTick(v);if(done)return null;if(v.seeking)continue;
+          const l=frameShot(v,cb,side);if(!l)continue;const ok=grabOk(l),r=frameRank(l)+(ok?1000:0);if(r>R){R=r;L=l;const x=ca;ca=cb;cb=x;}if(ok)break;}
+        return L;};
+      for(let k=0;k<ts.length&&!err&&!done&&Date.now()-t0<19000;k++){
+        let t=ts[k],l=await at(t,k?7:12,!k);if(done)return;
+        if(!l||frameBlack(l)){const gap=k+1<ts.length?ts[k+1]-t:k?ts[k-1]-t:d*.1;t=Math.max(0,t+gap/2);l=await at(t,5);if(done)return;}
+        if(l&&!frameBlack(l)){ca.t=t;ca.fi=k;out.push(ca);ca=mk();}
+      }
+      fin();
+    })().catch(fin);
   }).catch(()=>res([]));
 });}
 const aiVidFrames=(f,at,side)=>vidGrab(f,at||[.06,.15,.25,.35,.45,.55,.65,.75,.85,.94],side||960);
@@ -10004,30 +10075,62 @@ async function qpPass(){
   if(QP.busy||!S.ready||!DBH)return;QP.busy=true;let ch=[],n=0;
   try{for(const f of [...S.files.values()].filter(qpWant)){
       while(F.on||ST.on||WL.on||DU.on||PL.on||S.busy||document.hidden||Date.now()-AI.lastIn<900)await sleep(1200);
-      const g=S.files.get(f.id);if(!g||!qpWant(g))continue;const b=await getOne('thumbs',g.id).catch(()=>null);if(!b)continue;
-      const src=await qpDecode(b);if(!src)continue;try{if(qpOf(src,g)){ch.push(g);n++;}}catch(e){}if(src.close)src.close();
+      const g=S.files.get(f.id);if(!g||!qpWant(g))continue;const b=await getOne('thumbs',g.id).catch(()=>null);if(!b){if(isVid(g))VT.none.add(g.id);continue;}
+      const src=await qpDecode(b);if(!src){if(isVid(g))VT.none.add(g.id);continue;}try{if(qpOf(src,g)){ch.push(g);n++;}}catch(e){}if(src.close)src.close();
       if(ch.length>=40){await saveMany(ch);ch=[];}if(n%6===0)await sleep(16);}
     if(ch.length)await saveMany(ch);}
   finally{QP.busy=false;}
   if(n&&S.view==='bin')renderBin();
   vtPass();
 }
-/* videos whose preview is dark (they start black or fade in): once per video a better frame is looked for.
-   Which videos were tried is remembered on this device only, the previews are per device too */
-const VT={busy:false,n:0,done:new Set()};
-try{const a=JSON.parse(localStorage.getItem('ablage.vtf')||'[]');if(Array.isArray(a))for(const x of a)if(typeof x==='string')VT.done.add(x);}catch(e){}
+/* videos whose preview is missing or dark get a new one. A try that brings nothing better changes nothing and is repeated
+   another time the app is opened, three times at most; after that the preview comes from the video itself as soon as it
+   plays in front of you (vtLive). What was tried is remembered on this device only, like the previews themselves */
+const VT={busy:false,n:0,tries:new Map(),ses:new Set(),live:new Set(),none:new Set(),lc:null};
+try{const o=JSON.parse(localStorage.getItem('ablage.vtf2')||'{}');if(o&&typeof o==='object')for(const k in o)if(typeof o[k]==='number')VT.tries.set(k,o[k]);localStorage.removeItem('ablage.vtf');}catch(e){}
+const vtSave=()=>{try{localStorage.setItem('ablage.vtf2',JSON.stringify(Object.fromEntries([...VT.tries].slice(-6000))));}catch(e){}};
 function bqLook(b64){try{const b=atob(b64);if(b.length!==108)return null;let m=0,q=0;for(let i=0;i<36;i++){const l=b.charCodeAt(i*3)*.299+b.charCodeAt(i*3+1)*.587+b.charCodeAt(i*3+2)*.114;m+=l;q+=l*l;}m/=36;return[m,Math.sqrt(Math.max(0,q/36-m*m))];}catch(e){return null;}}
-function vtDark(f){if(!isVid(f)||!f.bq||!live(f)||VT.done.has(f.id))return false;const l=bqLook(f.bq);return !!l&&(l[0]<26||(l[0]<45&&l[1]<5));}
+const vtDarkBq=f=>{const l=f.bq&&bqLook(f.bq);return !!l&&(l[0]<26||(l[0]<45&&l[1]<5));};
+/* a video whose preview is dark, or that has none (VT.none: looked up, there is none), and that was not tried too often yet */
+function vtDark(f){return isVid(f)&&live(f)&&(f.bq?vtDarkBq(f):VT.none.has(f.id))&&(VT.tries.get(f.id)||0)<3&&!VT.ses.has(f.id);}
+/* how much the stored preview shows */
+async function thumbLook(id){try{const b=await getOne('thumbs',id);if(!b)return null;const src=await qpDecode(b);if(!src)return null;const l=frameLook(src);if(src.close)src.close();return l;}catch(e){return null;}}
+/* a new preview is in: show it at once where the old one is on screen, and let the tiny picture be made again */
+function vtPut(f,th,keep){const old=TU.get(f.id),u=URL.createObjectURL(th);TU.set(f.id,u);
+  if(old){try{for(const im of document.images)if(im.src===old)im.src=u;for(const el of document.querySelectorAll('video[poster]'))if(el.poster===old)el.poster=u;const pv=VP.get(f.id);if(pv&&pv.poster===old)pv.poster=u;}catch(e){}
+    setTimeout(()=>URL.revokeObjectURL(old),60000);}
+  BQU.delete(f.id);delete f.bq;delete f.qa;VT.none.delete(f.id);if(!keep){VT.tries.delete(f.id);vtSave();}}
 async function vtPass(){
   if(VT.busy||!S.ready||!DBH)return;VT.busy=true;let n=0;
-  try{for(const f of [...S.files.values()].filter(vtDark)){
+  try{for(let k=0;k<50000;k++){
+      const c=[...S.files.values()].find(vtDark);if(!c)break;
       while(F.on||ST.on||WL.on||DU.on||PL.on||S.busy||HEAL.on||document.hidden||Date.now()-AI.lastIn<900)await sleep(1500);
-      const g=S.files.get(f.id);if(!g||!vtDark(g))continue;
-      VT.done.add(g.id);try{localStorage.setItem('ablage.vtf',JSON.stringify([...VT.done].slice(-4000)));}catch(e){}
-      let ok=false;try{ok=await healThumb(g);}catch(e){}
-      if(ok){n++;await saveFile(g);}await sleep(250);}}
+      const g=S.files.get(c.id);if(!g||!vtDark(g))continue;
+      VT.ses.add(g.id);VT.tries.set(g.id,(VT.tries.get(g.id)||0)+1);vtSave();
+      const d0=g.dur;let ok=false;try{ok=await healThumb(g,true);}catch(e){}
+      if(ok)n++;if(ok||g.dur!==d0)await saveFile(g);await sleep(250);}}
   finally{VT.busy=false;}
   if(n){VT.n+=n;qpPass();if(!F.on&&!ST.on&&!anySheet())render();}
+}
+/* a video that plays in front of you always has a picture: is its preview missing or dark, it is taken from there. A video
+   that stays dark gives, after a few seconds, the best picture seen, when the preview so far shows nothing at all.
+   VT.lc: the one video being looked at this way, with its two canvases */
+function vtLive(v,id){
+  if(!id||VT.live.has(id)||!v||v.paused||v.seeking||v.readyState<2||v.currentTime<Math.min(.7,(v.duration||9)/3))return;
+  const f=S.files.get(id);if(!f||!live(f)||!isVid(f)){VT.live.add(id);return;}
+  let none=false;
+  if(f.bq){if(!vtDarkBq(f)){VT.live.add(id);return;}}
+  else if(VT.none.has(id))none=true;
+  else{const u=TU.get(id);if(u===undefined){thumbURL(id);return;}if(u)return;none=true;}
+  let L=VT.lc;if(!L||L.id!==id){if(L){cvDrop(L.a);cvDrop(L.b);}L=VT.lc={id,n:0,a:document.createElement('canvas'),b:document.createElement('canvas'),look:null,r:-1};}
+  L.n++;const l=frameShot(v,L.b),hit=!!l&&frameOk(l);
+  if(l){const r=frameRank(l)+(hit?1000:0);if(r>L.r){L.r=r;L.look=l;const t=L.a;L.a=L.b;L.b=t;}}
+  if(!hit){if(L.n<16)return;const ol=f.bq?bqLook(f.bq):null;
+    if(!(L.look&&!frameBlack(L.look)&&(none||!ol||ol[0]<9))){VT.live.add(id);VT.lc=null;cvDrop(L.a);cvDrop(L.b);return;}}
+  VT.live.add(id);VT.lc=null;cvDrop(L.b);const dark=!frameOk(L.look),keep=L.a;
+  try{keep.toBlob(async th=>{cvDrop(keep);if(!th||!th.size||!S.files.has(id))return;
+    try{await tx(['thumbs'],t=>t.objectStore('thumbs').put(th,id));}catch(e){return;}
+    vtPut(f,th,dark);VT.n++;await saveFile(f);setTimeout(qpPass,1500);},'image/jpeg',0.8);}catch(e){cvDrop(keep);}
 }
 /* strict on purpose: only what is plainly too dark or plainly blurred */
 const QDARK=f=>!isVid(f)&&Array.isArray(f.qa)&&f.qa[1]<24&&f.qa[2]<64;
@@ -10100,13 +10203,17 @@ const HEAL={on:false,i:0,n:0,last:0,res:null};
 try{const o=JSON.parse(localStorage.getItem('ablage.heal')||'{}');HEAL.last=+o.last||0;HEAL.res=o.res&&typeof o.res==='object'?o.res:null;}catch(e){}
 async function canDecode(b){try{const bm=await createImageBitmap(b);const ok=bm.width>0;if(bm.close)bm.close();return ok;}catch(e){}
   const u=URL.createObjectURL(b);try{return await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth>0);i.onerror=()=>r(false);i.src=u;});}finally{setTimeout(()=>URL.revokeObjectURL(u),0);}}
-async function healThumb(f){
+/* true: a preview was stored. null: the video opens, but gave no picture worth keeping (nothing is wrong with the file).
+   false: the file could not be read. better: only when the new preview shows more than the one that is there */
+async function healThumb(f,better){
   const b=await getOne('blobs',f.id).catch(()=>null);if(!b||!b.size)return false;
-  let th=null,dur=0,w=0,hh=0;try{if(isVid(f)){const r=await vidThumb(b);if(r){th=r.thumb||null;dur=r.dur||0;w=r.w||0;hh=r.h||0;}}else{const r=await imgThumb(b);if(r)th=r.thumb||null;}}catch(e){}
-  if(!th||!th.size)return false;
+  let th=null,r=null,dark=false;
+  try{if(isVid(f)){r=await vidThumb(b);if(r){th=r.thumb||null;dark=!!r.dark;if(r.dur&&!f.dur)f.dur=r.dur;if(r.w&&r.h&&!f.vw){f.vw=r.w;f.vh=r.h;}}}else{const q=await imgThumb(b);if(q)th=q.thumb||null;}}catch(e){}
+  if(!th||!th.size||(r&&r.black))return r?null:false;
+  if(better&&dark&&f.bq){const ol=await thumbLook(f.id);if(ol&&r.look&&frameRank(r.look)<=frameRank(ol)+3)return null;}
   await tx(['thumbs'],t=>t.objectStore('thumbs').put(th,f.id));
-  const old=TU.get(f.id);if(old)URL.revokeObjectURL(old);TU.set(f.id,URL.createObjectURL(th));BQU.delete(f.id);
-  delete f.bq;delete f.qa;if(dur&&!f.dur)f.dur=dur;if(w&&hh&&!f.vw){f.vw=w;f.vh=hh;}return true;}
+  if(isVid(f))vtPut(f,th,dark);else{const old=TU.get(f.id);if(old)URL.revokeObjectURL(old);TU.set(f.id,URL.createObjectURL(th));BQU.delete(f.id);delete f.bq;delete f.qa;}
+  return true;}
 function healTxt(r){if(!r)return 'Prüft Vorschaubilder und Dateien und repariert, was geht.';const p=[];
   if(r.th)p.push(plural(r.th,'Vorschaubild repariert','Vorschaubilder repariert'));if(r.bad)p.push(plural(r.bad,'Datei ist','Dateien sind')+' beschädigt oder fehlt');if(r.orph)p.push(plural(r.orph,'Rest aufgeräumt','Reste aufgeräumt'));if(r.dur)p.push(plural(r.dur,'Videolänge ergänzt','Videolängen ergänzt'));
   return (p.length?p.join(', '):'Alles heil')+(HEAL.last?'. Zuletzt geprüft am '+fdate(HEAL.last):'')+'.';}
@@ -10126,7 +10233,7 @@ async function healRun(manual){
       const f=S.files.get(id);if(!f||f.trash||S.pp.has(id))continue;
       if(!bls.has(id)){if(f.bad!=='fehlt'){f.bad='fehlt';ch.push(f);res.bad++;}continue;}
       let ok=ths.has(id);if(ok){const tb=await getOne('thumbs',id).catch(()=>null);ok=!!tb&&tb.size>0&&await canDecode(tb);}
-      if(!ok){if(await healThumb(f)){res.th++;if(f.bad)delete f.bad;ch.push(f);}else if(f.bad!=='kaputt'){f.bad='kaputt';ch.push(f);res.bad++;}continue;}
+      if(!ok){const hr=await healThumb(f);if(hr){res.th++;if(f.bad)delete f.bad;ch.push(f);}else if(hr===null){if(f.bad)delete f.bad;ch.push(f);}else if(f.bad!=='kaputt'){f.bad='kaputt';ch.push(f);res.bad++;}continue;}
       if(isVid(f)&&!f.dur){const b=await getOne('blobs',id).catch(()=>null);const d=b?await new Promise(r=>{const v=document.createElement('video'),u=URL.createObjectURL(b);let t=setTimeout(()=>fin(0),8000);const fin=x=>{clearTimeout(t);v.removeAttribute('src');try{v.load();}catch(e){}URL.revokeObjectURL(u);r(x);};v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>fin(isFinite(v.duration)?v.duration:0);v.onerror=()=>fin(0);v.src=u;}):0;if(d>0){f.dur=d;ch.push(f);res.dur++;}}
       if(f.bad){delete f.bad;ch.push(f);}
       if(ch.length>=30)await saveMany(ch.splice(0));}
@@ -11978,7 +12085,7 @@ async function boot(){
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 /* tests switch this on before the page loads; nothing happens otherwise */
-if(window.__ab===1)window.__ab={dwCare,dwStart,dwEnd,hitFilmT:L=>hitFilm(L),cdPowerT:f=>cdPower(null,f),statsExtra,stCounts,stRow,tzSection,kkSection,TS,tasteSync,tasteDoc,otBuild,tsLoad,tsKey,dwNo,eloW,tasteDevText,wertTxt,emPutT:(id,q)=>emPut(id,q),saveManyT:l=>saveMany(l),STS,stsFiles,renderStats,duelWith,rankAll,duSc,duPair,wert,wertParts,wertPts,wertWhy,wertLine,WERT,WQ,VS,vsRun,OT,dwOf,dwAdd,dwGet,DW,gusto,rankIds,seenN,seenAt,markSeen,SEEN,fyB,tvBump:()=>{WV++;},dbh:()=>DBH,ERL,errLog,errText,appStand,openErrLog,DBS,dbRun,dbGone,dbKill:()=>{try{DBH.close();}catch(e){}},thumbURL,TU,getAll,toggleFav,vidThumb,frameLook,vtPass,vtDark,VT,bqLook,LITE,tnFile,TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiObjCand,aiObAgg,obOf,cleanOb,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,eloR,eloG,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiHairCand,EA,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,FY,TV,MV,BG,MM,MOS,CO,TO,hlAdd,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,eloE,isVid,settle,NB,WD,habits,ivList,knn,sortedPool,emSim,gapFind,nbBuild};
+if(window.__ab===1)window.__ab={vidGrab,VF,cvDrop,vStrip,frameShot,vtLive,vtPut,vtDarkBq,healThumb,thumbLook,dwCare,dwStart,dwEnd,hitFilmT:L=>hitFilm(L),cdPowerT:f=>cdPower(null,f),statsExtra,stCounts,stRow,tzSection,kkSection,TS,tasteSync,tasteDoc,otBuild,tsLoad,tsKey,dwNo,eloW,tasteDevText,wertTxt,emPutT:(id,q)=>emPut(id,q),saveManyT:l=>saveMany(l),STS,stsFiles,renderStats,duelWith,rankAll,duSc,duPair,wert,wertParts,wertPts,wertWhy,wertLine,WERT,WQ,VS,vsRun,OT,dwOf,dwAdd,dwGet,DW,gusto,rankIds,seenN,seenAt,markSeen,SEEN,fyB,tvBump:()=>{WV++;},dbh:()=>DBH,ERL,errLog,errText,appStand,openErrLog,DBS,dbRun,dbGone,dbKill:()=>{try{DBH.close();}catch(e){}},thumbURL,TU,getAll,toggleFav,vidThumb,frameLook,vtPass,vtDark,VT,bqLook,LITE,tnFile,TN,tnHas,tnMark,tnCheck,tnPool,setSig,WH,shield,GRACE,dvMark,lnNorm,lnLabel,lnOf,lnTake,openLinks,mergeMeta,cleanProf,WT,wtNote,wtList,wtPlay,wtDrop,wtRow,LTABS,seeTabsNow,seeTabSync,renderDarV,DV,DVS,dvRqOpen,dvRqApply,dvHas,SCO,liveAll,scopeOk,seeScope,openStrafe,BS,bsEnd,bsNext,bsStop,inTree,openFS,pmcSet,mcSet,mcOf,ivMulti,addFach,aiNegAdd,aiNegOf,AINEG,usList,usEval,openUnsure,US,archT,vSkip,fpvShow,fpvHide,FPV,leftText,drawMsg,doubleTap,zsNeg,rqSrc,prepSel,openStory,closeStory,startShow,closeShow,openWall,closeWall,openAlbum,closeAlbum,closeDuel,openZap,openPult,openMulti,openWheel,openBingo,openScratch,openTorch,openZeitMix,openTidy,openRate,openPuzzle,openMemory,openMosaic,openCollage,plOpen,SH,WL,ALB,renderSet,fitTabs,xDoc,xTest,xFake,xHostMsg,xFiles,xFolders,xOpen,xListLoad,XL,xCards,kiOpen,kiLoad,KIS,kiSum,kiDraw,XTM,AIV,norm,renderIn,renderFind,allLive,b64u8,srvSync,zsLock,fsDraw,ivHintEl,dupBest,favTeaser,ceOf,CEC,dupFind,openDups,dupMerge,DUP,aiNo,aiHitEl,AIT,apEval,apList,openAP,apFile,AP,fyClip,favMix,fsRank,FS,fsHook,zsEn,aiPixCand,AIWO,AIDEV,aiOnLaptop,aiBy,aiWho,aimSet,srvPoll,aiWant,aiExBtn,ivHint,aiPanelBody,lpTasks,tplNeed,aiZsCand,aiLvOf,ZSG,ZS,ZSV,ZC,listFor,counts,setFolder,rqFill,rqApply,rqOpen,rqClose,rqBack,rqSetOpt,rqSetQ,rqQs,rqCommit,rqAll,rqInv,rqSize,rqNextOpt,rqFromFolder,rqForFolder,RQL,rqPeek,rqPeekClose,rqProb,rqSeenAdd,rqMark,renderFach,openFolder,AIGR,aiGreenOk,aigAll,aiLearn,zsCal,zsProbs,zsNear,zsViews,zsEmbed,zsScoreAll,zsTable,zsPrompts,zsFrame,zsBoxes,f32b64,b64f32,zsEngine,zsReport,aiPctOf,cleanAI,aiCands,aiSoft,srcTag,syncSig,SRV,saveFile,purgeNow,saveMany,srvRun,srvCode,srvPush,srvPull,srvAI,syncCore,srvSheet,ivQOk,ivPrune,ivFa,RQ,rqQ,ZB,zbAdd,kbSave,kbApply,kbCan,ivEx,aiObjCand,aiObAgg,obOf,cleanOb,aiRunAny,qpPass,qpOf,QBLUR,QDARK,LIP,lpDraw,aiLeft,BDG,bdgToggle,bdgSync,HEAL,healRun,openMap,mapTree,MAP,renderSmart,smNew,openGalaxy,GX,openCover,CF,cfGo,ACH,ACHS,achCheck,achCount,openAch,openHiLo,HL,hlGuess,openCutGuess,CG,openCards,CD,cdRank,cdOpenPack,cdPacks,openSlot,SL,slSpin,slGroups,PRD,prdMake,openFame,tzGroups,kkData,AIG,AIW,aiwEngine,wkOK,gpuOK,AI,EM,metaOf,cleanFile,snap,inbox,isIn,ivQs,S,MX,openMixer,ELO,eloRes,DU,openDuel,lookKeys,SLOTL,tx,getOne,lazyImg,timg,editStart,pickF,IV,IVP,renderSee,SEE,setView,plClose,PL,F,openFeed,closeFeed,saveFolders,newId,mxFiles,aiKick,aiEngine,eloR,eloG,bqURL,BQU,healTxt,cfDraw,gxPick,prdCheck,achBump,cdHave,slHave,lpEl,TPLW,tplWApply,tplApply,tplPanel,womenRoot,nfWhy,nfList,wdFind,aiHairCand,EA,kidsOf,fachById,lineage,learnable,renderBin,FX,fxSave,rgApply,rgPanel,rgPanelClose,CM,FZ,MO,SP,TD,TZ,CAM,camGo,camStop,RW,RWL,rwN,rwCheck,duelsDone,startSes,startDir,ncOrder,openSync,SY,openCut,WS,openVwall,VW,openTour,TR,openPatience,GD,openReact,RK,openHold,FH,openAuction,ZA,zaGo,playKopfkino,fitTr,curMedia,mSize,scrToMedia,monoNow,moTick,sampleHue,fillToggle,fxToggle,tzLevel,curTr,MD,mdApply,boudoirOn,AU,auSet,arcFilm,dateFilm,playDate,playArc,DT,dtCheck,dtOpen,openDT,openHeart,HZ,openCurtain,VH,openReveal,EN,moodMake,moodRoot,typeLines,openMood,lookNext,silkFrame,ST,MU,ZM,zmPick,SCN,scnEnsure,AM,amList,RT,rateKids,rateList,PZ,pzTap,feedStep,curF,get FV(){return F;},aiCal,aiTrust,lightGain,hairName,aiLite,AISKIP,LRN,learnStats,learnCand,learnIndex,openExplain,vFrames,FY,TV,MV,BG,MM,MOS,CO,TO,hlAdd,seeTab,fyPick,bingoTick,bgNew,habOf,sugSrc,ivMode,eloE,isVid,settle,NB,WD,habits,ivList,knn,sortedPool,emSim,gapFind,nbBuild};
 boot();
 }
 </script>
